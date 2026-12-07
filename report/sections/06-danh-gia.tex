@@ -1,0 +1,77 @@
+\chapter{Đánh giá và thảo luận}
+\label{chap:evaluation}
+
+\section{Điểm mạnh}
+
+\subsection{Học end-to-end}
+
+SRCNN tối ưu trực tiếp mọi filter theo sai số ảnh cuối. Điều này loại bỏ sự không đồng nhất giữa các bước trích xuất đặc trưng, tìm mã thưa và tái tạo. Mô hình không cần một loss riêng cho biểu diễn trung gian.
+
+\subsection{Kiến trúc đơn giản và dễ giải thích}
+
+Ba lớp tương ứng tự nhiên với trích xuất patch, ánh xạ phi tuyến và tái tạo. Số tham số nhỏ giúp mô hình có thể học từ 91 ảnh sau khi cắt patch. Sự liên hệ với sparse coding cũng giúp giải thích vì sao kiến trúc hoạt động.
+
+\subsection{Suy luận feed-forward}
+
+Sau huấn luyện, SRCNN không phải giải bài toán tối ưu cho từng patch. Tất cả vị trí được xử lý bằng convolution và chia sẻ trọng số, tạo lợi thế tốc độ so với nhiều phương pháp example-based.
+
+\subsection{Thực nghiệm có tính hệ thống}
+
+Bài báo không chỉ đưa ra kết quả cuối. Tác giả khảo sát dữ liệu, số filter, kích thước kernel, số lớp, tốc độ và kênh màu. Đường hội tụ giúp phân biệt mô hình chưa được huấn luyện đủ với giới hạn kiến trúc.
+
+\section{Hạn chế}
+
+\subsection{Upsampling trước mạng}
+
+Bicubic được thực hiện trước CNN, nên toàn bộ convolution chạy trên ảnh lớn. Nếu phóng $4\times$, số pixel tăng 16 lần. Ngoài chi phí tính toán, mạng còn phải học trên một ảnh đã bị bicubic làm mượt. Các mô hình sau chuyển phần upsampling về cuối để giảm chi phí \cite{shi2016espcn}.
+
+\subsection{Tối ưu MSE tạo ảnh mượt}
+
+MSE khuyến khích dự đoán trung bình có sai số pixel thấp. Với texture không xác định, nghiệm trung bình thường thiếu chi tiết sắc nét. Các phương pháp perceptual và adversarial về sau ưu tiên độ tự nhiên thị giác, dù có thể giảm PSNR \cite{ledig2017srgan}.
+
+\subsection{Receptive field nhỏ}
+
+Receptive field $13\times13$ chủ yếu nắm bắt cấu trúc cục bộ. Mạng không sử dụng ngữ cảnh rộng để suy luận mẫu lặp, cấu trúc vật thể hoặc thông tin ngữ nghĩa. Kiến trúc sâu và residual block sau này mở rộng vùng quan sát hiệu quả \cite{kim2016vdsr,lim2017edsr}.
+
+\subsection{Mô hình suy giảm đơn giản}
+
+Dữ liệu huấn luyện được tạo bằng Gaussian blur, downsampling và bicubic. Ảnh thực tế có thể chứa motion blur, noise cảm biến, JPEG artifact, demosaicing hoặc kernel không biết trước. Khi phân phối suy giảm thực tế khác dữ liệu tổng hợp, chất lượng SRCNN có thể giảm mạnh.
+
+\subsection{Phụ thuộc hệ số phóng}
+
+Mô hình thường được huấn luyện riêng cho $2\times$, $3\times$ và $4\times$. Nó không tự động xử lý hệ số bất kỳ và không phải một mô hình blind super-resolution.
+
+\subsection{Không khôi phục được sự thật một cách chắc chắn}
+
+Nếu nhiều ảnh high-resolution tạo cùng một ảnh low-resolution, không thuật toán nào xác định chắc chắn ảnh gốc nếu thiếu thông tin bổ sung. SRCNN dự đoán nghiệm hợp lý theo dữ liệu và MSE. Chi tiết tạo ra có thể gần ảnh tham chiếu nhưng không được bảo đảm là chi tiết thực của cảnh.
+
+\section{Diễn giải đúng các kết quả}
+
+Cần tránh ba cách đọc quá mức. Thứ nhất, PSNR cao hơn không khẳng định mọi người quan sát đều thích ảnh đó hơn. Thứ hai, Hình 5 và Hình 6 cho thấy filter và activation có cấu trúc, nhưng không chứng minh mỗi feature map có một ý nghĩa ngữ nghĩa cố định. Thứ ba, kết quả mạng bốn lớp không tốt hơn không có nghĩa độ sâu vô ích; nó chỉ cho thấy kiến trúc và phương pháp tối ưu đang dùng chưa tận dụng tốt độ sâu.
+
+\section{Ý nghĩa lịch sử}
+
+SRCNN là một bước chuyển từ mô hình dựa trên dictionary và pipeline thủ công sang image-to-image regression bằng CNN. Các công trình sau kế thừa ý tưởng end-to-end nhưng cải thiện từng điểm yếu:
+\begin{itemize}
+  \item VDSR dùng mạng sâu và residual learning \cite{kim2016vdsr}.
+  \item ESPCN tính toán trong miền low-resolution rồi dùng sub-pixel convolution để upsample \cite{shi2016espcn}.
+  \item SRGAN đưa perceptual loss và adversarial loss vào super-resolution \cite{ledig2017srgan}.
+  \item EDSR sử dụng residual block lớn hơn và loại bỏ một số thành phần không cần thiết cho image restoration \cite{lim2017edsr}.
+\end{itemize}
+
+Do đó, giá trị lâu dài của SRCNN không phải việc nó còn là mô hình mạnh nhất, mà là việc nó xác lập một cách đặt bài toán có ảnh hưởng lớn: học trực tiếp phép biến đổi phục hồi ảnh từ dữ liệu.
+
+\section{Khả năng tái lập}
+
+Để tái lập thí nghiệm, báo cáo cần ghi rõ ít nhất các yếu tố sau:
+\begin{itemize}
+  \item tập huấn luyện và tập kiểm thử;
+  \item kernel làm mờ và quy trình downsampling;
+  \item hệ số phóng;
+  \item không gian màu và kênh dùng để tính PSNR;
+  \item cách cắt biên khi tính metric;
+  \item kiến trúc $f_1$--$f_2$--$f_3$ và số feature map;
+  \item learning rate, momentum, số cập nhật và checkpoint;
+  \item phần cứng và cách đo thời gian chạy.
+\end{itemize}
+Thiếu các thông tin này có thể tạo chênh lệch PSNR đủ lớn để làm thay đổi thứ hạng giữa các phương pháp gần nhau.

@@ -1,0 +1,96 @@
+% ==============================================================================
+% CHƯƠNG 2 - MỤC 2.1: NỀN TẢNG TOÁN HỌC VÀ CÁC CHỈ SỐ ĐÁNH GIÁ
+% ==============================================================================
+
+\subsection{Nền tảng toán học và các chỉ số đánh giá}
+\label{subsec:nen_tang_chung}
+
+Lý thuyết lấy mẫu giải thích vì sao một số chi tiết biến mất khi giảm độ phân giải. Để so sánh các cách khôi phục phần chi tiết đó, nhóm cần xác định rõ các kênh ảnh, hàm mất mát và chỉ số đánh giá.
+
+\subsubsection{Lý thuyết lấy mẫu và bản chất mất thông tin tần số cao}
+\label{subsubsec:nyquist}
+
+Một ảnh số rời rạc có thể được xem là tập các mẫu thu được từ một tín hiệu cường độ liên tục $f(x, y)$ trên lưới đều. Theo định lý lấy mẫu Nyquist--Shannon, nếu tín hiệu liên tục có giới hạn băng thông và tần số lấy mẫu lớn hơn gấp đôi tần số cực đại của tín hiệu, ta có thể tái tạo chính xác tín hiệu gốc bằng phép tích chập với nhân lý tưởng $\mathrm{sinc}(x) = \frac{\sin(\pi x)}{\pi x}$ \cite[tr.~740, Mục~II]{thevenaz2000interpolation}, \cite[tr.~244--245]{getreuer2011linear}:
+\begin{equation}
+    f(x) = \sum_{k=-\infty}^{+\infty} f[k]\,\mathrm{sinc}(x - k).
+    \label{eq:shannon_reconstruction}
+\end{equation}
+
+Tuy nhiên, trong bài toán siêu phân giải ảnh thực tế, hai giả thiết lý tưởng trên đều bị phá vỡ. Thứ nhất, các cạnh sắc và texture mịn trong ảnh tự nhiên chứa năng lượng ở tần số rất cao; khi ảnh bị làm mờ và lấy mẫu xuống theo hệ số $s$, thành phần vượt quá tần số Nyquist bị cắt bỏ hoặc gập phổ gây hiện tượng aliasing. Thứ hai, nhân $\mathrm{sinc}$ có miền hỗ trợ kéo dài đến vô cực nên không thể tính toán trực tiếp trên ảnh kích thước hữu hạn \cite[tr.~748--749, Mục~VI]{thevenaz2000interpolation}. Ba phương pháp nội suy được khảo sát dùng nhân có miền hỗ trợ hữu hạn. Cách chọn nhân ảnh hưởng đến mức làm mờ và ringing quanh cạnh \cite[tr.~246]{getreuer2011linear}.
+
+\subsubsection{Không gian màu RGB và YCbCr trong siêu phân giải}
+\label{subsubsec:ycbcr}
+
+Ảnh màu kỹ thuật số thường được lưu trữ trong không gian RGB, trong đó ba kênh đỏ ($R$), lục ($G$) và lam ($B$) có tương quan cao và cùng chứa thông tin về cấu trúc cạnh lẫn sắc độ. Nhằm khai thác đặc tính hệ thị giác người nhạy với biến thiên độ sáng hơn sắc độ, nhiều nghiên cứu SISR chuyển ảnh sang không gian màu YCbCr thông qua phép biến đổi tuyến tính \cite[tr.~303]{dong2016srcnn}, \cite[tr.~9--10, Mục~2.5.1]{li2024survey}:
+\begin{equation}
+    \begin{bmatrix} Y \\ Cb \\ Cr \end{bmatrix}
+    =
+    \vect{A}
+    \begin{bmatrix} R \\ G \\ B \end{bmatrix}
+    +
+    \vect{b},
+    \label{eq:ch2_rgb_ycbcr}
+\end{equation}
+trong đó kênh $Y$ biểu diễn độ sáng mang phần lớn thông tin cạnh và chi tiết cấu trúc, còn $Cb, Cr$ biểu diễn sắc độ. Các phương pháp cổ điển như SRCNN thường chỉ xử lý kênh $Y$ và dùng Bicubic cho hai kênh $Cb, Cr$ \cite[tr.~303--304]{dong2016srcnn}, trong khi các kiến trúc hiện đại như EDSR học trực tiếp trên cả ba kênh RGB \cite[tr.~139, Mục~4.2]{lim2017edsr}. Vì giá trị PSNR và SSIM thay đổi đáng kể tùy theo không gian màu và quy tắc cắt viền, mọi so sánh thực nghiệm tại Chương~3 bắt buộc phải thống nhất một quy chuẩn đo đạc duy nhất và nêu rõ kênh màu đánh giá.
+
+\subsubsection{Các hàm mất mát trong huấn luyện mô hình học sâu}
+\label{subsubsec:loss_functions}
+
+Với tập huấn luyện gồm $N$ cặp ảnh $(\vect{Y}_{\mathrm{LR}}^{(i)}, \vect{X}^{(i)})$ và mô hình có tham số $\vect{\Theta}$ sinh ảnh dự đoán $\widehat{\vect{X}}^{(i)} = \mathcal{F}(\vect{Y}_{\mathrm{LR}}^{(i)}; \vect{\Theta})$, hàm mất mát đóng vai trò định hướng trực tiếp đặc tính ảnh tái tạo \cite[tr.~7--9, Mục~2.4.2]{li2024survey}:
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{MSE Loss:} Tối thiểu hóa bình phương sai khác trung bình theo điểm ảnh \cite[tr.~8, phương trình~(7)]{li2024survey}:
+    \begin{equation}
+        \loss_{\text{MSE}}(\vect{\Theta})
+        =
+        \frac{1}{NM} \sum_{i=1}^{N} \left\| \widehat{\vect{X}}^{(i)} - \vect{X}^{(i)} \right\|_2^2.
+        \label{eq:ch2_mse_loss}
+    \end{equation}
+    Ở đây $M$ là số phần tử trong mỗi ảnh hoặc patch có cùng kích thước. MSE là hàm mất mát dùng trong SRCNN \cite[tr.~298]{dong2016srcnn}, nhưng có nhược điểm phạt quá mạnh các sai lệch lớn và có xu hướng hội tụ về nghiệm trung bình làm mượt quá mức chi tiết cạnh.
+    \item \textbf{L1 Loss:} Tối thiểu hóa sai khác tuyệt đối trung bình \cite[tr.~7, phương trình~(6)]{li2024survey}:
+    \begin{equation}
+        \loss_{1}(\vect{\Theta})
+        =
+        \frac{1}{NM} \sum_{i=1}^{N} \left\| \widehat{\vect{X}}^{(i)} - \vect{X}^{(i)} \right\|_1.
+        \label{eq:ch2_l1_loss}
+    \end{equation}
+    Lim và cộng sự chọn L1 Loss sau các thử nghiệm về hội tụ. Khi giữ kiến trúc SRResNet, Bảng~2 của bài báo cho thấy L1 nhỉnh hơn L2 ở $\times2$ và $\times3$, còn hai cấu hình có cùng điểm ở $\times4$ theo độ chính xác được công bố \cite[tr.~140, Mục~4.2, 4.4 và Bảng~2]{lim2017edsr}.
+    \item \textbf{L1 + SSIM Loss:} Nhằm cân bằng giữa độ chính xác cường độ điểm ảnh và khả năng bảo toàn cấu trúc cục bộ, nhóm dự kiến khảo sát hàm mất mát tổ hợp \cite[tr.~8--9, Mục~2.4.2]{li2024survey}:
+    \begin{equation}
+        \loss_{\text{comb}}(\vect{\Theta})
+        =
+        \alpha\,\loss_{1}(\vect{\Theta})
+        +
+        (1 - \alpha)\,\left(1 - \ssim(\widehat{\vect{X}}, \vect{X})\right),
+        \qquad \alpha \in [0, 1].
+        \label{eq:ch2_l1_ssim_loss}
+    \end{equation}
+\end{itemize}
+
+\subsubsection{Các chỉ số đánh giá chất lượng và hiệu năng}
+\label{subsubsec:metrics}
+
+Nhóm dùng PSNR và SSIM để đo độ giống ảnh tham chiếu. Đối chiếu trực quan và thời gian suy luận bổ sung thông tin về ảnh đầu ra và chi phí thực thi.
+
+\paragraph{1. PSNR:}
+Với ảnh tham chiếu $\vect{X}$ và ảnh tái tạo $\widehat{\vect{X}}$ gồm $M$ phần tử cùng giá trị cường độ cực đại $L$ ($L = 255$ cho ảnh 8-bit), MSE và PSNR (đơn vị dB) được định nghĩa bởi \cite[tr.~10, phương trình~(16)--(17)]{li2024survey}:
+\begin{equation}
+    \operatorname{MSE} = \frac{1}{M}\left\|\widehat{\vect{X}} - \vect{X}\right\|_2^2,
+    \qquad
+    \psnr = 10 \log_{10}\left(\frac{L^2}{\operatorname{MSE}}\right).
+    \label{eq:ch2_psnr}
+\end{equation}
+PSNR càng cao biểu thị sai lệch cường độ điểm ảnh càng nhỏ. Tuy nhiên, PSNR chỉ phản ánh độ trung thực điểm ảnh mà chưa mô hình hóa đầy đủ cảm nhận thị giác con người \cite[tr.~10]{li2024survey}.
+
+\paragraph{2. SSIM:}
+SSIM so sánh hai cửa sổ ảnh cục bộ $\vect{x}$ và $\vect{y}$ dựa trên độ sáng ($\mu_x, \mu_y$), độ tương phản ($\sigma_x^2, \sigma_y^2$) và tương quan cấu trúc ($\sigma_{xy}$) \cite[tr.~10, phương trình~(18)]{li2024survey}:
+\begin{equation}
+    \ssim(\vect{x}, \vect{y})
+    =
+    \frac{(2\mu_x\mu_y + C_1)(2\sigma_{xy} + C_2)}{(\mu_x^2 + \mu_y^2 + C_1)(\sigma_x^2 + \sigma_y^2 + C_2)},
+    \label{eq:ch2_ssim}
+\end{equation}
+trong đó $C_1 = (k_1 L)^2$ và $C_2 = (k_2 L)^2$ là các hằng số ổn định phép chia (thường $k_1 = 0.01, k_2 = 0.03$). Giá trị SSIM có thể âm. Điểm càng gần $1$ biểu thị mức tương đồng cục bộ càng cao theo chỉ số này \cite[Mục~III-B]{wang2004ssim}.
+
+\paragraph{3. Thời gian suy luận và chất lượng thị giác:}
+Nhóm dự kiến đo thời gian suy luận $t_{\text{inf}}$ theo ms/ảnh và ghi kèm thiết bị. Khi quan sát ảnh, nhóm dùng cùng vùng cắt ở cạnh tương phản cao, chữ nhỏ hoặc texture lặp để nhận diện mờ, aliasing và ringing \cite[tr.~505, 513]{jahnavi2024comparative}.

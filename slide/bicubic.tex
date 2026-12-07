@@ -1,0 +1,118 @@
+\begin{frame}{Phương pháp Bicubic}
+
+\begin{block}{Khái niệm}
+Bicubic Interpolation (Phép nội suy Bicubic) là phương pháp nội suy hai chiều sử dụng hàm đa thức bậc ba để ước lượng giá trị của một pixel mới dựa trên 16 pixel lân cận của ảnh gốc
+\end{block}
+
+\begin{block}{Nội suy bậc ba 1 chiều}
+Sử dụng 4 điểm lân cận để xây dựng đa thức bậc ba
+\begin{center}
+    $f(x) = ax^3 + bx^2 + cx + d$
+\end{center}
+Trong đó:
+\begin{itemize}
+    \item $a, b, c, d$: các hệ số của đa thức
+    \item $x$: vị trí cần nội suy
+    \item $f(x)$: giá trị cần ước lượng
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Phương pháp Bicubic (tiếp theo)}
+\begin{block}{Công thức nội suy dạng trọng số}
+
+\begin{center}
+$f(x) = \sum^{i = 0}_{3}w_i(x)y_i$
+\end{center}
+Trong đó:
+\begin{itemize}
+    \item $w_i(x)$ là các trọng số phụ thuộc vị trí cần nội suy
+\end{itemize}
+
+\end{block}
+
+\begin{block}{Câu hỏi}
+Ảnh là dữ liệu 2 chiều, phụ thuộc vào tọa độ chiều rộng và chiều cao, $\Rightarrow$ sử dụng nội suy 2 chiều
+\end{block}
+\end{frame}
+
+\begin{frame}{Phương pháp Bicubic (tiếp theo)}
+\begin{columns}[T,onlytextwidth]
+\column{0.57\textwidth}
+\begin{block}{Nội suy bậc ba 2 chiều}
+Giả sử cần tính giá trị pixel tại vị trí $(x, y)$. Ta xác định vùng lân cận $4\times 4$ bao quanh nó \\ 
+Gọi giá trị của 16 pixel lân cận là $P_{ij}$, $i, j \in {0, 1, 2, 3}$ \\ 
+\begin{itemize}
+    \item Bước 1: Nội suy theo chiều ngang \\ 
+Với mỗi hàng trong 4 pixel, sử dụng 4 giá trị pixel để thực hiện nội suy bậc 3 tại vị trí x \\ 
+Kết quả thu được 4 giá trị trung gian: $R_0(x), R_1(x), R_2(x), R_3(x)$ \\ 
+    \item Bước 2: Nội suy theo chiều dọc \\ 
+Sử dụng 4 giá trị trung gian vừa tính được để tiếp tục nội suy bậc 3 theo chiều y \\ 
+Kết quả cuối cùng là $f(x, y) = (R_0, R_1, R_2, R_3, y)$ 
+\end{itemize}
+\end{block}
+\column{0.39\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{prism-uploads/image_2.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Phương pháp Bicubic (tiếp theo)}
+    \begin{block}{Hàm nội suy Cubic Kernel}
+    Đặt khoảng cách từ vị trí cần nội suy đến pixel lân cận là t. Trong số được xác định bởi hàm \\ 
+    \begin{center}
+    \[
+        w(t) =
+            \begin{cases}
+            (a + 2)|t|^3 - (a + 3)|t|^2 + 1, 0 \leq |t| \leq 1 \\
+            a|t|^3 - 5a|t|^2 + 8a|t| - 4a, 1 < |t| < 2\\
+            0, |t| \geq 2
+            \end{cases}
+            \]
+
+    \end{center}
+    Trong đó: \\ 
+    \begin{itemize}
+        \item $t$: Khoảng cách giữa vị trí cần nội suy và vị trí pixel lân cận
+        \item $w(t)$: trọng số của pixel
+        \item $a$: tham số điều khiển hình dạng của hàm nội suy
+    \end{itemize}
+    \end{block}
+
+    \end{frame}
+
+    \begin{frame}{Công thức tổng quát Bicubic}
+    \begin{block}{Công thức tổng quát}
+    Giả sử vị trí cần nội suy là (x, y), giá trị pixel mới được xác định bởi: \\ 
+    \begin{center}
+        $f(x, y) = \sum^{3}_{i = 0} \sum^{3}_{j = 0} w_i(x)w_j(y)P_{ij}$
+    \end{center}
+    Trong đó: \\ 
+    \begin{itemize}
+        \item $P_{ij}$: Giá trị của pixel thứ i, j trong vùng lân cận $4\times 4$
+        \item $w_i(x)$: trọng số nội suy theo chiều ngang
+        \item $w_j(y)$: trọng số nội suy theo chiều dọc
+    \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Phương pháp Bicubic (tiếp theo)}
+    \begin{block}{Các bước thực hiện}
+
+    \begin{itemize}
+        \item \textbf{Xác định kích thước ảnh đầu ra} \\ 
+        Ảnh đầu vào kích thước W x H, hệ số phóng đại s \\ 
+        Kích thước ảnh đầu ra W' = sW, H' = sH
+        \item \textbf{Xác định vị trí tương ứng trong ảnh đầu vào (sử dụng quy ước half - pixel)} \\ 
+        $x_s = (x_0 + 0.5) \frac{W}{W'} - 0.5$ \\ 
+        $y_s = (y_0 + 0.5) \frac{H}{H'} - 0.5$ \\ 
+        Trong đó: $x_0, y_0$ là tọa độ ảnh đầu ra và $x_s, y_s$ là tọa độ ảnh đầu vào \\ 
+        \item \textbf{Xác định vùng 16 pixel lân cận} \\ 
+        Xác định 4 pixel theo chiều ngang và 4 pixel theo chiều dọc bao quanh tọa độ nguồn
+        \item \textbf{Tính trọng số nội suy sử dụng hàm Cubic Kernel}
+        \item \textbf{Tính giá trị pixel mới}
+
+    \end{itemize}
+
+    \end{block}
+\end{frame}

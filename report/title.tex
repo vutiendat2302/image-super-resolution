@@ -1,0 +1,54 @@
+% ==============================================================================
+% TRANG BÌA CHUẨN HUS (THAM KHẢO FORM GỌN SPRUCE_BUDWORM)
+% ==============================================================================
+\begin{titlepage}
+\newgeometry{top=2.6cm, bottom=2.6cm, left=2.8cm, right=2.8cm}
+
+% Khung viền đôi TikZ
+\begin{tikzpicture}[overlay, remember picture]
+\draw[line width=2.5pt]
+    ($ (current page.north west) + (2.0cm, -2.0cm) $)
+    rectangle
+    ($ (current page.south east) + (-2.0cm, 2.0cm) $);
+\draw[line width=0.8pt]
+    ($ (current page.north west) + (2.15cm, -2.15cm) $)
+    rectangle
+    ($ (current page.south east) + (-2.15cm, 2.15cm) $);
+\end{tikzpicture}
+
+\begin{center}
+    \UniversityName \\[0.3cm]
+    \textbf{\fontsize{15pt}{18pt}\selectfont \FacultyName}
+
+    \vspace{0.6cm}
+    \includegraphics[width=0.32\linewidth]{pictures/logo_hus.png}
+
+    \vspace{0.8cm}
+    \textbf{\fontsize{20pt}{24pt}\selectfont BÁO CÁO}
+
+    \vspace{0.8cm}
+    {\fontsize{15.5pt}{22pt}\selectfont\bfseries
+    \ReportTitle\par}
+\end{center}
+
+\vspace{0.8cm}
+\begin{center}
+\begin{table}[H]
+\renewcommand{\arraystretch}{1.4}
+\centering
+\begin{tabular}{|l|c|}
+    \hline
+    \textbf{Sinh viên thực hiện} & \textbf{Mã sinh viên} \\
+    \hline
+    \fontsize{13pt}{16pt}\selectfont Vũ Tiến Đạt & 23000111 \\
+    \fontsize{13pt}{16pt}\selectfont Lê Thành Công & 23000100 \\
+    \fontsize{13pt}{16pt}\selectfont Phạm Thu Huyền & 23000126 \\
+    \hline
+\end{tabular}
+\end{table}
+
+\vfill
+{\fontsize{13pt}{16pt}\selectfont \ReportLocation, \ReportDate}
+\end{center}
+\restoregeometry
+\end{titlepage}

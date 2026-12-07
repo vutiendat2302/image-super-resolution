@@ -1,0 +1,265 @@
+\section{Phương pháp Bilinear}
+
+\definecolor{cBil}{HTML}{3F8F75}
+\definecolor{cLan}{HTML}{D88945}
+\definecolor{cGray}{HTML}{AAB2B8}
+\definecolor{cBad}{HTML}{B85C5C}
+\definecolor{cNEDI}{HTML}{56616A}
+
+\begin{frame}{Bilinear là trung bình có trọng số của 4 điểm gần nhất}\label{Bilinear-S02}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{Công thức nội suy}
+      {\small
+      \[
+        \begin{aligned}
+          f(x,y)={}&(1-a)(1-b)f_{00}+a(1-b)f_{10}\\
+                   &+(1-a)b\,f_{01}+ab\,f_{11}
+        \end{aligned}
+      \]
+      }
+      {\footnotesize $a=f_x,\ b=f_y$: phần lẻ của tọa độ.}
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=4.8cm,keepaspectratio]{bilinear/bilinear_interpolation_diagram.png}\par
+    \vspace{0.08cm}
+    {\tiny\color{gray} Sơ đồ Bilinear: tọa độ truy vấn và trọng số bốn góc.}
+  \end{column}
+\end{columns}
+
+\note{Nội suy ảnh gồm hai bước: tái tạo tín hiệu liên tục từ mẫu rời rạc, rồi lấy mẫu lại ở tọa độ mới. Bilinear là nội suy tuyến tính theo x rồi theo y: điểm càng gần góc nào thì góc đó nặng hơn — cách nhớ là diện tích hình chữ nhật đối diện.}
+\end{frame}
+
+\begin{frame}{Bilinear Upsampling 2$\times$: từ ảnh $2\times2$ đến $4\times4$}\label{Bilinear-S03}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{Công thức tọa độ}
+      {\footnotesize
+      \[
+        \begin{aligned}
+          s_x&=(d_x+0.5)\cdot\mathrm{scale}_x-0.5\\[-2pt]
+          i&=\lfloor s_x\rfloor,\qquad f_x=s_x-i\\[-2pt]
+          \mathrm{scale}_x&=\frac{W_{\mathrm{in}}}{W_{\mathrm{out}}}
+        \end{aligned}
+      \]
+      \vspace{-0.15cm}
+      Phóng đại $2\times$: $\mathrm{scale}_x=0.5$.
+      }
+    \end{block}
+    \vspace{-0.25cm}
+    \begin{block}{Các bước tính}
+      {\footnotesize
+      \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\topsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Tính tọa độ nguồn: $s_x=(d_x+0.5)\cdot\mathrm{scale}_x-0.5$.
+        \item Lấy phần nguyên và phần lẻ: $i=\lfloor s_x\rfloor,\quad f_x=s_x-i$.
+        \item Nội suy theo trục $x$, tương tự với trục $y$.
+      \end{enumerate}
+      }
+    \end{block}
+    \vspace{-0.25cm}
+    \begin{block}{Lưu ý}
+      {\footnotesize
+      Trọng số theo trục $x$: $w_{\mathrm{trái}}=1-f_x,\quad w_{\mathrm{phải}}=f_x$.\\[-2pt]
+      Trục $y$ áp dụng tương tự.
+      }
+    \end{block}
+  \end{column}
+  \begin{column}{0.51\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5.0cm,keepaspectratio]{bilinear/bilinear_upscale_2x2_to_4x4.png}\par
+    \vspace{0.06cm}
+    {\tiny\color{gray} Phóng đại Bilinear 2$\times$2 lên 4$\times$4; viền đậm đánh dấu ô minh họa.}
+  \end{column}
+\end{columns}
+
+
+\end{frame}
+
+\note{Nếu chỉ nhân tỉ lệ, ảnh bị lệch nửa pixel; OpenCV căn theo tâm pixel nên cộng 0.5 rồi trừ 0.5. Phần nguyên là pixel bên trái, phần lẻ là trọng số. Lấy một ô làm mẫu: ô (2,2) có a=b=0.25 cho 17.5. Biên bị clamp về giá trị gốc.}
+
+\begin{frame}{Bilinear làm mờ vì bộ lọc $\mathrm{sinc}^2$ suy giảm sớm}\label{Bilinear-S04}
+
+%================================================
+% HAI CỘT NỘI DUNG
+%================================================
+\begin{columns}[T,onlytextwidth]
+
+  %----------------------------------------------
+  % CỘT TRÁI: ĐÁP ỨNG TẦN SỐ
+  %----------------------------------------------
+  \begin{column}{0.49\textwidth}
+
+    \begin{block}{Đáp ứng tần số của Bilinear}
+      \centering
+
+      {\small
+      \[
+        H(\omega)=\mathrm{sinc}^2(\omega/2)
+      \]
+      }
+
+      \vspace{-0.25cm}
+
+      \begin{tikzpicture}
+        \begin{axis}[
+          width=\linewidth,
+          height=3.0cm,
+          xmin=0, xmax=12.5,
+          ymin=0, ymax=1.05,
+          axis lines=left,
+          xtick={0,3.14159,6.28318,9.42478},
+          xticklabels={$0$,$\pi$,$2\pi$,$3\pi$},
+          ytick={0,0.5,1},
+          xlabel={Frequency $\omega$},
+          ylabel={$H(\omega)$},
+          ticklabel style={font=\tiny},
+          label style={font=\scriptsize},
+          xlabel style={yshift=-2pt},
+          ylabel style={yshift=-2pt},
+          clip=false
+        ]
+
+          % Đáp ứng tần số sinc^2
+          \addplot[
+            cBil,
+            very thick,
+            domain=0.001:12.5,
+            samples=300
+          ]
+          {(sin(deg(x/2))/(x/2))^2};
+
+          % Đường Nyquist
+          \addplot[
+            gray,
+            dashed,
+            thick,
+            forget plot
+          ]
+          coordinates {
+            (3.14159,0) (3.14159,0.4052847)
+          };
+
+          % Điểm tại Nyquist
+          \addplot[
+            only marks,
+            mark=*,
+            mark size=2pt,
+            cBad,
+            forget plot
+          ]
+          coordinates {
+            (3.14159,0.4052847)
+          };
+
+          % Chú thích
+          \node[
+            anchor=west,
+            text=cBad,
+            font=\scriptsize,
+            align=left
+          ]
+          at (axis cs:3.5,0.52)
+          {$\approx 0.41$ tại Nyquist};
+
+        \end{axis}
+      \end{tikzpicture}
+
+      \vspace{-0.2cm}
+
+      {\footnotesize
+      $Y(\omega)=X(\omega)H(\omega)$
+      }
+
+      {\scriptsize
+      Tam giác $=\mathrm{rect}*\mathrm{rect}$;
+      $\mathrm{sinc}(u)=\sin(u)/u$.
+      }
+
+    \end{block}
+
+  \end{column}
+
+  %----------------------------------------------
+  % CỘT PHẢI: MINH HỌA HÌNH ẢNH
+  %----------------------------------------------
+  \begin{column}{0.49\textwidth}
+
+    \begin{block}{Hệ quả: làm mờ và aliasing}
+      \centering
+
+      \vspace{0.1cm}
+
+      \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=2.1cm,keepaspectratio]{bilinear/butterfly_bilinear.png}\par
+        {\scriptsize Ảnh gốc}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=2.1cm,keepaspectratio]{bilinear/butterfly_bilinear_blur.png}\par
+        {\scriptsize Sau Bilinear}
+      \end{minipage}
+
+      \vspace{0.1cm}
+
+      {\footnotesize
+      Chi tiết cánh bướm mềm và kém sắc nét hơn sau nội suy.
+      }
+
+    \end{block}
+
+  \end{column}
+
+\end{columns}
+
+\vspace{0.05cm}
+
+%================================================
+% KẾT LUẬN
+%================================================
+\begin{block}{Ảnh hưởng đến chất lượng ảnh}
+  {\footnotesize
+
+  \begin{itemize}
+    \setlength{\itemsep}{0pt}
+    \setlength{\topsep}{0pt}
+    \setlength{\parsep}{0pt}
+
+    \item
+    \textbf{Dải thông:}
+    $H(\pi)\approx 0.41$ tại Nyquist
+    $\Rightarrow$ suy giảm thành phần tần số cao
+    $\Rightarrow$
+    \textcolor{cBad}{\textbf{ảnh bị mờ}}.
+
+    \item
+    \textbf{Dải chắn:}
+    Búp phụ khác $0$
+    $\Rightarrow$ không triệt tiêu hoàn toàn thành phần ngoài dải
+    $\Rightarrow$ \textbf{có thể gây aliasing}.
+
+  \end{itemize}
+
+  }
+\end{block}
+
+
+\end{frame}
+
+\note{
+Về mặt không gian, Bilinear tương đương với tích chập bằng hàm tam giác.
+Hàm tam giác là tích chập của hai xung chữ nhật nên đáp ứng tần số
+có dạng sinc bình phương.
+
+Tại tần số Nyquist, đáp ứng chỉ còn khoảng 0.405, nghĩa là các thành
+phần tần số cao bị suy giảm đáng kể. Điều này làm cạnh và chi tiết
+trong ảnh bị mờ.
+
+Ngoài ra, bộ lọc không triệt tiêu hoàn toàn các thành phần ngoài
+dải Nyquist, nên vẫn có khả năng xảy ra aliasing.
+}

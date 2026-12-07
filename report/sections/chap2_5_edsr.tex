@@ -1,0 +1,125 @@
+% ==============================================================================
+% CHƯƠNG 2 - MỤC 2.4: PHƯƠNG PHÁP EDSR (LIM ET AL., 2017)
+% Người phụ trách: Vũ Tiến Đạt
+% ==============================================================================
+
+\subsection{Phương pháp EDSR}
+\label{subsec:edsr}
+
+SRCNN phóng ảnh bằng Bicubic trước khi đưa vào mạng. EDSR đảo thứ tự hai bước. Mạng trích xuất đặc trưng trên lưới LR rồi mới phóng ảnh ở cuối. Lim và cộng sự đề xuất kiến trúc này tại CVPRW~2017. Phiên bản EDSR+ dùng self-ensemble đã giành giải nhất NTIRE~2017 \cite[tr.~136--137, Mục~1 và tr.~142, Mục~5]{lim2017edsr}.
+
+\subsubsection{Động lực cải tiến từ SRCNN và SRResNet}
+\label{subsubsec:edsr_motivation}
+
+Các kiến trúc pre-upsampling như SRCNN hay VDSR \cite[tr.~1646]{kim2016vdsr} thực hiện toàn bộ phép tích chập trên lưới kích thước HR, khiến khối lượng tính toán và bộ nhớ tăng gấp $s^2$ lần (16 lần ở hệ số $4\times$) \cite[tr.~137, Mục~1--2]{lim2017edsr}. SRResNet \cite[tr.~4683]{ledig2017srgan} khắc phục điều này bằng cách trích xuất đặc trưng ngay trong không gian LR rồi mới phóng đại ở cuối mạng, nhưng lại kế thừa nguyên vẹn Residual Block từ ResNet vốn thiết kế cho bài toán phân loại ảnh bậc cao \cite[tr.~137]{lim2017edsr}.
+
+Lim và cộng sự chỉ ra rằng việc đưa trực tiếp cấu trúc ResNet vào bài toán phục hồi ảnh bậc thấp là chưa tối ưu vì hai nguyên nhân chính (Hình~\ref{fig:edsr_resblock}) \cite[tr.~138, Mục~3.1, Hình~2]{lim2017edsr}:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Tác động bất lợi của Batch Normalization:} Lớp Batch Normalization ép phân bố đặc trưng về chuẩn tắc, làm mất đi tính linh hoạt về biên độ cường độ vốn rất quan trọng khi tái tạo giá trị điểm ảnh liên tục.
+    \item \textbf{Gánh nặng bộ nhớ GPU:} Mỗi lớp Batch Normalization tiêu tốn lượng bộ nhớ gần tương đương lớp tích chập đi trước nó. Việc loại bỏ hoàn toàn Batch Normalization giúp mô hình cơ sở tiết kiệm khoảng $40\%$ bộ nhớ GPU trong quá trình huấn luyện \cite[tr.~138, Mục~3.1]{lim2017edsr}, tạo dư địa để mở rộng đáng kể độ sâu và độ rộng của mạng dưới cùng giới hạn phần cứng.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=5.2cm,keepaspectratio]{chap2_edsr/edsr_resblock_comparison.png}
+    \caption[So sánh Residual Block của ResNet, SRResNet và EDSR]{So sánh cấu trúc Residual Block trong (a) ResNet gốc, (b) SRResNet và (c) EDSR sau khi loại bỏ hoàn toàn Batch Normalization \cite[tr.~138, Hình~2]{lim2017edsr}.}
+    \label{fig:edsr_resblock}
+\end{figure}
+
+\subsubsection{Kiến trúc mạng EDSR}
+\label{subsubsec:edsr_architecture}
+
+Kiến trúc đơn tỷ lệ EDSR xử lý trực tiếp ảnh màu RGB ở không gian độ phân giải thấp $\vect{Y}_{\mathrm{LR}}$ và bao gồm bốn thành phần nối tiếp kết hợp Global Skip Connection như minh họa ở Hình~\ref{fig:edsr_architecture} \cite[tr.~138, Mục~3.2, Hình~3]{lim2017edsr}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=5.4cm,keepaspectratio]{chap2_edsr/edsr_architecture.png}
+    \caption[Kiến trúc mạng đơn tỷ lệ EDSR]{Kiến trúc tổng thể của mạng đơn tỷ lệ EDSR, cấu tạo chi tiết của Residual Block với lớp nhân tỷ lệ phần dư (Mult) và các khối phóng đại PixelShuffle cho hệ số $\times 2$, $\times 3$, $\times 4$ \cite[tr.~138, Hình~3]{lim2017edsr}.}
+    \label{fig:edsr_architecture}
+\end{figure}
+
+\paragraph{1. MeanShift và lớp Head:}
+Trước khi đi qua mạng, ảnh đầu vào được trừ giá trị trung bình kênh màu RGB của tập DIV2K thông qua lớp MeanShift \cite[tr.~139, Mục~4.2]{lim2017edsr}, sau đó đi qua một lớp tích chập $3 \times 3$ nhằm trích xuất biểu diễn đặc trưng nông $\vect{F}_0 \in \mathbb{R}^{H \times W \times F}$.
+
+\paragraph{2. Thân mạng gồm $B$ Residual Block:}
+Khác với ResNet gốc và SRResNet, mỗi Residual Block của EDSR loại bỏ hoàn toàn Batch Normalization và không đặt hàm kích hoạt ReLU sau phép cộng nhánh tắt \cite[tr.~138, Hình~2]{lim2017edsr}. Với đặc trưng đầu vào $\vect{F}_{b-1}$ tại khối thứ $b \in \{1, \dots, B\}$, phép biến đổi được định nghĩa bởi:
+\begin{equation}
+    \boxed{
+    \vect{F}_b
+    =
+    \vect{F}_{b-1}
+    +
+    \lambda_{\text{res}}\,
+    \left(
+        \vect{W}_{b,2} * \relu\!\left(\vect{W}_{b,1} * \vect{F}_{b-1} + \vect{B}_{b,1}\right) + \vect{B}_{b,2}
+    \right)
+    },
+    \label{eq:ch2_edsr_resblock}
+\end{equation}
+trong đó $\vect{W}_{b,1}, \vect{W}_{b,2}$ là các bộ lọc tích chập $3 \times 3$ với $F$ kênh đặc trưng, và $\lambda_{\text{res}}$ là hệ số Residual Scaling. Khi mở rộng độ rộng mạng lên số kênh lớn (chẳng hạn $F = 256$), quá trình huấn luyện dễ mất ổn định số học; việc nhân nhánh phần dư với $\lambda_{\text{res}} = 0.1$ giúp ổn định lan truyền gradient và có thể gộp trực tiếp vào trọng số $\vect{W}_{b,2}$ ở giai đoạn suy luận để không phát sinh chi phí tính toán bổ sung \cite[tr.~138, Mục~3.2]{lim2017edsr}.
+
+Sau chuỗi $B$ khối Residual Block, một lớp tích chập $3 \times 3$ được áp dụng trước khi cộng với đặc trưng nông ban đầu qua Global Skip Connection \cite[tr.~138, Hình~3]{lim2017edsr}:
+\begin{equation}
+    \vect{F}_{\text{DF}} = \vect{F}_0 + \vect{W}_{\text{body}} * \vect{F}_B + \vect{B}_{\text{body}}.
+    \label{eq:ch2_edsr_global_skip}
+\end{equation}
+Global Skip Connection đưa đặc trưng đầu vào của thân mạng tới phép cộng trước Upsampler. Nhờ đó, thân mạng có thể học phần hiệu chỉnh trên đặc trưng đã có.
+
+\paragraph{3. Upsampler và lớp Tail.}
+EDSR áp dụng cơ chế Sub-pixel Convolution (PixelShuffle) kế thừa từ ESPCN \cite[tr.~1875]{shi2016espcn}, \cite[tr.~6, Mục~2.3.3]{li2024survey}. Để phóng đại theo hệ số $s = 2$, lớp tích chập mở rộng số kênh từ $F$ lên $4F$ rồi sắp xếp lại thành lưới không gian $2H \times 2W$ với $F$ kênh; với hệ số $s = 4$, mô hình xếp nối tiếp hai khối phóng đại $\times 2$ \cite[tr.~138, Hình~3]{lim2017edsr}. Cuối cùng, một lớp tích chập $3 \times 3$ ánh xạ về 3 kênh RGB và cộng trả lại giá trị trung bình kênh màu để tạo ảnh đầu ra $\widehat{\vect{X}}$.
+
+\paragraph{4. Cấu hình EDSR Baseline và EDSR Full:}
+Bài báo gốc chỉ ra rằng với độ sâu $B$ và số kênh $F$, chi phí bộ nhớ tăng theo $O(BF)$ trong khi số tham số tăng theo $O(BF^2)$; do đó tăng $F$ mang lại dung lượng biểu diễn cao hơn trên mỗi đơn vị bộ nhớ \cite[tr.~138, Mục~3.2]{lim2017edsr}. Hai cấu hình chuẩn được đối chiếu trong Bảng~\ref{tab:edsr_configs}.
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{5pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{2pt}
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{3.2cm}
+    >{\centering\arraybackslash}p{2.0cm}
+    >{\centering\arraybackslash}p{2.0cm}
+    >{\centering\arraybackslash}p{2.4cm}
+    >{\raggedright\arraybackslash}p{4.9cm}
+    @{}}
+    \toprule
+    \textbf{Cấu hình} & \textbf{Số khối $B$} & \textbf{Số kênh $F$} & \textbf{Residual Scale} & \textbf{Ghi chú triển khai} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Cấu hình} & \textbf{Số khối $B$} & \textbf{Số kênh $F$} & \textbf{Residual Scale} & \textbf{Ghi chú triển khai} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \bottomrule
+    \caption[So sánh hai cấu hình EDSR Baseline và EDSR Full]{So sánh tham số kiến trúc giữa hai phiên bản EDSR Baseline và EDSR Full theo Lim và cộng sự \cite[tr.~138--139]{lim2017edsr}.}
+    \label{tab:edsr_configs}\\
+    \endlastfoot
+
+    EDSR Baseline & 16 & 64 & Không dùng ($1.0$) & Cấu hình nhỏ hơn được nhóm chọn cho notebook $\times2$ \cite[tr.~138--139]{lim2017edsr}. \\
+    \addlinespace[4pt]
+    EDSR Full & 32 & 256 & $\lambda_{\text{res}} = 0.1$ & Cấu hình lớn hơn, được mô tả trong bài báo \cite[tr.~138--140]{lim2017edsr}. \\
+\end{longtable}
+}
+
+\subsubsection{Hàm mất mát và hướng thực nghiệm mở rộng}
+\label{subsubsec:edsr_loss_design}
+
+Thay vì tối ưu MSE Loss như SRCNN và SRResNet ban đầu, EDSR sử dụng L1 Loss trong \eqref{eq:ch2_l1_loss}. Bài báo gốc báo cáo L1 hội tụ tốt hơn trong các thử nghiệm của tác giả. Bảng~2 so sánh L1 và L2 trên SRResNet \cite[tr.~140, Mục~4.2 và Bảng~2]{lim2017edsr}. Nhằm kiểm chứng sâu hơn tác động của hàm mục tiêu lên độ trung thực điểm ảnh và độ sắc nét cấu trúc, nhóm thiết kế nhánh thực nghiệm mở rộng so sánh ba cấu hình hàm mất mát trên cùng kiến trúc EDSR: L1 Loss, MSE Loss và L1 + SSIM Loss theo \eqref{eq:ch2_l1_ssim_loss}.
+
+\subsubsection{Chiến lược huấn luyện và truyền tri thức giữa các hệ số phóng đại}
+\label{subsubsec:edsr_training_strategy}
+
+Trong thiết lập tiêu chuẩn của Lim và cộng sự \cite[tr.~139--140, Mục~4.1--4.2]{lim2017edsr}, EDSR được huấn luyện trên tập DIV2K (800 ảnh huấn luyện độ phân giải 2K) bằng cách cắt ngẫu nhiên các patch LR kích thước $48 \times 48$ cùng patch HR tương ứng, kết hợp data augmentation bằng lật ngang ngẫu nhiên và xoay góc $90^\circ$. Trình tối ưu Adam được cấu hình với $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$, batch size 16 và learning rate khởi tạo $10^{-4}$ giảm một nửa định kỳ sau mỗi $2\times10^5$ bước cập nhật \cite[tr.~140, Mục~4.2]{lim2017edsr}.
+
+Một chiến lược quan trọng khác là khởi tạo trọng số mạng ở hệ số phóng đại lớn ($\times 4$) từ trọng số đã huấn luyện hội tụ của mạng ở hệ số nhỏ ($\times 2$). Như thể hiện trong Hình~\ref{fig:edsr_pretrain_transfer}, kỹ thuật chuyển giao theo tỷ lệ này giúp rút ngắn đáng kể thời gian huấn luyện và cải thiện PSNR cuối cùng \cite[tr.~138--139, Hình~4]{lim2017edsr}. Trong notebook hiện tại, nhóm chọn checkpoint EDSR Baseline $\times2$ do tác giả cung cấp. Khởi tạo lại các lớp tương thích từ trọng số $\times2$ là một phương án nếu nhóm mở rộng sang huấn luyện EDSR $\times4$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=4.8cm,keepaspectratio]{chap2_edsr/edsr_pretrain_transfer.png}
+    \caption[Hiệu quả khởi tạo từ mô hình $\times 2$ cho EDSR $\times 4$]{So sánh tốc độ hội tụ PSNR trên tập DIV2K validation ($\times 4$) giữa huấn luyện EDSR từ trọng số pretrained $\times 2$ và huấn luyện từ đầu \cite[tr.~139, Hình~4]{lim2017edsr}.}
+    \label{fig:edsr_pretrain_transfer}
+\end{figure}

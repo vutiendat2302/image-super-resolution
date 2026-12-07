@@ -1,0 +1,10 @@
+\babel@toc {vietnamese}{}\relax 
+\contentsline {table}{\numberline {1.1}{\ignorespaces Phạm vi năm phương pháp nghiên cứu trong đề tài}}{4}{table.1.1}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces So sánh lý thuyết Bilinear, Bicubic và Lanczos}}{12}{table.2.1}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Sự tương ứng giữa sparse coding và SRCNN.}}{15}{table.caption.19}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces So sánh hai cấu hình EDSR Baseline và EDSR Full}}{18}{table.2.3}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Phân chia dữ liệu huấn luyện và đánh giá}}{20}{table.3.1}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Khung tổng hợp PSNR và SSIM của năm phương pháp}}{23}{table.3.2}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Khung khảo sát hàm mất mát trên EDSR}}{24}{table.3.3}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Đánh đổi giữa số filter, PSNR và thời gian trên Set5.}}{29}{table.caption.35}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces PSNR trên Set5 theo bài báo. Giá trị cao nhất mỗi hàng được in đậm.}}{33}{table.caption.41}%

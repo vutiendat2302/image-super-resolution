@@ -1,0 +1,31 @@
+filename,domain,width,height,source_title,license,source_url
+01_medical_chest_xray.png,medical,1116,1280,File:Normal posteroanterior (PA) chest radiograph (X-ray).jpg,CC0,https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg
+02_medical_brain_mri.png,medical,644,700,File:MRI brain sagittal section.jpg,CC BY-SA 2.0,https://commons.wikimedia.org/wiki/File:MRI_brain_sagittal_section.jpg
+03_medical_retinal_fundus.png,medical,900,628,File:Fundus photograph-normal retina EDA06.JPG,Public domain,https://commons.wikimedia.org/wiki/File:Fundus_photograph-normal_retina_EDA06.JPG
+04_medical_histology_cells.png,medical,1280,1280,File:The Biological bulletin (20189666928).jpg,No restrictions,https://commons.wikimedia.org/wiki/File:The_Biological_bulletin_(20189666928).jpg
+05_medical_ct_thorax.png,medical,952,684,File:Pneumothorax CT.jpg,CC BY-SA 2.5,https://commons.wikimedia.org/wiki/File:Pneumothorax_CT.jpg
+06_traffic_busy_street.png,traffic,1280,852,06_traffic_busy_street,Wikimedia Commons,
+07_traffic_highway_bridge.png,traffic,1280,1060,File:Howrah ferry - 7354491254.jpg,CC BY 2.0,https://commons.wikimedia.org/wiki/File:Howrah_ferry_-_7354491254.jpg
+08_traffic_road_signs.png,traffic,988,1280,File:Malaysia Traffic-signs Warning-sign-05a.jpg,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:Malaysia_Traffic-signs_Warning-sign-05a.jpg
+09_traffic_urban_intersection.png,traffic,768,1024,File:TEPCO-mae Crossing Shibuya Tokyo.jpg,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:TEPCO-mae_Crossing_Shibuya_Tokyo.jpg
+10_traffic_tram_city.png,traffic,1280,720,File:Brussels Tram (Video Clip) (4260839184).jpg,CC BY-SA 2.0,https://commons.wikimedia.org/wiki/File:Brussels_Tram_(Video_Clip)_(4260839184).jpg
+11_daily_fruit_market.png,daily_life,1280,852,"File:Colorful Ridge Gourds, Snake Gourds, and Limes at a Busy Indian Vegetable Stall.jpg",CC BY-SA 4.0,"https://commons.wikimedia.org/wiki/File:Colorful_Ridge_Gourds,_Snake_Gourds,_and_Limes_at_a_Busy_Indian_Vegetable_Stall.jpg"
+12_daily_coffee_barista.png,daily_life,852,1280,"File:Muffin, Einsteins Coffee Murdoch Square, 2025 (01).jpg",CC BY-SA 4.0,"https://commons.wikimedia.org/wiki/File:Muffin,_Einsteins_Coffee_Murdoch_Square,_2025_(01).jpg"
+13_daily_library_books.png,daily_life,1280,1040,File:Catullus Books NYPL Rose Main Reading Room.jpg,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Catullus_Books_NYPL_Rose_Main_Reading_Room.jpg
+14_daily_night_market.png,daily_life,1280,848,File:2009-03-21 a street food vendor at Shilin Night Market.jpg,CC BY 2.0,https://commons.wikimedia.org/wiki/File:2009-03-21_a_street_food_vendor_at_Shilin_Night_Market.jpg
+15_daily_street_cafe.png,daily_life,1280,852,"File:Hotel Duquesne Eiffel, Paris 2014.jpg",CC BY 2.0,"https://commons.wikimedia.org/wiki/File:Hotel_Duquesne_Eiffel,_Paris_2014.jpg"
+16_cinema_camera_set.png,cinema_art,1280,1024,File:Field Production Lighting and Camera Rig 2.jpg,CC BY 4.0,https://commons.wikimedia.org/wiki/File:Field_Production_Lighting_and_Camera_Rig_2.jpg
+17_cinema_movie_theater.png,cinema_art,960,1280,File:Old Lithuanian cinema in Bridgeport.jpg,CC BY 2.0,https://commons.wikimedia.org/wiki/File:Old_Lithuanian_cinema_in_Bridgeport.jpg
+18_cinema_opera_theater.png,cinema_art,1280,852,File:The Oslo Opera House (Operahuset) (29879531105).jpg,CC BY 2.0,https://commons.wikimedia.org/wiki/File:The_Oslo_Opera_House_(Operahuset)_(29879531105).jpg
+19_cinema_concert_stage.png,cinema_art,1280,848,File:Live rock band performance at outdoor music festival with vibrant lights and energetic crowd.jpg,CC BY 2.0,https://commons.wikimedia.org/wiki/File:Live_rock_band_performance_at_outdoor_music_festival_with_vibrant_lights_and_energetic_crowd.jpg
+20_cinema_neon_night.png,cinema_art,1280,924,File:Neon-street-in-Tokyo-Japan.jpg,CC BY 4.0,https://commons.wikimedia.org/wiki/File:Neon-street-in-Tokyo-Japan.jpg
+21_remote_satellite_coast.png,remote_arch,1280,1048,File:Guineabissau oli 2018137 lrg.jpg,Public domain,https://commons.wikimedia.org/wiki/File:Guineabissau_oli_2018137_lrg.jpg
+22_remote_aerial_city.png,remote_arch,1280,956,"File:Aerial view of Kraków Główny station and Bosacka Street buildings, Poland, December 2025.jpg",CC BY 4.0,"https://commons.wikimedia.org/wiki/File:Aerial_view_of_Krak%C3%B3w_G%C5%82%C3%B3wny_station_and_Bosacka_Street_buildings,_Poland,_December_2025.jpg"
+23_arch_glass_skyscraper.png,remote_arch,960,1280,"File:Scott Hall, Tucker Boulevard, St. Louis, MO.jpg",CC BY-SA 2.0,"https://commons.wikimedia.org/wiki/File:Scott_Hall,_Tucker_Boulevard,_St._Louis,_MO.jpg"
+24_arch_cable_bridge.png,remote_arch,800,1280,"File:Erasmus Bridge, Pylon, from East.jpg",CC BY 3.0,"https://commons.wikimedia.org/wiki/File:Erasmus_Bridge,_Pylon,_from_East.jpg"
+25_arch_cathedral_facade.png,remote_arch,1204,904,File:Laon cathedral notre dame 003.JPG,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:Laon_cathedral_notre_dame_003.JPG
+26_nature_butterfly_wing.png,nature_text,1280,820,File:Monarch Butterfly Danaus plexippus Wing 2800px.jpg,GFDL 1.2,https://commons.wikimedia.org/wiki/File:Monarch_Butterfly_Danaus_plexippus_Wing_2800px.jpg
+27_nature_bird_feathers.png,nature_text,1280,852,File:SnowyOwlAmericanBlackDuck.jpg,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:SnowyOwlAmericanBlackDuck.jpg
+28_nature_mountain_lake.png,nature_text,1280,1112,"File:Lake Reflection, Idyllwild, CA 2013 (14723107919).jpg",CC BY-SA 2.0,"https://commons.wikimedia.org/wiki/File:Lake_Reflection,_Idyllwild,_CA_2013_(14723107919).jpg"
+29_nature_flower_macro.png,nature_text,1156,1280,File:Sunflower sky backdrop.jpg,GFDL 1.2,https://commons.wikimedia.org/wiki/File:Sunflower_sky_backdrop.jpg
+30_text_book_page.png,nature_text,1280,800,"File:Gutenberg Bible, Lenox Copy, New York Public Library, 2009. Pic 01.jpg",CC BY-SA 2.0,"https://commons.wikimedia.org/wiki/File:Gutenberg_Bible,_Lenox_Copy,_New_York_Public_Library,_2009._Pic_01.jpg"

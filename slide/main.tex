@@ -1,0 +1,138 @@
+% !TEX program = xelatex
+\documentclass[10pt,aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+
+\setdefaultlanguage{vietnamese}
+
+\setmainfont{Times New Roman}
+\setsansfont{Times New Roman}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning}
+\date{\textit{\mdseries Tháng 11 2026}}
+
+\begin{document}
+\AtBeginSection[]
+{
+  \begin{frame}{Nội dung}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+\begin{frame}[plain]
+\centering
+
+% Logo
+\vspace{-0.25cm}
+\includegraphics[height=2.5cm]{images/logo.png}
+
+\vspace{0.08cm}
+
+{\footnotesize
+\large
+\textbf{Trường Đại học Khoa học Tự nhiên}\\
+Khoa Toán – Cơ – Tin học
+}
+
+\vspace{0.45cm}
+
+% Tiêu đề
+\begin{minipage}{0.86\textwidth}
+\centering
+{\large \textbf{
+    Khảo sát và thực nghiệm các phương pháp tăng độ phân giải ảnh
+}}\\[0.18cm]
+\end{minipage}
+\vspace{0.42cm}
+
+
+\begin{tabular}{ll}
+Lê Thành Công – 23000100\\ 
+Vũ Tiến Đạt – 23000111 \\ 
+Phạm Thu Huyền – 23000126 \\
+
+
+\end{tabular}
+
+\vspace{0.75cm}
+
+% Ngày
+{\small\textbf{\mdseries Tháng 11 2026}}
+
+\end{frame}
+
+\begin{frame}{Nội dung báo cáo}
+  \tableofcontents
+\end{frame}
+
+\section{Giới thiệu}
+\input{boicanh.tex}
+
+
+\section{Phương pháp Bicubic}
+\input{bicubic.tex}
+
+\input{bi_linear.tex}
+
+\input{lanczos.tex}
+
+
+\section{Phương pháp SRCNN}
+\input{srcnn.tex}
+
+\begin{frame}{So sánh các phương pháp}
+  
+\end{frame}
+
+\section{Thiết kế thực nghiệm}
+\begin{frame}{Dữ liệu và thiết lập}
+  
+\end{frame}
+
+\section{Kết quả và thảo luận}
+
+
+\begin{frame}{Kết quả định lượng}
+  
+\end{frame}
+
+\begin{frame}{Thảo luận}
+  
+\end{frame}
+
+% \section{Kết luận}
+\begin{frame}{Kết luận và hướng phát triển}
+  
+\end{frame}
+
+\section{Tài liệu tham khảo}
+% Thêm tài liệu vào reference.tex.
+\input{reference.tex}
+
+% % THANK YOU SLIDE
+% % ==========================================
+\begin{frame}
+\centering
+
+\vspace{1.5cm}
+
+{\Huge THANK YOU!}
+
+\vspace{1cm}
+
+\end{frame}
+
+% ==========================================
+
+\end{document}

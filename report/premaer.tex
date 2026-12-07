@@ -1,0 +1,166 @@
+% ==============================================================================
+% PREAMBLE CHUẨN BÁO CÁO HUS — GIỮ FONT LMODERN & MÀU XANH MỤC LỤC NHƯ BẢN GỐC
+% ==============================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\SetProtrusion{encoding = T5, family = lmtt}{}
+
+\usepackage{indentfirst}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[vietnamese]{babel}
+\usepackage[paperheight=29.7cm, paperwidth=21cm, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.0cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{pictures/}{images/}{imagess/}}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{xcolor}
+\raggedbottom
+
+% Bảng màu giữ nguyên như bản gốc
+\definecolor{srcnnblue}{RGB}{30,79,121}
+\definecolor{srcnnred}{RGB}{190,45,45}
+\definecolor{lightgray}{RGB}{245,245,245}
+
+% Header, danh sách, mục lục, toán học
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\setlist[itemize,1]{label=--}
+\setlist[itemize,2]{label=+}
+\usepackage{tocloft}
+\usepackage{amssymb,amsfonts,amsmath,bm,mathtools}
+\usepackage{csquotes}
+\setquotestyle{english}
+\usepackage{needspace}
+\usepackage{url}
+\usepackage{subcaption}
+
+% Độ sâu đánh số và hiển thị mục lục (Chương -> Mục -> Tiểu mục)
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+% Giãn cách và định dạng chuyên nghiệp cho Mục lục, Danh mục hình & bảng
+\setlength{\cftbeforesecskip}{10pt}
+\setlength{\cftbeforesubsecskip}{4pt}
+\setlength{\cftbeforesubsubsecskip}{2pt}
+\setlength{\cftbeforefigskip}{7pt}
+\setlength{\cftbeforetabskip}{7pt}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
+
+% Thụt đầu dòng và giãn dòng
+\setlength{\parindent}{1.27cm}
+\linespread{1.45}
+
+% Header & Footer (định nghĩa tường minh 2 kiểu trang để chuyển đổi an toàn)
+\setlength{\headheight}{16pt}
+\fancypagestyle{mainpage}{%
+    \fancyhf{}%
+    \fancyhead[L]{\textit{Khảo sát và thực nghiệm các phương pháp tăng độ phân giải ảnh}}%
+    \fancyhead[C]{}%
+    \fancyhead[R]{}%
+    \fancyfoot[R]{\thepage}%
+}
+\fancypagestyle{frontnopage}{%
+    \fancyhf{}%
+    \fancyhead[L]{\textit{Khảo sát và thực nghiệm các phương pháp tăng độ phân giải ảnh}}%
+    \fancyhead[C]{}%
+    \fancyhead[R]{}%
+    \fancyfoot[R]{}%
+}
+\pagestyle{mainpage}
+\tocloftpagestyle{frontnopage}
+
+% Caption căn giữa, in nghiêng, vị trí bên dưới cho cả hình và bảng
+\usepackage{caption}
+\captionsetup{
+    justification=centering,
+    font=it,
+}
+\captionsetup[table]{position=bottom}
+
+% Hyperref — giữ nguyên màu sắc liên kết & mục lục (srcnnblue / srcnnred) như trước
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=srcnnblue,
+    citecolor=srcnnblue,
+    urlcolor=srcnnred,
+    pdftitle={Khảo sát và thực nghiệm các phương pháp tăng độ phân giải ảnh},
+    pdfauthor={Vũ Tiến Đạt, Lê Thành Công, Phạm Thu Huyền}
+}
+
+% Tài liệu tham khảo (biblatex + biber, chuẩn IEEE)
+\usepackage[backend=biber, style=ieee, language=english, autolang=none]{biblatex}
+\appto\bibsetup{\raggedright}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{references.bib}
+
+% Đánh số Phương trình, Hình ảnh và Bảng biểu theo Chương (1.1, 1.2, 2.1, ...)
+\numberwithin{equation}{section}
+\renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
+\makeatletter
+\@addtoreset{figure}{section}
+\@addtoreset{table}{section}
+\makeatother
+\renewcommand{\thefigure}{\arabic{section}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{section}.\arabic{table}}
+
+% Tiền tố "Hình " và "Bảng " trong Danh mục hình ảnh / bảng biểu
+\renewcommand{\cftfigpresnum}{Hình\ }
+\renewcommand{\cftfigaftersnum}{.}
+\setlength{\cftfignumwidth}{5.2em}
+\renewcommand{\cfttabpresnum}{Bảng\ }
+\renewcommand{\cfttabaftersnum}{.}
+\setlength{\cfttabnumwidth}{5.2em}
+
+% Định dạng cấp Chương / Mục / Tiểu mục
+\renewcommand{\thesection}{Chương \arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+
+% Độ rộng cột số mục trong Mục lục
+\setlength{\cftsecnumwidth}{6.2em}
+\setlength{\cftsubsecnumwidth}{2.7em}
+\setlength{\cftsubsubsecnumwidth}{3.6em}
+
+% ==============================================================================
+% MACRO TƯƠNG THÍCH NGƯỢC VỚI CÁC FILE SRCNN (KHÔNG XÓA)
+% ==============================================================================
+\newcommand{\safeincludegraphics}[2][0.86\textwidth]{%
+  \IfFileExists{pictures/#2}{%
+    \includegraphics[width=#1,height=0.44\textheight,keepaspectratio]{pictures/#2}%
+  }{%
+    \IfFileExists{images/#2}{%
+      \includegraphics[width=#1,height=0.44\textheight,keepaspectratio]{images/#2}%
+    }{%
+      \IfFileExists{imagess/#2}{%
+        \includegraphics[width=#1,height=0.44\textheight,keepaspectratio]{imagess/#2}%
+      }{%
+        \fcolorbox{gray!60}{lightgray}{%
+          \begin{minipage}[c][3.0cm][c]{0.82\textwidth}
+            \centering\small
+            \textbf{Khung chờ hình minh họa}\\[0.4em]
+            Bổ sung tệp \texttt{pictures/\detokenize{#2}} để hiển thị hình.
+          \end{minipage}%
+        }%
+      }%
+    }%
+  }%
+}
+
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\loss}{\mathcal{L}}
+\newcommand{\relu}{\operatorname{ReLU}}
+\newcommand{\psnr}{\operatorname{PSNR}}
+\newcommand{\ssim}{\operatorname{SSIM}}

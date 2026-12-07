@@ -1,0 +1,58 @@
+\begin{frame}{Bối cảnh và động lực}
+\begin{columns}[T,onlytextwidth]
+\column{0.57\textwidth}
+\begin{block}{Bối cảnh}
+Ảnh được sử dụng rộng rãi trong nhiều lĩnh vực: y tế, giám sát an ninh, viễn thám, giao thông, giải trí. Tuy nhiên, chất lượng hình ảnh thu được chưa đáp ứng nhu cầu sử dụng.
+\end{block}
+\textbf{Nguyên nhân}
+\begin{itemize}
+    \item Giới hạn của thiết bị thu nhận
+    \item Điều kiện chụp ảnh thiếu ánh sáng, rung lắc\ldots
+    \item Quá trình lưu giữ và truyền tải
+    \item Quá trình xử lý ảnh gây mất thông tin chi tiết
+\end{itemize}
+$\rightarrow$ Ảnh hưởng đến khả năng quan sát và hiệu quả của các hệ thống xử lý ảnh
+
+\textbf{Yêu cầu}: Sử dụng các phương pháp tăng độ phân giải ảnh
+\column{0.39\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{prism-uploads/image.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Bài toán tăng độ phân giải ảnh}
+\begin{block}{Bài toán}
+Tăng độ phân giải ảnh (Image Super Resolution) là bài toán tạo ra một ảnh kích thước lớn có độ phân giải cao từ ảnh đầu vào kích thước nhỏ có độ phân giải thấp 
+\end{block}
+
+\begin{block}{Biểu diễn bài toán}
+\begin{center}
+    $I_{LR} \xrightarrow{SR} I_{HR}$ 
+\end{center}
+Trong đó: \\ 
+\begin{itemize}
+    \item $I_{LR}$: Ảnh đầu vào có độ phân giải thấp
+    \item $I_{HR}$: Ảnh đầu ra có độ phân giải cao
+    \item $SR$: Quá trình tăng độ phân giải ảnh
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Các phương pháp tăng độ phân giải ảnh}
+\begin{block}{Các phương pháp nội suy truyền thống}
+\begin{itemize}
+    \item Phương pháp Bilinear
+    \item Phương pháp Bicubic
+    \item Phương pháp Lanczos
+\end{itemize}
+\end{block}    
+
+\begin{block}{Các phương pháp học sâu}
+\begin{itemize}
+    \item Phương pháp SRCNN
+    \item Phương pháp EDSR
+    \item Phương pháp ESPCN
+    \item Phương pháp SRGAN
+\end{itemize}
+\end{block}
+\end{frame}

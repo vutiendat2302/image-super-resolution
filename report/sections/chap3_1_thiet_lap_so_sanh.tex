@@ -1,0 +1,198 @@
+% CHƯƠNG 3 - THIẾT LẬP VÀ SO SÁNH THỰC NGHIỆM NĂM PHƯƠNG PHÁP
+
+Nhóm đặt hai câu hỏi cho thực nghiệm. Khi tất cả phương pháp nhận cùng một ảnh LR, mức cải thiện so với Bicubic là bao nhiêu? Khi thêm mờ hoặc nhiễu, điểm số của từng phương pháp thay đổi thế nào trên chính ảnh đó? Mục 3.1--3.5 mô tả cách kiểm tra hai câu hỏi này trong notebook. Các mục về bài báo SRCNN ở nửa sau chương sử dụng số liệu và hình của Dong và cộng sự \cite{dong2016srcnn}.
+
+\subsection{Bộ dữ liệu và môi trường thực nghiệm}
+\label{subsec:du_lieu_moi_truong}
+
+Bảng~\ref{tab:env_config} phân biệt vai trò của từng tập ảnh. Notebook dành hai mươi ảnh 0781--0800 của DIV2K train để chọn checkpoint SRCNN. Các ảnh 0801--0900 thuộc phần validation công khai của DIV2K được dùng để đánh giá, theo cách dùng phổ biến khi cần ảnh HR tham chiếu \cite[tr.~139, Mục~4.1]{lim2017edsr}. Set5, Set14 và Custom30 dành cho đánh giá.
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{2pt}
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{3.5cm}
+    >{\centering\arraybackslash}p{1.65cm}
+    >{\raggedright\arraybackslash}p{9.6cm}
+    @{}}
+    \toprule
+    \textbf{Tập ảnh} & \textbf{Số ảnh} & \textbf{Vai trò trong notebook} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \bottomrule
+    \caption[Phân chia dữ liệu huấn luyện và đánh giá]{Các tập ảnh HR và vai trò trong thiết lập thực nghiệm ở hệ số $\times 2$.}
+    \label{tab:env_config}\\
+    \endlastfoot
+    DIV2K train & 800 & 780 ảnh (0001--0780) cập nhật trọng số SRCNN, 20 ảnh chọn checkpoint. \\
+    DIV2K validation & 100 & Đánh giá trên 0801--0900. Lượt pilot dùng 0801--0805. \\
+    Set5 & 5 & Đánh giá trên tập benchmark chuẩn \cite[tr.~5, Bảng~1]{li2024survey}. \\
+    Set14 & 14 & Đánh giá trên tập benchmark chuẩn \cite[tr.~5, Bảng~1]{li2024survey}. \\
+    Custom30 & 30 & Đánh giá trên ảnh HR do nhóm tập hợp theo chủ đề. \\
+\end{longtable}
+}
+
+Custom30 có sáu nhóm chủ đề, mỗi nhóm năm ảnh, gồm y tế, giao thông, đời sống, điện ảnh và nghệ thuật, viễn thám và kiến trúc, thiên nhiên và văn bản. Các ảnh đều là PNG RGB có hai chiều chia hết cho 4. Tệp \texttt{metadata.csv} lưu nhóm chủ đề, kích thước, nguồn và thông tin giấy phép hiện có. Mục \nolinkurl{06_traffic_busy_street.png} còn thiếu liên kết nguồn và thông tin giấy phép cụ thể.
+
+Notebook \nolinkurl{source/image-super-resolution.ipynb} được cấu hình để chạy trên Kaggle. Log khởi tạo ghi nhận Python 3.13.16, PyTorch \texttt{2.11.0+cu130} và thiết bị Tesla T4 tại \texttt{cuda:0}. Ba phương pháp nội suy dùng NumPy trên CPU. SRCNN và EDSR dùng PyTorch với một thiết bị tại mỗi phiên, ưu tiên CUDA khi khả dụng.
+
+\subsection{Giao thức đánh giá thống nhất}
+\label{subsec:giao_thuc_danh_gia}
+
+\paragraph{Tạo đầu vào chung.}
+Nhóm cắt mép dưới và mép phải của ảnh HR để kích thước chia hết cho hệ số phóng, sau đó giảm kích thước bằng Bicubic của Pillow trên từng kênh. Với mỗi ảnh gốc, notebook tạo hai chế độ đầu vào. Chế độ màu giữ ba kênh RGB. Chế độ xám lấy kênh độ sáng toàn dải của phép chuyển YCbCr trong Pillow ngay từ ảnh HR. Với ảnh nguồn xám, nhánh RGB có ba kênh giống nhau và manifest ghi cờ nhận diện ảnh nguồn.
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{D0, sạch.} Chỉ giảm kích thước bằng Bicubic.
+    \item \textbf{D1, mờ.} Làm mờ Gaussian với độ lệch chuẩn 1,2 pixel trên lưới HR, sau đó giảm kích thước.
+    \item \textbf{D2, nhiễu.} Giảm kích thước rồi cộng nhiễu Gaussian có độ lệch chuẩn bằng 10 trên thang LR 8-bit.
+    \item \textbf{D3, mờ kèm nhiễu.} Làm mờ như D1, giảm kích thước rồi cộng nhiễu như D2.
+\end{itemize}
+
+Notebook dùng seed gốc 42 và sinh seed theo tập, mã ảnh, hệ số phóng, chế độ màu và mức nhiễu. D2 và D3 dùng cùng mẫu nhiễu trong mỗi tổ hợp ảnh và chế độ màu để dễ đối chiếu ảnh hưởng của bước làm mờ. Ảnh LR được chặn và làm tròn về 8 bit trước khi đưa vào phương pháp khôi phục. Mỗi đầu vào LR được tạo một lần. Notebook đối chiếu dấu vân tay SHA-256 để xác nhận năm phương pháp nhận cùng mảng điểm ảnh. Giao thức tạo LR bằng Pillow khác với cách tạo cặp LR Bicubic có sẵn bằng MATLAB của DIV2K.\footnote{Quy cách các cặp HR--LR gốc được mô tả tại \url{https://data.vision.ee.ethz.ch/cvl/DIV2K/}.}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        protocol node/.style={draw=srcnnblue, fill=srcnnblue!6, rounded corners=2pt,
+                     align=center, minimum height=1.1cm, text width=2.45cm, font=\small},
+        flow/.style={->, semithick, draw=srcnnblue}
+    ]
+        \node[protocol node] (hr) at (0,0) {Ảnh HR\\sau modcrop};
+        \node[protocol node] (lr) at (3.18,0) {Ảnh LR chung\\D0--D3};
+        \node[protocol node] (sr) at (6.36,0) {Ảnh SR từ\\năm phương pháp};
+        \node[protocol node] (score) at (9.54,0) {Cắt biên và chấm\\PSNR, SSIM};
+        \draw[flow] (hr) -- (lr);
+        \draw[flow] (lr) -- (sr);
+        \draw[flow] (sr) -- (score);
+        \draw[flow] (hr.north) -- ++(0,0.55) -|
+            node[pos=0.27, above, font=\small] {HR sạch làm tham chiếu} (score.north);
+    \end{tikzpicture}
+    \caption[Quy trình xử lý và đánh giá]{Quy trình tạo ảnh LR, khôi phục và so sánh với ảnh HR. Nhóm lặp quy trình cho từng ảnh và từng chế độ màu.}
+    \label{fig:eval_pipeline}
+\end{figure}
+
+\paragraph{Cấu hình năm phương pháp.}
+Ba phép nội suy được triển khai tách theo hai trục, với Bilinear, Keys Bicubic ($a=-0.5$) và Lanczos-3. Trong nhánh RGB của SRCNN $9$--$1$--$5$, mạng khôi phục kênh $Y$. Hai kênh $Cb$ và $Cr$ được phóng bằng Bicubic trước khi ghép lại và chuyển về RGB. Khi huấn luyện, notebook tạo patch LR sạch $48\times48$ từ kênh $Y$, phóng Bicubic lên $96\times96$ và dùng vùng HR trung tâm $84\times84$ làm đích cho tích chập valid. Cấu hình dùng Adam với learning rate $10^{-4}$, batch size 4, MSE Loss và 5.000 bước cập nhật. Checkpoint được chọn theo PSNR trung bình trên 20 patch trung tâm cố định, đánh giá mỗi 500 bước.
+
+EDSR Baseline dùng 16 Residual Block với 64 kênh đặc trưng và checkpoint $\times 2$ do tác giả công bố.\footnote{Mã nguồn của tác giả khai báo checkpoint \href{https://github.com/sanghyun-son/EDSR-PyTorch/blob/master/src/model/edsr.py}{\nolinkurl{edsr_baseline_x2-1bc95232.pt}}.} Với đầu vào xám, notebook lặp kênh xám thành RGB rồi lấy lại kênh độ sáng từ kết quả. Cả hai mạng suy luận theo ô có phần chồng lấn và chỉ ghép các phần lõi. Notebook ghi nguồn trọng số, thiết bị, mã SHA-256 của checkpoint và kích thước ô thực tế của EDSR.
+
+\paragraph{Đo chất lượng và tổng hợp theo ảnh.}
+Đầu ra SR được làm tròn về 8 bit và có cùng kích thước với ảnh HR. Theo Hình~\ref{fig:eval_pipeline}, nhóm bỏ hai pixel ở mỗi cạnh cho cả ảnh SR và HR rồi chuẩn hóa về $[0,1]$. Trên nhánh màu, notebook tính PSNR và SSIM trên RGB, đồng thời chấm riêng kênh $Y$ giới hạn theo BT.601. Trong nhánh xám, điểm số được tính trực tiếp trên kênh xám toàn dải. SSIM dùng cửa sổ Gaussian $11\times11$, độ lệch chuẩn 1,5 và hiệp phương sai tổng thể, theo cách tính cửa sổ trong phương pháp gốc \cite[Mục~III-B]{wang2004ssim}.
+
+Từng ảnh là một đơn vị so sánh. Nhóm báo số ảnh, trung bình và độ lệch chuẩn giữa các ảnh riêng theo tập, chế độ màu, ca suy giảm, phương pháp và không gian chấm điểm. Độ lệch chuẩn mô tả mức phân tán trong tập ảnh. Notebook lưu riêng số trường hợp PSNR vô hạn khi ảnh khôi phục trùng ảnh tham chiếu trên vùng chấm điểm. Chênh lệch với Bicubic được ghép trên cùng ảnh và cùng đầu vào LR. Mức giảm chất lượng do suy giảm được tính bằng điểm D0 trừ điểm D1, D2 hoặc D3 trên cùng ảnh, chế độ màu và phương pháp.
+
+\subsection{Kết quả định lượng so sánh năm phương pháp}
+\label{subsec:ket_qua_dinh_luong}
+
+Lượt pilot trên năm ảnh dự kiến sinh 200 dòng, tương ứng với năm ảnh, hai chế độ màu, bốn ca suy giảm và năm phương pháp. Lượt đầy đủ dự kiến có 4.000 dòng cho DIV2K validation, 200 dòng cho Set5, 560 dòng cho Set14 và 1.200 dòng cho Custom30. Mỗi dòng ứng với một lần khôi phục. Khi có đầu ra, nhóm dùng \nolinkurl{summary_metrics.csv} để tổng hợp và \nolinkurl{per_image_metrics.csv} để đối chiếu số liệu theo ảnh. Hai bảng chênh lệch ghép cặp lưu riêng cùng manifest và cấu hình của lần chạy.
+
+Để tái lập lượt đánh giá, gắn bộ ảnh HR trong Kaggle và nạp \texttt{best.pt} của SRCNN bằng \nolinkurl{SRCNN_CHECKPOINT}. Notebook có thể tải trọng số EDSR từ nguồn tác giả hoặc nạp tệp đã gắn qua \nolinkurl{EDSR_CHECKPOINT}. Chọn \texttt{ACTION=evaluate}, \texttt{SCALE=2} và đặt \nolinkurl{EVAL_DATASET} thành \texttt{div2k}, \texttt{set5}, \texttt{set14} hoặc \nolinkurl{self_collected}. Với Custom30, trỏ \nolinkurl{SELF_COLLECTED_HR} tới thư mục có ảnh và \texttt{metadata.csv}. Sau lượt pilot, chọn \texttt{PROFILE=full} để chạy đủ ảnh. Notebook lưu kết quả từng phiên dưới \nolinkurl{/kaggle/working/isr/benchmark/}.
+
+Bảng~\ref{tab:main_benchmark} dành cho ca D0 của nhánh RGB, chấm trên kênh $Y$. Kho dự án hiện chưa có checkpoint SRCNN và các CSV của lượt đánh giá chung. Dấu gạch ngang biểu thị số liệu chưa có để đối chiếu. Các số đo minh họa trong slide Lanczos chỉ bao gồm hai phương pháp trên hai ảnh ở hệ số $\times4$. Các ca mờ, nhiễu và nhánh xám của benchmark $\times2$ sẽ được báo cáo riêng theo nhóm.
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{2pt}
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{3.35cm}
+    *{4}{>{\centering\arraybackslash}p{2.55cm}}
+    @{}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{DIV2K (100)} & \textbf{Set5 (5)} & \textbf{Set14 (14)} & \textbf{Custom30 (30)} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \bottomrule
+    \caption[Khung tổng hợp PSNR và SSIM của năm phương pháp]{Khung báo cáo PSNR (dB) và SSIM trên kênh $Y$ của ảnh RGB, ca D0, hệ số $\times 2$. Số trong ngoặc là số ảnh dự kiến của mỗi tập khi chạy đầy đủ.}
+    \label{tab:main_benchmark}\\
+    \endlastfoot
+    Bilinear & -- & -- & -- & -- \\
+    Bicubic & -- & -- & -- & -- \\
+    Lanczos-3 & -- & -- & -- & -- \\
+    SRCNN & -- & -- & -- & -- \\
+    EDSR Baseline & -- & -- & -- & -- \\
+\end{longtable}
+}
+
+Bước đo thời gian cho 100 lượt cập nhật SRCNN trong notebook được thiết kế để phục vụ việc ước lượng thời gian huấn luyện. Độ trễ suy luận của cả năm phương pháp cần một phép đo riêng. Nhóm dự kiến báo ms/ảnh sau warm-up, ghi thiết bị, kích thước ảnh và kích thước ô. Phép đo sẽ tính toàn bộ bước chuyển từ LR đã tạo sang ảnh SR 8-bit, bao gồm tiền xử lý, chuyển dữ liệu và ghép ô. Với GPU, cần đồng bộ thiết bị trước và sau khoảng đo. So sánh thời gian CPU và GPU phản ánh hiệu năng của các cấu hình triển khai được ghi nhận.
+
+\IfFileExists{pictures/chap3_experiments/psnr_ssim_time_chart.png}{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.9\textwidth]{chap3_experiments/psnr_ssim_time_chart.png}
+        \caption[Chất lượng và thời gian suy luận]{PSNR, SSIM và thời gian suy luận của năm phương pháp theo cấu hình đo.}
+        \label{fig:psnr_ssim_time_chart}
+    \end{figure}
+}{}
+
+\subsection{Đánh giá chất lượng trực quan}
+\label{subsec:danh_gia_truc_quan}
+
+Hình~\ref{fig:div2k_0801_lr_preview} minh họa bốn dạng đầu vào trên ảnh 0801. Bản xem thử dùng mức mờ 2,5 pixel HR và mức nhiễu 22 trên thang LR 8-bit để dễ quan sát. Giao thức benchmark dùng hai mức thấp hơn. Mờ làm mềm đường biên, còn nhiễu tạo biến thiên cục bộ ngay trong vùng ảnh tương đối đồng nhất.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\textwidth]{chap3_experiments/div2k_0801_lr_preview.png}
+    \caption[Bốn dạng ảnh LR của mẫu DIV2K 0801]{Vùng giữa ảnh LR của mẫu DIV2K 0801 ở hệ số $\times2$. Hai hàng ứng với RGB và ảnh xám. Hình lấy từ đầu ra cell tạo ảnh LR trong notebook của nhóm.}
+    \label{fig:div2k_0801_lr_preview}
+\end{figure}
+
+Đối với ảnh khôi phục, nhóm sẽ so cùng vùng cắt giữa LR, HR và năm đầu ra SR. Vùng có biên tương phản cao giúp quan sát độ mờ và ringing. Vùng chữ nhỏ hay texture lặp giúp đối chiếu hình dạng chi tiết với ảnh HR. Một vùng ảnh minh họa cho biết phương pháp xử lý ra sao ở vùng đó. Kết luận theo tập vẫn dựa trên các chỉ số của toàn bộ ảnh sau khi cắt biên.
+
+\IfFileExists{pictures/chap3_experiments/visual_comparison_5methods.png}{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.92\textwidth]{chap3_experiments/visual_comparison_5methods.png}
+        \caption[So sánh trực quan năm phương pháp]{Ảnh LR, năm kết quả khôi phục và ảnh HR trên cùng một vùng đối chiếu.}
+        \label{fig:visual_comparison_5methods}
+    \end{figure}
+}{}
+
+\subsection{Khảo sát ảnh hưởng của hàm mất mát trên EDSR}
+\label{subsec:ablation_edsr_loss}
+
+Khảo sát hàm mất mát là nhánh mở rộng ở hệ số $\times 2$. Để đánh giá riêng tác động của MSE Loss, L1 Loss và L1 + SSIM Loss, nhóm dự kiến cố định kiến trúc EDSR Baseline, cách khởi tạo, seed, tập ảnh, cách tạo patch, optimizer, learning rate và số bước cập nhật. Với L1 + SSIM Loss, cần chốt hệ số trong phương trình~\eqref{eq:ch2_l1_ssim_loss} và dùng SSIM khả vi. PSNR và SSIM trên cùng tập validation là hai chỉ số để đối chiếu quá trình hội tụ giữa các hàm mục tiêu khác thang đo.
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{2pt}
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{5.7cm}
+    *{2}{>{\centering\arraybackslash}p{4.45cm}}
+    @{}}
+    \toprule
+    \textbf{Hàm mất mát} & \textbf{Set5 (PSNR / SSIM)} & \textbf{Set14 (PSNR / SSIM)} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \bottomrule
+    \caption[Khung khảo sát hàm mất mát trên EDSR]{Khung ghi nhận kết quả EDSR Baseline $\times 2$ khi thay đổi hàm mất mát.}
+    \label{tab:edsr_loss_ablation}\\
+    \endlastfoot
+    MSE Loss & -- & -- \\
+    L1 Loss & -- & -- \\
+    L1 + SSIM Loss & -- & -- \\
+\end{longtable}
+}
+
+Notebook hiện có nhánh nạp trọng số EDSR công bố. Việc tự huấn luyện hoặc fine-tuning EDSR, khảo sát các hàm mất mát trong Bảng~\ref{tab:edsr_loss_ablation} và đánh giá ở hệ số $\times4$ thuộc các mốc tiếp theo.
+
+\IfFileExists{pictures/chap3_experiments/edsr_loss_curves.png}{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.9\textwidth]{chap3_experiments/edsr_loss_curves.png}
+        \caption[Đường hội tụ theo hàm mất mát]{Chỉ số trên tập validation của EDSR khi huấn luyện với MSE Loss, L1 Loss và L1 + SSIM Loss.}
+        \label{fig:edsr_loss_curves}
+    \end{figure}
+}{}

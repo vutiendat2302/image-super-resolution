@@ -1,0 +1,189 @@
+% ==============================================================================
+% CHƯƠNG 2 - MỤC 2.2: CÁC PHƯƠNG PHÁP NỘI SUY TRUYỀN THỐNG
+% (Bilinear, Bicubic, Lanczos — kèm hình minh họa và longtable chống nhảy trang)
+% ==============================================================================
+
+\subsection{Các phương pháp nội suy truyền thống}
+\label{subsec:truyen_thong}
+
+Các phương pháp nội suy tuyến tính tái tạo tín hiệu cường độ liên tục từ các mẫu rời rạc bằng phép tích chập tách biệt hai chiều, sau đó lấy mẫu lại tại lưới tọa độ mới có kích thước $sH \times sW$ \cite[tr.~740--741, Mục~II]{thevenaz2000interpolation}, \cite[tr.~238, 242]{getreuer2011linear}. Với một hàm nhân một chiều $h(\cdot)$, giá trị điểm ảnh tại vị trí liên tục $(u, v)$ được tính theo công thức tổng quát:
+\begin{equation}
+    \widehat{X}(u, v)
+    =
+    \sum_{i} \sum_{j} Y_{\mathrm{LR}}(i, j)\,h(u - i)\,h(v - j).
+    \label{eq:ch2_separable_interp}
+\end{equation}
+
+Notebook dùng quy ước half-pixel để căn tâm lưới nguồn và lưới đích. Tâm điểm ảnh đích $(d_x, d_y)$ được ánh xạ về vị trí nguồn $(s_x, s_y)$ theo công thức
+\begin{equation}
+    s_x = (d_x + 0.5)\frac{W}{W'} - 0.5,
+    \qquad
+    s_y = (d_y + 0.5)\frac{H}{H'} - 0.5,
+    \label{eq:ch2_half_pixel}
+\end{equation}
+trong đó $W' = sW$ và $H' = sH$. Dưới đây, nhóm trình bày cơ sở toán học của ba phương pháp Bilinear, Bicubic và Lanczos.
+
+\subsubsection{Bilinear Interpolation}
+\label{subsubsec:bilinear}
+
+Bilinear sử dụng hàm nhân tam giác có miền hỗ trợ $[-1, 1]$ \cite[tr.~243, Hình~6]{getreuer2011linear}:
+\begin{equation}
+    h_{\text{lin}}(t) =
+    \begin{cases}
+        1 - |t|, & |t| < 1, \\
+        0, & |t| \ge 1.
+    \end{cases}
+    \label{eq:ch2_bilinear_kernel}
+\end{equation}
+
+Đặt $i = \lfloor s_x \rfloor$, $j = \lfloor s_y \rfloor$ và phần lẻ $p = s_x - i \in [0, 1)$, $q = s_y - j \in [0, 1)$. Khi áp dụng tích chập tách biệt \eqref{eq:ch2_separable_interp} trên bốn điểm lân cận $f_{00}, f_{10}, f_{01}, f_{11}$, giá trị đầu ra của Bilinear là trung bình có trọng số (Hình~\ref{fig:bilinear_theory}a) \cite[tr.~243]{getreuer2011linear}, \cite[tr.~509, Mục~3.4]{jahnavi2024comparative}:
+\begin{equation}
+    \widehat{X}(s_x, s_y)
+    =
+    (1 - p)(1 - q)f_{00}
+    + p(1 - q)f_{10}
+    + (1 - p)q f_{01}
+    + p q f_{11}.
+    \label{eq:ch2_bilinear_2d}
+\end{equation}
+
+Về mặt miền tần số, do hàm tam giác là tích chập của hai xung chữ nhật, đáp ứng tần số của Bilinear có dạng $H_{\text{lin}}(\omega) = \mathrm{sinc}^2\!\bigl(\omega/(2\pi)\bigr)$ (Hình~\ref{fig:bilinear_theory}b) \cite[tr.~743, Mục~III]{thevenaz2000interpolation}. Tại tần số Nyquist ($\omega = \pi$), biên độ đáp ứng suy giảm mạnh chỉ còn khoảng $4 / \pi^2 \approx 0.405$. Hệ quả trực tiếp là các thành phần tần số cao bị suy hao sớm gây mờ cạnh rõ rệt (minh họa ở Hình~\ref{fig:bilinear_blur}), đồng thời các búp phụ ngoài dải thông vẫn có thể tạo hiện tượng aliasing. Ưu điểm lớn nhất của Bilinear là chi phí tính toán rất thấp (chỉ cần 4 điểm ảnh lân cận cho mỗi điểm đầu ra) và giá trị luôn nằm trong đoạn $[\min, \max]$ của các điểm lân cận nên không gây overshoot \cite[tr.~243]{getreuer2011linear}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[b]{0.47\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=4.8cm,keepaspectratio]{chap2_traditional/bilinear_diagram.png}\\[4pt]
+        {\footnotesize (a) Sơ đồ trọng số 4 điểm lân cận}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.50\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=4.8cm,keepaspectratio]{chap2_traditional/bilinear_frequency_response.png}\\[4pt]
+        {\footnotesize (b) Đáp ứng tần số $H(\omega) = \mathrm{sinc}^2\!\bigl(\omega/(2\pi)\bigr)$}
+    \end{minipage}
+    \caption[Nguyên lý trọng số và đáp ứng tần số của Bilinear]{Sơ đồ trọng số không gian bốn góc và đáp ứng tần số suy giảm tại Nyquist của Bilinear.}
+    \label{fig:bilinear_theory}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[b]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{chap2_traditional/bilinear_butterfly_hr.png}\\[4pt]
+        {\footnotesize (a) Ảnh tham chiếu sắc nét}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{chap2_traditional/bilinear_butterfly_blur.png}\\[4pt]
+        {\footnotesize (b) Ảnh sau khi phóng đại bằng Bilinear}
+    \end{minipage}
+    \caption[Minh họa hiện tượng làm mờ cạnh của Bilinear]{Minh họa trực quan hiện tượng suy giảm độ sắc nét cạnh và chi tiết cánh bướm khi dùng Bilinear.}
+    \label{fig:bilinear_blur}
+\end{figure}
+
+\subsubsection{Bicubic Interpolation}
+\label{subsubsec:bicubic}
+
+Để khắc phục hiện tượng mờ của Bilinear và đạt độ trơn đạo hàm bậc nhất ($C^1$), Keys \cite[tr.~1154]{keys1981cubic} đề xuất Keys cubic kernel có miền hỗ trợ $[-2, 2]$ phụ thuộc tham số hình dạng $a$:
+\begin{equation}
+    w(t) =
+    \begin{cases}
+        (a + 2)|t|^3 - (a + 3)|t|^2 + 1, & 0 \le |t| \le 1, \\
+        a|t|^3 - 5a|t|^2 + 8a|t| - 4a, & 1 < |t| < 2, \\
+        0, & |t| \ge 2.
+    \end{cases}
+    \label{eq:ch2_keys_kernel}
+\end{equation}
+
+Keys chứng minh rằng giá trị $a = -0.5$ tối đa hóa tốc độ hội tụ lên xấp xỉ bậc ba $O(h^3)$ \cite[tr.~1155--1156]{keys1981cubic}, đồng thời khớp tối ưu với nhân $\mathrm{sinc}$ trong họ nhân bậc ba hỗ trợ $[-2, 2]$ \cite[tr.~244]{getreuer2011linear}. Nhóm dùng $a=-0.5$ cho bước phóng ảnh trong notebook. Khi mở rộng tách biệt sang hai chiều \cite[tr.~1153, 1157]{keys1981cubic}, mỗi điểm ảnh đầu ra của Bicubic được tổng hợp từ vùng lân cận $4 \times 4$ gồm 16 điểm ảnh (Hình~\ref{fig:bicubic_grid}):
+\begin{equation}
+    \widehat{X}(s_x, s_y)
+    =
+    \sum_{m=-1}^{2}\sum_{n=-1}^{2}
+    Y_{\mathrm{LR}}(i+m, j+n)\,w(p - m)\,w(q - n).
+    \label{eq:ch2_bicubic_2d}
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=4.6cm,keepaspectratio]{chap2_traditional/bicubic_grid_4x4.png}
+    \caption[Vùng lân cận $4\times4$ của Bicubic]{Minh họa vùng lân cận $4 \times 4$ (16 điểm ảnh) bao quanh vị trí cần nội suy trong Bicubic.}
+    \label{fig:bicubic_grid}
+\end{figure}
+
+So với Bilinear, Bicubic bảo toàn dải thông tần số tốt hơn và tái tạo biên cong mượt mà hơn, nên thường được chọn làm baseline trong hầu hết các nghiên cứu SISR \cite[tr.~510--511, Mục~3.5]{jahnavi2024comparative}, \cite[tr.~6, Mục~2.3.1]{li2024survey}. Tuy nhiên, vì nhân $w(t)$ nhận giá trị âm trong khoảng $1 < |t| < 2$, Bicubic có thể phát sinh hiện tượng halo hoặc ringing nhẹ quanh các cạnh có độ tương phản cao, đồng thời vẫn không thể khôi phục các chi tiết tần số cao đã mất khi lấy mẫu xuống \cite[tr.~746--747, Mục~V]{thevenaz2000interpolation}.
+
+\subsubsection{Lanczos Interpolation}
+\label{subsubsec:lanczos}
+
+Nhằm tiệm cận gần hơn nữa bộ lọc lý tưởng $\mathrm{sinc}$ trong \eqref{eq:shannon_reconstruction} nhưng hạn chế dao động Gibbs do cắt cụt chữ nhật gây ra, Lanczos bậc $a \in \{2, 3, 4\}$ sử dụng hàm cửa sổ $\mathrm{sinc}(x / a)$ nhân trực tiếp với $\mathrm{sinc}(x)$ trên đoạn $[-a, a]$ (Hình~\ref{fig:lanczos_kernel}) \cite[tr.~748--749, Mục~VI]{thevenaz2000interpolation}, \cite[tr.~246--247]{getreuer2011linear}:
+\begin{equation}
+    L_a(x) =
+    \begin{cases}
+        1, & x = 0, \\
+        \dfrac{a \sin(\pi x)\sin(\pi x / a)}{\pi^2 x^2}, & 0 < |x| < a, \\
+        0, & |x| \ge a.
+    \end{cases}
+    \label{eq:ch2_lanczos_kernel}
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=5.2cm,keepaspectratio]{chap2_traditional/lanczos_kernel_a2_a3_a4.png}
+    \caption[Hàm nhân Lanczos với các bậc $a = 2, 3, 4$]{So sánh hình dạng hàm nhân Lanczos $L_a(x)$ với các bán kính cửa sổ $a = 2, 3, 4$ và hàm lý tưởng $\mathrm{sinc}(x)$.}
+    \label{fig:lanczos_kernel}
+\end{figure}
+
+Trên lưới ảnh hai chiều, Lanczos bậc $a$ kết hợp $2a \times 2a$ điểm ảnh lân cận (tương ứng $4\times4$ với $a=2$, $6\times6$ với $a=3$ và $8\times8$ với $a=4$) \cite[tr.~511--512, Mục~3.6]{jahnavi2024comparative}. Do tổng trọng số của $L_a(x)$ có thể sai khác nhẹ so với $1$ tại các vị trí không nguyên, phép chuẩn hóa trọng số được áp dụng để bảo toàn độ sáng đồng nhất \cite[tr.~247, Hình~15]{getreuer2011linear}:
+\begin{equation}
+    \widehat{X}(s_x, s_y)
+    =
+    \frac{\sum_{m=-a+1}^{a}\sum_{n=-a+1}^{a} Y_{\mathrm{LR}}(i+m, j+n)\,L_a(p-m)\,L_a(q-n)}
+         {\sum_{m=-a+1}^{a}\sum_{n=-a+1}^{a} L_a(p-m)\,L_a(q-n)}.
+    \label{eq:ch2_lanczos_2d}
+\end{equation}
+
+Khi tăng $a$, miền chuyển tiếp trong đáp ứng tần số hẹp hơn. Các thùy âm của nhân có thể gây ringing quanh cạnh tương phản mạnh \cite[tr.~246--247]{getreuer2011linear}. Tính trực tiếp tổng hai chiều cần xét tối đa $(2a)^2$ vị trí cho mỗi điểm đích. Notebook áp dụng lần lượt theo chiều ngang và chiều dọc, mỗi lượt xét tối đa $2a$ vị trí cho một điểm trên lưới tương ứng.
+
+\subsubsection{So sánh lý thuyết Bilinear, Bicubic và Lanczos}
+\label{subsubsec:so_sanh_truyen_thong}
+
+Bảng~\ref{tab:traditional_theory_compare} tóm lược các đặc tính toán học và đánh đổi kỹ thuật cốt lõi giữa Bilinear, Bicubic và Lanczos trước khi chuyển sang hai kiến trúc Deep Learning ở các mục kế tiếp.
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{2pt}
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{2.2cm}
+    >{\centering\arraybackslash}p{2.1cm}
+    >{\centering\arraybackslash}p{1.6cm}
+    >{\raggedright\arraybackslash}p{4.3cm}
+    >{\raggedright\arraybackslash}p{4.4cm}
+    @{}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Vùng lân cận} & \textbf{Độ trơn} & \textbf{Ưu điểm chính} & \textbf{Hạn chế chính} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Phương pháp} & \textbf{Vùng lân cận} & \textbf{Độ trơn} & \textbf{Ưu điểm chính} & \textbf{Hạn chế chính} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \bottomrule
+    \caption[So sánh lý thuyết Bilinear, Bicubic và Lanczos]{So sánh đặc tính toán học, ưu điểm và hạn chế của ba phương pháp Bilinear, Bicubic và Lanczos.}
+    \label{tab:traditional_theory_compare}\\
+    \endlastfoot
+
+    Bilinear & $2 \times 2$ (4 điểm) & $C^0$ & Rất nhanh; không tạo halo/overshoot; dễ triển khai phần cứng \cite[tr.~243]{getreuer2011linear}. & Làm mờ mạnh cạnh và chi tiết do $H(\pi) \approx 0.405$; dễ aliasing. \\
+    \addlinespace[4pt]
+    Bicubic & $4 \times 4$ (16 điểm) & $C^1$ & Cân bằng tốt giữa sắc nét và tốc độ; đạt bậc xấp xỉ $O(h^3)$ với $a=-0.5$ \cite[tr.~1155]{keys1981cubic}. & Vẫn làm mờ texture mịn; có thể xuất hiện halo nhẹ ở cạnh tương phản cao. \\
+    \addlinespace[4pt]
+    Lanczos ($a=3, 4$) & $6\times6$ hoặc $8\times8$ & $C^1$ & Gần đáp ứng thông thấp lý tưởng và có thể giữ cạnh sắc \cite[tr.~247]{getreuer2011linear}. & Dùng nhiều vị trí lân cận và có thể gây ringing quanh cạnh mạnh. \\
+\end{longtable}
+}
+
+Nhìn chung, điểm giới hạn căn bản của cả ba phương pháp truyền thống là chúng hoạt động độc lập với dữ liệu và không có tri thức thống kê về ảnh tự nhiên \cite[tr.~137, Mục~2]{lim2017edsr}. Điều này thúc đẩy sự ra đời của các mô hình mạng nơ-ron tích chập có khả năng học ánh xạ phi tuyến trực tiếp từ cặp dữ liệu LR--HR, bắt đầu với SRCNN ở Mục~2.3.

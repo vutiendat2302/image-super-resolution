@@ -1,0 +1,176 @@
+\begin{frame}{Kiến trúc SRCNN}
+\begin{center}
+\includegraphics[width=0.9\textwidth]{images/srcnn_architecture.png}
+\end{center}
+
+\textbf{Ba thao tác chính:}
+\begin{enumerate}
+    \item \textbf{Patch Extraction \& Representation}
+    \item \textbf{Nonlinear Mapping}
+    \item \textbf{Reconstruction}
+\end{enumerate}
+
+$\Rightarrow$ Cả ba bước đều được thực hiện bằng các lớp tích chập.
+\end{frame}
+
+\begin{frame}{Layer 1: Patch Extraction and Representation}
+\begin{block}{Công thức}
+\[
+F_1(Y) = \max(0, W_1 * Y + B_1)
+\]
+\end{block}
+
+\begin{itemize}
+    \item $W_1$: $n_1$ bộ lọc, mỗi bộ có kích thước $c \times f_1 \times f_1$
+    \item $B_1$: vector độ lệch gồm $n_1$ phần tử
+    \item Hàm kích hoạt: ReLU $\max(0, x)$
+    \item \textbf{Mục đích:} Trích xuất $n_1$ bản đồ đặc trưng từ ảnh đầu vào
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Cấu hình:} $f_1 = 9, n_1 = 64$
+\end{frame}
+
+\begin{frame}{Layer 2: Nonlinear Mapping}
+\begin{block}{Công thức}
+\[
+F_2(Y) = \max(0, W_2 * F_1(Y) + B_2)
+\]
+\end{block}
+
+\begin{itemize}
+    \item $W_2$: $n_2$ bộ lọc, mỗi bộ có kích thước $n_1 \times f_2 \times f_2$
+    \item $B_2$: vector độ lệch gồm $n_2$ phần tử
+    \item Hàm kích hoạt: ReLU
+    \item \textbf{Mục đích:} Ánh xạ phi tuyến các bản đồ đặc trưng
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Cấu hình:} $f_2 = 1, n_2 = 32$
+\end{frame}
+
+\begin{frame}{Layer 3: Reconstruction}
+\begin{block}{Công thức}
+\[
+F(Y) = W_3 * F_2(Y) + B_3
+\]
+\end{block}
+
+\begin{itemize}
+    \item $W_3$: $c$ bộ lọc, mỗi bộ có kích thước $n_2 \times f_3 \times f_3$
+    \item $B_3$: vector độ lệch gồm $c$ phần tử
+    \item \textbf{Không có hàm kích hoạt} (lớp tuyến tính)
+    \item \textbf{Mục đích:} Tổng hợp các mảng ảnh độ phân giải cao thành ảnh đầu ra
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Cấu hình:} $f_3 = 5, c = 1$ (grayscale)
+\end{frame}
+\begin{frame}{Cấu hình mạng cơ bản}
+\begin{table}
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Tầng} & \textbf{Kích thước bộ lọc} & \textbf{Số bộ lọc} & \textbf{Kích thước đầu ra} \\
+\hline
+Đầu vào & — & — & $c \times h \times w$ \\
+\hline
+Conv1 (Patch) & $9 \times 9$ & 64 & $64 \times h \times w$ \\
+\hline
+Conv2 (Mapping) & $1 \times 1$ & 32 & $32 \times h \times w$ \\
+\hline
+Conv3 (Recon) & $5 \times 5$ & $c$ & $c \times h \times w$ \\
+\hline
+\end{tabular}
+\end{table}
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=0.8\textwidth]{images/cau_hinh_co_ban.png}
+% \caption{Đường cong hàm mất mát trong quá trình huấn luyện SRCNN}
+\vspace{0.5cm}
+\begin{itemize}
+    \item Cấu hình cơ bản: \textbf{9–1–5}; số bộ lọc: \textbf{64–32–1}
+    \item Vùng tiếp nhận có diện tích 169 pixel ($13 \times 13$)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Hàm mất mát và huấn luyện}
+\begin{block}{Hàm mất mát: Sai số bình phương trung bình (MSE)}
+\[
+L(\Theta) = \frac{1}{n} \sum_{i=1}^{n} \left\lVert F(Y_i, \Theta) - X_i \right\rVert_2^2
+\]
+\end{block}
+
+\textbf{Tham số:} $\Theta = \{W_1, W_2, W_3, B_1, B_2, B_3\}$
+
+\vspace{0.3cm}
+\textbf{Quá trình huấn luyện:}
+\begin{itemize}
+    \item Thuật toán: Stochastic Gradient Descent với Backpropagation
+    \item Tốc độ học: $10^{-4}$ cho các lớp 1 và 2, $10^{-5}$ cho lớp 3
+    \item Khởi tạo trọng số theo phân phối Gaussian (trung bình $0$, độ lệch chuẩn $0.001$)
+    \item Mẫu huấn luyện: các ảnh con có kích thước $f_{sub} \times f_{sub}$
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Chuẩn bị dữ liệu huấn luyện}
+\textbf{Tạo cặp ảnh độ phân giải thấp và cao (LR-HR):}
+\begin{enumerate}
+    \item Cắt ngẫu nhiên các ảnh con từ ảnh HR gốc
+    \item Làm mờ ảnh, giảm kích thước để tạo ảnh LR, sau đó phóng đại bằng nội suy bicubic:
+    \begin{itemize}
+        \item Làm mờ bằng bộ lọc Gaussian
+        \item Giảm kích thước theo hệ số thu nhỏ
+        \item Phóng đại để khớp kích thước ảnh HR
+    \end{itemize}
+    \item Ảnh LR sau khi phóng đại ($Y$) có cùng kích thước với ảnh HR ($X$)
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Kết quả huấn luyện: Đường cong hàm mất mát}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{images/training_curves.png}
+\caption{Đường cong hàm mất mát trong quá trình huấn luyện SRCNN}
+\end{figure}
+
+\begin{itemize}
+    \item Hàm mất mát giảm nhanh trong 3 đến 5 epoch đầu
+    \item Hội tụ ở epoch 5
+    \item Mô hình ổn định sau đó
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Minh họa kết quả}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{images/compare_0890.png}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Kết quả so sánh}
+\textbf{So sánh PSNR trên tập dữ liệu Set5 (hệ số phóng đại 3):}
+\vspace{0.3cm}
+\begin{table}
+\centering
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Phương pháp} & \textbf{PSNR (dB)} \\
+\hline
+Bicubic & 30.39 \\
+\hline
+Bilinear & 32.39 \\
+\hline
+\textbf{SRCNN} & \textbf{32.75} \\
+\hline
+\end{tabular}
+\end{table}
+
+\vspace{0.3cm}
+% \begin{itemize}
+%     \item SRCNN đạt PSNR cao nhất
+%     \item Chất lượng hình ảnh tốt hơn về mặt thị giác
+%     \item Tốc độ nhanh hơn nhiều so với SC methods
+% \end{itemize}
+\end{frame}
+

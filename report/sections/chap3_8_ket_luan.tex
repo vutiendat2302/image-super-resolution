@@ -1,0 +1,23 @@
+% CHƯƠNG 3 - THẢO LUẬN TỔNG HỢP, KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+
+\subsection{Thảo luận tổng hợp, kết luận và hướng phát triển}
+\label{subsec:thao_luan_ket_luan}
+
+\subsubsection{Đánh đổi giữa chất lượng và chi phí tính toán}
+\label{subsubsec:tradeoff}
+
+Bilinear xét hai vị trí trên mỗi trục, Bicubic xét bốn và Lanczos-3 xét tối đa sáu. Vùng hỗ trợ lớn hơn cho phép dùng thêm thông tin lân cận nhưng cũng tăng công việc tại mỗi phép nội suy. Độ mờ và ringing còn phụ thuộc vào trọng số của kernel và cấu trúc ảnh \cite[tr.~243--247]{getreuer2011linear}.
+
+SRCNN $9$--$1$--$5$ trong notebook có 8.129 tham số có thể học, tính cả bias. Mạng đưa bước phóng đại lên đầu, nên các phép tích chập chạy trên lưới đã phóng. EDSR Baseline $\times 2$ có 1.369.859 tham số có thể học, chưa tính hai lớp MeanShift cố định. Phần lớn tích chập của EDSR chạy trên lưới LR. Các con số này được tính từ cấu hình lớp trong notebook. Độ trễ thực tế còn phụ thuộc vào tổng số phép tính, kích thước tensor trung gian, việc ghép ô và thiết bị. Các bài báo SRCNN và EDSR cung cấp kết quả trong giao thức riêng của tác giả \cite[tr.~302--304]{dong2016srcnn}\cite[tr.~140--141]{lim2017edsr}.
+
+\subsubsection{Kết luận và hạn chế}
+\label{subsubsec:ket_luan_han_che}
+
+Nhóm đã khảo sát nguyên lý của năm phương pháp, chuẩn bị 49 ảnh HR trong Set5, Set14 và Custom30, đồng thời xây dựng notebook đánh giá ở $\times2$ dùng được cả với DIV2K validation. Giao thức ghép cặp giúp truy ngược các chênh lệch PSNR và SSIM về đúng ảnh, đúng chế độ màu và đúng điều kiện suy giảm. Hiện trạng dữ liệu cho phép trình bày thiết lập, ảnh LR minh họa và các nhận xét từ tài liệu. Kết luận về chất lượng và tốc độ tương đối cần dựa trên lượt đo đầy đủ.
+
+Notebook thử nghiệm ở một mức mờ Gaussian và một mức nhiễu Gaussian. Độ bền trước mờ chuyển động, nhiễu cảm biến phụ thuộc cường độ hoặc nén JPEG cần được kiểm tra riêng \cite[tr.~4, Mục~2.2.1]{li2024survey}. Set5 và Set14 có ít ảnh. Custom30 bao quát nhiều chủ đề nhưng mỗi chủ đề chỉ có năm ảnh. PSNR và SSIM đo độ giống ảnh HR ở các khía cạnh khác nhau và chỉ phản ánh một phần chất lượng cảm nhận \cite[Mục~III]{wang2004ssim}. Khi so sánh hai mạng, nguồn trọng số, lịch huấn luyện và kiến trúc đều khác nhau. Chênh lệch quan sát được phản ánh hai cấu hình đánh giá cụ thể.
+
+\subsubsection{Hướng phát triển}
+\label{subsubsec:huong_phat_trien}
+
+Mốc tiếp theo là hoàn tất benchmark $\times2$ với các checkpoint đã ghi nguồn, kiểm tra đủ số ảnh và xuất bảng điểm cùng ảnh đối chiếu từ một giao thức thống nhất. Phép đo độ trễ cần được bổ sung để đối chiếu với chi phí tính toán theo kiến trúc. Sau đó, nhóm có thể mở rộng sang $\times4$ với checkpoint tương ứng và khảo sát ba hàm mất mát trên cùng cấu hình EDSR. Với ảnh LR thực tế thiếu ảnh HR cùng cảnh, nhóm có thể đánh giá trực quan và ghi rõ điều kiện đầu vào.
