@@ -4,10 +4,10 @@
 \section*{Tóm tắt}
 \addcontentsline{toc}{section}{Tóm tắt}
 
-Khi phóng to một ảnh nhỏ, ta có thể làm cho ảnh dễ nhìn hơn. Những chi tiết như nét chữ hay đường viền mảnh vẫn khó khôi phục vì một phần thông tin đã mất khi lấy mẫu. Từ bài toán này, nhóm khảo sát năm phương pháp tăng độ phân giải từ một ảnh đầu vào. Bilinear, Bicubic và Lanczos-3 ước lượng điểm ảnh từ các lân cận theo quy tắc nội suy. SRCNN và EDSR học cách tái tạo ảnh từ dữ liệu. SRCNN xử lý ảnh sau khi phóng bằng Bicubic, còn EDSR trích xuất phần lớn đặc trưng trước khi phóng ảnh bằng PixelShuffle.
+Khi phóng to một ảnh nhỏ, ta có thể làm cho ảnh dễ nhìn hơn. Những chi tiết như nét chữ hay đường viền mảnh vẫn khó khôi phục vì một phần thông tin đã mất khi lấy mẫu. Từ bài toán này, nhóm khảo sát sáu phương pháp tăng độ phân giải từ một ảnh đầu vào. Nearest Neighbor sao chép điểm ảnh gần nhất. Bilinear, Bicubic và Lanczos kết hợp nhiều điểm lân cận theo các quy tắc nội suy khác nhau. SRCNN và EDSR Baseline học cách tái tạo ảnh từ dữ liệu. SRCNN xử lý ảnh sau khi phóng bằng Bicubic, còn EDSR trích xuất phần lớn đặc trưng trước khi phóng ảnh bằng PixelShuffle.
 
-Nhóm xây dựng notebook đánh giá ở hệ số $\times 2$ trên DIV2K validation, Set5, Set14 và Custom30. Với mỗi ảnh tham chiếu, cả năm phương pháp dùng chung đầu vào ở từng điều kiện suy giảm gồm Bicubic sạch, mờ Gaussian, nhiễu Gaussian và mờ kèm nhiễu. Quy trình chấm PSNR và SSIM riêng cho ảnh màu và ảnh xám. Notebook thiết lập huấn luyện SRCNN trên một phần tập DIV2K train và sử dụng trọng số EDSR Baseline do tác giả công bố.
+Nhóm thiết kế phép đánh giá các hệ số trên DIV2K validation, Set5, Set14 và Custom30. Sáu phương pháp dùng cùng đầu vào trong từng ca đánh giá. Các ca chính gồm Bicubic sạch, mờ Gaussian, nhiễu Gaussian và mờ kèm nhiễu. Trên Set14 và Custom30, nhóm dự kiến khảo sát thêm nén JPEG và Motion Blur ở hệ số $\times2$. Quy trình chấm PSNR và SSIM riêng cho ảnh màu và ảnh xám. Notebook thiết lập huấn luyện SRCNN trên một phần tập DIV2K train và sử dụng trọng số EDSR Baseline do tác giả công bố.
 
-Báo cáo trình bày nguyên lý, chi phí tính toán theo kiến trúc và giao thức đánh giá. Dữ liệu hiện có minh họa được bốn dạng đầu vào. Bảng điểm của nhóm, thời gian suy luận và ảnh đối chiếu của đủ năm phương pháp hiện chưa có đầu ra để tổng hợp. Phần phân tích SRCNN dẫn kết quả công bố của Dong và cộng sự \cite{dong2016srcnn}.
+Báo cáo trình bày nguyên lý, chi phí tính toán theo kiến trúc và giao thức đánh giá. Dữ liệu hiện có minh họa bốn ca đầu vào của benchmark chính. Bảng điểm, số đo thời gian suy luận và ảnh đối chiếu của sáu phương pháp sẽ được tổng hợp từ các lượt đánh giá. Phần phân tích SRCNN dẫn kết quả công bố của Dong và cộng sự \cite{dong2016srcnn}.
 
-\noindent\textbf{Từ khóa}\quad Image Super-Resolution, Bilinear, Bicubic, Lanczos-3, SRCNN, EDSR, PSNR, SSIM.
+\noindent\textbf{Từ khóa}\quad Image Super-Resolution, Nearest Neighbor, Bilinear, Bicubic, Lanczos, SRCNN, EDSR, PSNR, SSIM.

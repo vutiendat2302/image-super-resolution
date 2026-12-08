@@ -42,7 +42,7 @@ trong đó $\vect{k}$ là bộ lọc làm mờ (blur kernel), $*$ biểu thị p
 \begin{figure}[H]
     \centering
     \includegraphics[height=3.9cm,keepaspectratio]{chap1_intro/sisr_lr_to_hr.png}
-    \caption[Minh họa bài toán Single Image Super-Resolution]{Minh họa mục tiêu của bài toán Single Image Super-Resolution: khôi phục ảnh độ phân giải cao (HR) từ ảnh đầu vào độ phân giải thấp (LR) \cite[tr.~2, Hình~1]{li2024survey}.}
+    \caption[Khôi phục ảnh từ LR lên HR]{Khôi phục ảnh từ LR lên HR \cite[tr.~2, Hình~1]{li2024survey}.}
     \label{fig:sisr_lr_to_hr}
 \end{figure}
 
@@ -68,34 +68,20 @@ học được từ dữ liệu để ước lượng và tái tạo các chi ti
 \subsection{Tổng quan các hướng tiếp cận}
 \label{subsec:tong_quan_huong_tiep_can}
 
-Các nghiên cứu về SISR có thể được nhìn nhận qua hai hướng chính: sử dụng quy tắc nội suy được xây dựng sẵn và sử dụng các phương pháp học từ dữ liệu.
+Trong SISR, nhóm tập trung vào hai hướng là nội suy theo quy tắc có sẵn và học cách khôi phục ảnh từ dữ liệu.
 
 \begin{itemize}[leftmargin=1.5cm]
-  
-    \item \textbf{Nhóm phương pháp nội suy truyền thống:}
-    Các phương pháp này tính giá trị điểm ảnh mới dựa trên
-    những điểm ảnh lân cận theo một hàm nội suy xác định
-    trước. Trong đó, Bilinear sử dụng Linear Interpolation
-    \cite[tr.~243]{getreuer2011linear}, Bicubic sử dụng
-    Cubic Interpolation \cite[tr.~1153--1156]{keys1981cubic},
-    còn Lanczos sử dụng Windowed-Sinc Interpolation
-    \cite[tr.~246--247]{getreuer2011linear}.
-    Các phương pháp này không cần huấn luyện, dễ triển khai
-    và có tốc độ xử lý tốt. Tuy nhiên, việc tạo thêm điểm ảnh
-    không đồng nghĩa với khả năng khôi phục hoàn toàn các
-    chi tiết đã mất. Tùy thuộc vào phương pháp và đặc điểm
-    hình ảnh, kết quả có thể bị mờ hoặc xuất hiện
-    Ringing Artifacts tại những vùng có độ tương phản cao
-    \cite[tr.~739, 748]{thevenaz2000interpolation}.
+    \item \textbf{Nội suy truyền thống.}
+    Nearest Neighbor sao chép giá trị của điểm ảnh gần nhất. Bilinear lấy trung bình có trọng số của bốn điểm lân cận. Bicubic dùng cubic convolution, còn Lanczos dùng windowed sinc interpolation. Cả bốn dùng quy tắc cố định nên không cần huấn luyện. Khi phóng ảnh, cách chọn điểm nguồn và trọng số ảnh hưởng đến dạng bậc thang, độ mờ và ringing quanh cạnh \cite[tr.~242--247]{getreuer2011linear}.
 
-
-    \item \textbf{Nhóm phương pháp học từ dữ liệu và Deep Learning:} Trước khi Deep Learning được sử dụng rộng rãi, các phương pháp Sparse Coding đã tìm cách học mối liên hệ giữa những mảnh ảnh LR và HR, nhưng quá trình tính toán có thể phức tạp. Sau đó, SRCNN cho thấy mạng nơ-ron tích chập có thể học trực tiếp phép ánh xạ để tăng độ phân giải ảnh \cite[tr.~295--297]{dong2016srcnn}. Các nghiên cứu tiếp theo phát triển theo nhiều hướng: VDSR sử dụng mạng sâu và học phần dư \cite[tr.~1646]{kim2016vdsr}, ESPCN đưa bước phóng đại về cuối mạng bằng Sub-pixel Convolution \cite[tr.~1874]{shi2016espcn}. Trong đó, EDSR cải tiến các Residual Block bằng cách loại bỏ Batch Normalization và sử dụng Residual Scaling, qua đó đạt kết quả nổi bật trong NTIRE~2017 \cite[tr.~136--138]{lim2017edsr}. Gần đây, các nghiên cứu còn mở rộng sang Transformer và Diffusion \cite[tr.~3, Hình~2]{li2024survey}.
+    \item \textbf{Học từ dữ liệu và Deep Learning.}
+    Sparse Coding học mối liên hệ giữa các patch LR và HR. SRCNN học cách tái tạo ảnh bằng ba lớp tích chập. Các mô hình sau phát triển theo nhiều hướng. VDSR dùng residual learning, ESPCN đưa bước phóng ảnh về cuối mạng, còn EDSR dùng Residual Block để xử lý đặc trưng trên lưới LR trước khi phóng ảnh. Các hướng khác gồm Transformer và Diffusion \cite{li2024survey}.
 \end{itemize}
 
 \subsection{Mục tiêu, phạm vi nghiên cứu}
 \label{subsec:muc_tieu_pham_vi}
 
-Để phù hợp với thời gian và tài nguyên tính toán, nhóm lựa chọn \textbf{năm phương pháp} để nghiên cứu và đánh giá trực tiếp. Trong đó, Bilinear, Bicubic và Lanczos đại diện cho nhóm nội suy truyền thống; SRCNN và EDSR đại diện cho nhóm Deep Learning. Bảng~\ref{tab:scope_methods} tóm tắt đặc điểm chính của từng phương pháp và nội dung nhóm sẽ khảo sát.
+Nhóm khảo sát \textbf{sáu phương pháp} gồm bốn phương pháp nội suy truyền thống (Nearest Neighbor, Bilinear, Bicubic và Lanczos) và hai phương pháp Deep Learning (SRCNN và EDSR Baseline). Nearest Neighbor là mốc nội suy đơn giản nhất, giúp quan sát ảnh thay đổi thế nào khi chỉ lặp lại các điểm ảnh nguồn. Bảng~\ref{tab:scope_methods} tóm tắt đặc điểm của từng phương pháp.
 
 
 {\small
@@ -128,10 +114,16 @@ Các nghiên cứu về SISR có thể được nhìn nhận qua hai hướng ch
     \endfoot
 
     \bottomrule
-    \caption[Phạm vi năm phương pháp nghiên cứu trong đề tài]{Tổng hợp năm phương pháp Image Super-Resolution
-được khảo sát trong báo cáo.}
+    \caption[Sáu phương pháp siêu phân giải]{Sáu phương pháp siêu phân giải.}
     \label{tab:scope_methods}\\
     \endlastfoot
+
+    Nội suy truyền thống
+    & Nearest Neighbor
+    & Sao chép giá trị của điểm ảnh gần nhất. Khi phóng theo hệ số nguyên,
+    mỗi điểm ảnh nguồn tạo thành một khối cùng giá trị, dễ thấy ở các cạnh xiên. \\
+
+    \addlinespace[4pt]
 
     Nội suy truyền thống
     & Bilinear
@@ -151,10 +143,10 @@ Các nghiên cứu về SISR có thể được nhìn nhận qua hai hướng ch
 
     Nội suy truyền thống
     & Lanczos
-    & Sử dụng Windowed-Sinc Interpolation với vùng
-    hỗ trợ $2a\times2a$. Có khả năng bảo toàn
+    & Sử dụng windowed sinc interpolation với vùng
+    hỗ trợ $6\times6$. Có khả năng bảo toàn
     chi tiết và đường biên nhưng có thể xuất hiện
-    Ringing Artifacts. \\
+    ringing. \\
 
     \midrule
 
@@ -168,14 +160,13 @@ Các nghiên cứu về SISR có thể được nhìn nhận qua hai hướng ch
     \addlinespace[4pt]
 
     Deep Learning
-    & EDSR
+    & EDSR Baseline
     & Kiến trúc Deep Residual Network, loại bỏ
-    Batch Normalization trong Residual Blocks,
-    sử dụng Residual Scaling và thực hiện
+    Batch Normalization trong 16 Residual Block và thực hiện
     Upsampling ở cuối mạng bằng PixelShuffle. \\
 
 \end{longtable}
 }
 
 
-Nhóm chọn $\times2$ làm mốc chính vì notebook đã triển khai đủ năm phương pháp ở hệ số này. DIV2K train dùng cho huấn luyện và chọn checkpoint SRCNN. Quy trình đánh giá dùng DIV2K validation, Set5, Set14 và Custom30 với cùng các điều kiện suy giảm. Nhóm đặt Bicubic làm mốc so sánh PSNR, SSIM và chất lượng trực quan. Độ trễ suy luận cần một lượt đo riêng. Đánh giá ở $\times4$ và so sánh các hàm mất mát trên EDSR là hai hướng mở rộng. Chương~2 giải thích các phương pháp, còn Chương~3 mô tả cách kiểm tra chúng trên cùng ảnh đầu vào.
+Nhóm chọn $\times2$ làm mốc chính để dùng chung thiết lập hiện có của notebook. DIV2K train dùng cho huấn luyện và chọn checkpoint SRCNN. Bốn ca đánh giá chính áp dụng cho DIV2K validation, Set5, Set14 và Custom30. Hai ca bổ sung, nén JPEG và Motion Blur, được thiết kế cho Set14 và Custom30 ở hệ số $\times2$. Nhóm dùng Bicubic làm mốc tính chênh lệch PSNR và SSIM theo ảnh, đồng thời đối chiếu chất lượng trực quan của các phương pháp. Độ trễ suy luận cần một lượt đo riêng. Đánh giá ở $\times4$ và so sánh các hàm mất mát trên EDSR là hai hướng mở rộng. Chương~2 giải thích các phương pháp, còn Chương~3 mô tả cách kiểm tra chúng trên cùng ảnh đầu vào.

@@ -1,0 +1,50 @@
+\begin{tikzpicture}[
+    x=1.06cm, y=1cm,
+    label style/.style={font=\footnotesize\sffamily\linespread{1}\selectfont, text=srcnnblue},
+    panel/.style={label style, font=\small\sffamily\bfseries, anchor=west},
+    block/.style={label style, draw=srcnnblue, fill=srcnnblue!6,
+                  rounded corners=2pt, minimum height=1.10cm, align=center},
+    endpoint/.style={block, fill=white, minimum height=0.65cm, minimum width=1.25cm},
+    add/.style={draw=srcnnblue, circle, minimum size=0.43cm, inner sep=0pt},
+    flow/.style={->, semithick, draw=srcnnblue},
+    skip/.style={flow, dashed}
+]
+    \node[panel] at (0,1.71) {(a) EDSR Baseline $\times2$};
+    \node[endpoint] (lr) at (0.70,0) {\textbf{LR RGB}};
+    \node[block, text width=1.85cm] (head) at (2.66,0)
+        {\textbf{Head}\\MeanShift$-$\\Conv $3\times3$};
+    \node[block, text width=2.55cm] (body) at (5.20,0)
+        {\textbf{Body}\\16 blocks\\Conv $3\times3$};
+    \node[add] (global) at (7.12,0) {$+$};
+    \node[block, text width=2.10cm] (upsample) at (8.91,0)
+        {\textbf{Upsampler}\\Conv $3\times3$\\PixelShuffle};
+    \node[block, text width=1.90cm] (tail) at (11.48,0)
+        {\textbf{Tail}\\Conv $3\times3$\\MeanShift$+$};
+    \node[endpoint] (sr) at (13.60,0) {\textbf{SR RGB}};
+    \draw[flow] (lr) -- (head);
+    \draw[flow] (head) -- coordinate[midway] (features) (body);
+    \draw[flow] (body) -- (global);
+    \draw[flow] (global) -- (upsample);
+    \draw[flow] (upsample) -- (tail);
+    \draw[flow] (tail) -- (sr);
+    \draw[skip] (features) -- ++(0,1.0)
+        -| node[pos=0.23, above, label style] {Global Skip Connection} (global);
+    \node[label style] at (0.70,-0.61) {$3\times H\times W$};
+    \node[label style] at (13.60,-0.61) {$3\times2H\times2W$};
+
+    \draw[srcnnblue!25] (0,-1.27) -- (14.2,-1.27);
+    \node[panel] at (0,-1.62) {(b) Một Residual Block trong Baseline};
+    \node[endpoint] (in) at (0.78,-3.4) {$\vect{F}_{b-1}$};
+    \node[block, minimum width=1.95cm] (conv1) at (3.6,-3.4) {Conv $3\times3$};
+    \node[block, minimum width=1.95cm] (relu) at (6.4,-3.4) {ReLU};
+    \node[block, minimum width=1.95cm] (conv2) at (9.2,-3.4) {Conv $3\times3$};
+    \node[add] (local) at (11.57,-3.4) {$+$};
+    \node[endpoint] (out) at (13.52,-3.4) {$\vect{F}_b$};
+    \draw[flow] (in) -- coordinate[midway] (residual) (conv1);
+    \draw[flow] (conv1) -- (relu);
+    \draw[flow] (relu) -- (conv2);
+    \draw[flow] (conv2) -- (local);
+    \draw[flow] (local) -- (out);
+    \draw[skip] (residual) -- ++(0,0.98)
+        -| node[pos=0.4, above, label style] {Local Skip Connection} (local);
+\end{tikzpicture}
