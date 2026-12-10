@@ -1,0 +1,15 @@
+\babel@toc {vietnamese}{}\relax 
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Khôi phục ảnh từ LR lên HR}}{2}{figure.caption.6}%
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Nguyên lý Nearest Neighbor}}{11}{figure.caption.15}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Nguyên lý Bilinear Interpolation}}{14}{figure.caption.19}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Nguyên lý Bicubic Interpolation}}{16}{figure.caption.24}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Nguyên lý Lanczos Interpolation}}{19}{figure.caption.29}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Nội suy ảnh cánh bướm $\times 4$}}{20}{figure.caption.30}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Kiến trúc ba giai đoạn của SRCNN}}{22}{figure.caption.31}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Đường cong hội tụ của SRCNN}}{30}{figure.caption.40}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Các bộ lọc lớp đầu của SRCNN sau huấn luyện}}{31}{figure.caption.41}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Bản đồ đặc trưng qua các lớp của SRCNN}}{31}{figure.caption.42}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Kết quả suy luận SRCNN trên ảnh DIV2K 0850}}{32}{figure.caption.43}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Kết quả suy luận SRCNN trên ảnh DIV2K 0810}}{32}{figure.caption.44}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Kết quả tái tạo SRCNN ở hệ số $\times 2$ với lọc Gauss}}{32}{figure.caption.45}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Kết quả tái tạo SRCNN ở hệ số $\times 4$ trên ảnh butterfly}}{34}{figure.caption.49}%

@@ -1,0 +1,166 @@
+\section{Dữ liệu và quy trình đánh giá}
+
+\begin{frame}{Bộ dữ liệu thực nghiệm}
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lrrl@{}}
+  \toprule
+  \textbf{Bộ dữ liệu} & \textbf{Tổng số ảnh} & \textbf{Kích thước HR trung bình (W $\times$ H)} & \textbf{Loại ảnh} \\
+  \midrule
+  DIV2K & 1.000 & $1972\times1437$ px & RGB, PNG \\
+  Set5  & 5     & $313\times336$ px   & RGB, PNG \\
+  Set14 & 14    & $492\times446$ px   & RGB hoặc xám, PNG \\
+  \midrule
+  \textbf{Tổng} & \textbf{1.019} & --- & --- \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+Dùng $800$ ảnh DIV2K train để dò tham số. Chấm điểm trên $119$ ảnh gồm $100$ ảnh DIV2K validation, $5$ ảnh Set5 và $14$ ảnh Set14.
+\end{frame}
+
+\begin{frame}{Quy trình đánh giá nội suy}
+\begin{center}
+\begin{tikzpicture}[
+  workflow box/.style={draw=cRule, fill=cNavTint, text=cText, rounded corners=2pt,
+    text width=2.9cm, minimum height=1.7cm, inner xsep=0.12cm,
+    align=center, font=\footnotesize},
+  workflow arrow/.style={cNav, semithick, -{Stealth[length=2mm]}},
+  node distance=0.55cm
+]
+  \node[workflow box] (hr) {\textbf{Chuẩn bị HR}\\[2pt]
+    Cắt mép phải và dưới\\để kích thước chia hết cho $s$};
+  \node[workflow box, right=of hr] (lr) {\textbf{Tạo LR}\\[2pt]
+    Lọc HR rồi giảm mẫu\\Bicubic với $s=2$ hoặc $4$};
+  \node[workflow box, right=of lr] (sr) {\textbf{Tạo SR}\\[2pt]
+    Bốn cách nội suy dùng cùng LR, phóng về cỡ HR};
+  \node[workflow box, right=of sr, fill=cNavSoft] (score) {\textbf{Đo PSNR, SSIM}\\[2pt]
+    So SR với HR trên kênh $Y$, bỏ $6$ pixel mỗi cạnh};
+
+  \draw[workflow arrow] (hr) -- (lr);
+  \draw[workflow arrow] (lr) -- (sr);
+  \draw[workflow arrow] (sr) -- (score);
+  \draw[workflow arrow, densely dashed] (hr.south) -- ++(0,-0.55) -| (score.south);
+  \node[fill=white, text=cNav, inner xsep=5pt, font=\footnotesize]
+    at ($(hr.south)!0.5!(score.south)+(0,-0.55)$) {HR tham chiếu};
+\end{tikzpicture}
+
+\smallskip
+{\small Tính điểm từng ảnh rồi lấy trung bình theo từng bộ dữ liệu.}
+\end{center}
+
+\medskip
+
+\begin{block}{Ví dụ DIV2K 0801 ở $\times2$}
+HR $2040\times1356$ $\rightarrow$ LR $1020\times678$ $\rightarrow$ SR $2040\times1356$. Vùng chấm là $2028\times1344$.
+\end{block}
+\end{frame}
+
+\begin{frame}{Ba bộ lọc tạo ảnh LR}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.235\textwidth}
+    \centering\small
+    \textbf{HR gốc}\strut\\
+    Vùng chữ\\trước khi lọc.
+
+    \vspace{0.17cm}
+    \includegraphics[width=\linewidth]{images/crops/flt_hr.png}
+
+    \vspace{0.12cm}
+    Ảnh tham chiếu.
+  \end{column}
+  \begin{column}{0.235\textwidth}
+    \centering\small
+    \textbf{Gauss} ($\sigma=0{,}55$)\strut\\
+    Trọng số lớn hơn\\ở gần tâm.
+
+    \vspace{0.17cm}
+    \includegraphics[width=\linewidth]{images/crops/flt_gauss.png}
+
+    \vspace{0.12cm}
+    Mép chữ mềm nhẹ.
+  \end{column}
+  \begin{column}{0.235\textwidth}
+    \centering\small
+    \textbf{Trung bình} ($3\times3$)\strut\\
+    Lấy trung bình cộng\\của chín mẫu.
+
+    \vspace{0.17cm}
+    \includegraphics[width=\linewidth]{images/crops/flt_mean.png}
+
+    \vspace{0.12cm}
+    Viền chữ nhòe rõ hơn.
+  \end{column}
+  \begin{column}{0.235\textwidth}
+    \centering\small
+    \textbf{Trung vị} ($3\times3$)\strut\\
+    Lấy giá trị giữa\\của chín mẫu đã sắp xếp.
+
+    \vspace{0.17cm}
+    \includegraphics[width=\linewidth]{images/crops/flt_median.png}
+
+    \vspace{0.12cm}
+    Một số nét mảnh bị đứt.
+  \end{column}
+\end{columns}
+
+
+\end{frame}
+
+\begin{frame}{Minh họa ảnh sau ba bộ lọc}
+\begin{figure}
+  \centering
+  \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{images/nb_filters_0801.png}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Kênh độ sáng dùng để đánh giá}
+\begin{figure}
+  \centering
+  \includegraphics[width=0.86\textwidth,height=0.48\textheight,keepaspectratio]{images/nb_div2k_y.png}
+\end{figure}
+\begin{itemize}
+  \item YCbCr tách độ sáng $Y$ và hai thành phần sắc độ Cb, Cr.
+  \item Kênh $Y$ thể hiện biến thiên độ sáng ở cạnh và kết cấu.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{PSNR và SSIM trên kênh độ sáng $Y$}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.485\textwidth}
+    \begin{block}{PSNR (dB) · Sai số cường độ pixel}
+      \begin{minipage}[c][2.25cm][c]{\linewidth}
+        \centering
+        \(\displaystyle
+        \begin{aligned}
+        \mathrm{MSE} &= \frac{1}{N}\sum_{i=1}^{N}(Y_{\mathrm{HR},i}-Y_{\mathrm{SR},i})^2,\\[2pt]
+        \mathrm{PSNR} &= 10\log_{10}\frac{255^2}{\mathrm{MSE}}.
+        \end{aligned}\)
+      \end{minipage}
+    \end{block}
+    \begin{itemize}
+      \item $N$ là số pixel trong vùng chấm sau cắt biên.
+      \item PSNR càng cao, sai số pixel càng thấp.
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.485\textwidth}
+    \begin{block}{SSIM · Độ tương đồng cấu trúc}
+      \begin{minipage}[c][2.25cm][c]{\linewidth}
+        \centering
+        \(\displaystyle
+        \mathrm{SSIM}(x,y)=
+        \frac{(2\mu_x\mu_y+C_1)(2\sigma_{xy}+C_2)}
+        {(\mu_x^2+\mu_y^2+C_1)(\sigma_x^2+\sigma_y^2+C_2)}.
+        \)
+      \end{minipage}
+    \end{block}
+    \begin{itemize}
+      \item $x,y$ là hai cửa sổ tương ứng trên HR và SR, dùng trọng số Gaussian $11\times11$.
+      \item $\mu$, $\sigma^2$, $\sigma_{xy}$ lần lượt là trung bình, phương sai và hiệp phương sai.
+      \item SSIM càng gần $1$, cấu trúc càng giống HR.
+    \end{itemize}
+  \end{column}
+\end{columns}
+\end{frame}

@@ -12,9 +12,10 @@
 
 % ==================== TÓM TẮT (TRƯỚC MỤC LỤC, CHỈ ĐÁNH TRANG ĐẦU: I) ====================
 \pagenumbering{Roman}
+\setcounter{page}{1}
 \pagestyle{frontnopage}
 \thispagestyle{mainpage}
-\input{sections/00-tom-tat-tong-hop}
+\input{sections/00-tom-tat}
 \clearpage
 
 % ==================== MỤC LỤC (ẨN SỐ TRANG) ====================
@@ -36,7 +37,7 @@
 \listoffigures
 \clearpage
 
-\setcounter{page}{3}
+\setcounter{page}{3}2026-12-10
 \pagestyle{frontnopage}
 \tocloftpagestyle{mainpage}
 \phantomsection
@@ -47,7 +48,7 @@
 \setcounter{page}{4}
 \pagestyle{frontnopage}
 \thispagestyle{mainpage}
-\input{symbols}
+\input{sections/00-ky-hieu}
 \clearpage
 
 % ==================== NỘI DUNG CHÍNH (SỐ Ả RẬP) ====================
@@ -57,63 +58,34 @@
 \setcounter{page}{1}
 
 % Chương 1: Giới thiệu
-\input{sections/chap1_gioi_thieu}
+\input{sections/01-gioi-thieu}
 
 \clearpage
 % Chương 2: Cơ sở lý thuyết
 \section{Cơ sở lý thuyết}
-\label{sec:co_so_ly_thuyet}
-\input{sections/chap2_1_nen_tang_chung}
-\input{sections/chap2_2_truyen_thong}
-
-% Mục 2.3: Phương pháp SRCNN (Lê Thành Công - GIỮ NGUYÊN BẢN)
-\begingroup
-\let\chapter\subsection
-\let\section\subsubsection
-\input{sections/03-phuong-phap-srcnn}
-\endgroup
-
-% Mục 2.4: Phương pháp EDSR (Vũ Tiến Đạt)
-\input{sections/chap2_5_edsr}
+\label{chap:theory}
+\input{sections/02-1-bai-toan-suy-giam}
+\input{sections/02-2-noi-suy-truyen-thong}
+\input{sections/02-3-phuong-phap-srcnn}
+\input{sections/02-4-danh-gia-chat-luong}
 
 \clearpage
 % Chương 3: Thực nghiệm và kết quả đánh giá
 \section{Thực nghiệm và kết quả đánh giá}
-\label{sec:thuc_nghiem}
-\input{sections/chap3_1_thiet_lap_so_sanh}
-
-% Mục 3.6, 3.7, 3.8: Huấn luyện, thực nghiệm và đánh giá SRCNN (Lê Thành Công - GIỮ NGUYÊN BẢN)
-\begingroup
-\def\chapter#1{\subsection{Dữ liệu và quy trình huấn luyện SRCNN}}
-\let\section\subsubsection
-\input{sections/04-huan-luyen}
-\endgroup
-
-\begingroup
-\def\chapter#1{\subsection{Phân tích thực nghiệm SRCNN}}
-\let\section\subsubsection
-\input{sections/05-thuc-nghiem}
-\endgroup
-
-\begingroup
-\let\origsubsection\subsection
-\def\chapter#1{\origsubsection{Đánh giá và thảo luận về SRCNN}}
-\let\section\subsubsection
-\let\subsection\paragraph
-\setlength{\emergencystretch}{2em}
-\input{sections/06-danh-gia}
-\endgroup
-
-% Mục 3.9: Thảo luận tổng hợp, kết luận và hướng phát triển
-\input{sections/chap3_8_ket_luan}
+\label{chap:experiments}
+\input{sections/03-1-thiet-lap-huan-luyen}
+\input{sections/03-2-ket-qua-thuc-nghiem}
+\input{sections/03-3-danh-gia-thao-luan}
+\input{sections/03-4-ket-luan}
 
 \clearpage
 % ==================== TÀI LIỆU THAM KHẢO ====================
 \phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
 \begingroup
-\renewcommand*{\bibfont}{\small\linespread{1.2}\selectfont}
-\setlength{\bibitemsep}{4pt}
-\printbibliography[heading=bibintoc, title={Tài liệu tham khảo}]
+\small\linespread{1.2}\selectfont
+\bibliographystyle{ieeetr}
+\bibliography{references}
 \endgroup
 
 \end{document}

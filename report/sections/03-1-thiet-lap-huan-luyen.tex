@@ -1,0 +1,69 @@
+Chương này trình bày thiết lập thực nghiệm chung để đối chiếu Nearest Neighbor, Bilinear, Bicubic, Lanczos và SRCNN theo hệ số phóng đại và bộ lọc tạo ảnh LR; phân tích quá trình học cùng các kết quả định lượng và trực quan đã đo; sau đó đưa ra đánh giá, thảo luận và kết luận tổng hợp.
+
+\subsection{Thiết lập thực nghiệm và quy trình huấn luyện}
+\label{sec:setup}
+
+\subsubsection{Bộ dữ liệu và kịch bản tạo ảnh LR}
+
+\paragraph{Tập dữ liệu.}
+Trong bài báo gốc~\cite{dong2016srcnn}, SRCNN được khảo sát với tập 91 ảnh chuẩn (khoảng $24\,800$ sub-image) và mở rộng lên $395\,909$ ảnh ImageNet (hơn $5$ triệu sub-image), cho thấy độ lợi PSNR từ tập rất lớn không quá đột biến do mô hình cơ sở chỉ có khoảng tám nghìn trọng số. Trong thực nghiệm của báo cáo, nhóm huấn luyện trên bộ dữ liệu hiện đại \textbf{DIV2K}~\cite{agustsson2017ntire} gồm $800$ ảnh HR huấn luyện; tập validation gồm $100$ ảnh, trong đó $10$ ảnh đầu tiên được dùng để theo dõi hội tụ và chọn checkpoint. Để đánh giá khả năng tổng quát hóa ngoài tập huấn luyện, các mô hình được kiểm thử độc lập trên hai bộ benchmark chuẩn là \textbf{Set5}~\cite{bevilacqua2012set5} và \textbf{Set14}~\cite{zeyde2010set14}.
+
+\paragraph{Sáu kịch bản tạo ảnh LR và quy ước chấm điểm.}
+Áp dụng quy trình suy giảm tại Mục~\ref{sec:lr_degradation}, mỗi ảnh HR được lọc qua một trong ba bộ lọc (\textbf{Gauss} với $\sigma = 0{,}55$, \textbf{Trung bình} $3\times 3$, hoặc \textbf{Trung vị} $3\times 3$) trước khi giảm kích thước bằng Bicubic theo hệ số $s \in \{2, 4\}$, tạo thành tổng cộng sáu kịch bản (Bảng~\ref{tab:scenarios}). Ảnh LR kiểm thử luôn được sinh bằng đúng bộ lọc và hệ số phóng đại tương ứng với kịch bản huấn luyện. Chất lượng khôi phục được chấm bằng PSNR và SSIM trên kênh độ sáng $Y$ của không gian màu YCbCr sau khi cắt bỏ $6$ pixel ở mỗi cạnh để bảo đảm vùng đối chiếu đồng nhất giữa tích chập không đệm của SRCNN và các phương pháp nội suy.
+
+\begin{table}[H]
+  \centering
+  \small
+  \linespread{1.15}\selectfont
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Hệ số phóng đại} & \textbf{Lọc Gauss} & \textbf{Lọc trung bình} & \textbf{Lọc trung vị} \\
+    \midrule
+    $\times 2$ & $\sigma = 0{,}55$ & $3 \times 3$ & $3 \times 3$ \\
+    $\times 4$ & $\sigma = 0{,}55$ & $3 \times 3$ & $3 \times 3$ \\
+    \bottomrule
+  \end{tabular}
+  \caption[Các kịch bản thực nghiệm]{Sáu kịch bản thực nghiệm kết hợp hai hệ số phóng đại và ba bộ lọc tiền xử lý tạo ảnh LR.}
+  \label{tab:scenarios}
+\end{table}
+
+\subsubsection{Quy trình dò tham số cho Bicubic và Lanczos}
+\label{sec:param_tuning}
+
+Bên cạnh cấu hình mặc định ($a=-0{,}5$ cho Bicubic và $r=3$ cho Lanczos), notebook thực nghiệm thiết kế quy trình dò tham số trên tập DIV2K nhằm đánh giá độ nhạy của hai hàm trọng số. Cụ thể, Bicubic khảo sát $21$ giá trị hệ số $a \in [-1, 0]$ với bước nhảy $0{,}05$, còn Lanczos khảo sát bán kính $r \in \{2, 3, 4, 5\}$. Từ mỗi ảnh trong $800$ ảnh DIV2K train, quy trình trích $16$ patch HR kích thước $128\times 128$, tạo patch LR sạch bằng giảm kích thước Bicubic, sau đó tính PSNR trên kênh $Y$ (sau khi gộp sai số các patch thuộc cùng ảnh và cắt biên theo hệ số phóng) rồi lấy trung bình toàn tập. Khi hai cấu hình đồng điểm, quy tắc ưu tiên giá trị gần mốc mặc định hơn và sau đó là giá trị nhỏ hơn.
+
+Tham số tối ưu được đối chiếu lại với cấu hình mặc định trên $100$ ảnh DIV2K validation ở cùng hệ số phóng đại. Các hình minh họa nguyên lý ở Chương~\ref{chap:theory} sử dụng cấu hình mặc định $a=-0{,}5$ và $r=3$; cần lưu ý lượt dò tham số này sử dụng ảnh LR sạch, tách biệt với giao thức ba bộ lọc tiền xử lý trong Bảng~\ref{tab:scenarios}.
+
+\subsubsection{Cấu hình huấn luyện SRCNN và chỉ số cải thiện}
+
+Nhóm huấn luyện độc lập sáu mô hình SRCNN $9$--$1$--$5$ ($64$--$32$) tương ứng với sáu kịch bản trong Bảng~\ref{tab:scenarios}, cố định cùng kiến trúc mạng và siêu tham số nhằm tách bạch hoàn toàn ảnh hưởng của hệ số phóng đại và bộ lọc suy giảm. Trong suốt quá trình huấn luyện, $10$ ảnh đầu tiên của tập DIV2K validation được dùng để theo dõi PSNR và chọn checkpoint tốt nhất; sau đó checkpoint được đánh giá trên đủ $100$ ảnh DIV2K validation cùng Set5 và Set14 (Bảng~\ref{tab:checkpoints}).
+
+\begin{table}[H]
+  \centering
+  \small
+  \linespread{1.15}\selectfont
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Bộ lọc tạo LR} & \textbf{Hệ số phóng đại} & \textbf{Iteration chọn checkpoint} \\
+    \midrule
+    Gauss ($\sigma=0{,}55$) & $\times 2$ & $70\,000$ \\
+    Trung bình ($3\times 3$) & $\times 2$ & $70\,000$ \\
+    Trung vị ($3\times 3$) & $\times 2$ & $70\,000$ \\
+    \midrule
+    Gauss ($\sigma=0{,}55$) & $\times 4$ & $70\,000$ \\
+    Trung bình ($3\times 3$) & $\times 4$ & $70\,000$ \\
+    Trung vị ($3\times 3$) & $\times 4$ & $65\,000$ \\
+    \bottomrule
+  \end{tabular}
+  \caption[Checkpoint được sử dụng trong các thực nghiệm]{Số vòng lặp (iteration) tại checkpoint tốt nhất được chọn cho sáu kịch bản huấn luyện SRCNN.}
+  \label{tab:checkpoints}
+\end{table}
+
+Để lượng hóa mức cải thiện của SRCNN so với phương pháp nền Bicubic trên cùng tập dữ liệu và cùng điều kiện suy giảm, nhóm sử dụng hai đại lượng chênh lệch:
+\begin{align}
+  \Delta\psnr &= \psnr_{\mathrm{SRCNN}} - \psnr_{\mathrm{Bicubic}}, \label{eq:psnr_gain}\\
+  \Delta\ssim &= \ssim_{\mathrm{SRCNN}} - \ssim_{\mathrm{Bicubic}}. \label{eq:ssim_gain}
+\end{align}
+Giá trị dương của $\Delta\psnr$ và $\Delta\ssim$ xác nhận mô hình SRCNN cải thiện chất lượng tái tạo so với phép nội suy Bicubic.

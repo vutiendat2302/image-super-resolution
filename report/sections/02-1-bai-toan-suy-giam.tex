@@ -1,0 +1,215 @@
+
+\subsection{Mô hình suy giảm và quy trình tạo ảnh LR}
+\label{sec:lr_degradation}
+
+Trong bài toán Single Image Super-Resolution, ảnh LR
+thường được tạo từ ảnh HR thông qua các phép biến đổi
+làm suy giảm thông tin ảnh. Một mô hình suy giảm
+tuyến tính có nhiễu được biểu diễn như sau:
+
+\begin{equation}
+    \vect{Y}_{\mathrm{LR}}
+    = (\vect{X} * \vect{k})\downarrow_s + \vect{n},
+    \label{eq:degradation-model}
+\end{equation}
+
+Trong đó, $\vect{X}$ là ảnh HR tham chiếu,
+$\vect{k}$ là Blur Kernel, $*$ biểu diễn phép
+tích chập, $\downarrow_s$ là phép Downsampling
+theo hệ số $s$ và $\vect{n}$ là thành phần
+nhiễu cộng. Mô hình này mô tả quá trình
+ảnh bị làm mờ, giảm độ phân giải và chịu
+tác động của nhiễu trong quá trình thu nhận
+hoặc xử lý. Để khảo sát ảnh hưởng của các phép lọc khác nhau,
+nhóm xây dựng quy trình tạo LR gồm hai bước chính.
+Trước tiên, ảnh HR được xử lý bằng một bộ lọc
+để tạo ra ảnh trung gian
+$\widetilde{\vect{X}}$ có cùng kích thước.
+Sau đó, ảnh được Downsampling bằng Bicubic
+theo hệ số $s \in \{2,4\}$. Quy trình được biểu diễn như sau:
+
+\begin{equation}
+    \vect{X}
+    \xrightarrow{\ \mathcal{B}\ }
+    \widetilde{\vect{X}}
+    \xrightarrow{\ \mathcal{D}_{\mathrm{bic},s}\ }
+    \vect{Y}_{\mathrm{LR}},
+    \qquad s \in \{2,4\}.
+    \label{eq:report_lr_pipeline}
+\end{equation}
+
+Ở đây, $\mathcal{B}$ đại diện cho toán tử
+Gaussian Filter, Average Filter hoặc Median
+Filter. Ký hiệu $\mathcal{D}_{\mathrm{bic},s}$
+biểu diễn phép Bicubic Downsampling.
+
+Khác với mô hình tuyến tính tổng quát,
+quy trình này có thể bao gồm cả các phép
+lọc phi tuyến như Median Filter.
+Các kịch bản thực nghiệm không bổ sung
+nhiễu ngẫu nhiên, tương ứng với
+$\vect{n}=\vect{0}$.
+Ảnh HR ban đầu luôn được giữ làm Ground Truth
+để đánh giá mức độ mất thông tin do cả
+Filtering và Downsampling.
+
+\paragraph{Gaussian Filter.}
+
+Gaussian Filter là phương pháp làm mờ ảnh
+dựa trên trung bình có trọng số của các
+điểm ảnh lân cận. Trọng số được xác định
+theo phân phối Gaussian, trong đó các
+điểm ảnh gần tâm có ảnh hưởng lớn hơn
+những điểm nằm xa. Với cửa sổ lọc $\Omega$, Gaussian Kernel
+được chuẩn hóa theo công thức:
+
+\begin{equation}
+    G_\sigma(u,v)
+    =
+    \frac{
+        \exp\left(
+            -\frac{u^2+v^2}{2\sigma^2}
+        \right)
+    }{
+        \displaystyle
+        \sum_{(a,b)\in\Omega}
+        \exp\left(
+            -\frac{a^2+b^2}{2\sigma^2}
+        \right)
+    },
+    \qquad
+    \widetilde{\vect{X}}
+    = \vect{X} * G_\sigma.
+    \label{eq:lr_gaussian}
+\end{equation}
+
+Tham số $\sigma$ quyết định mức độ làm mờ
+của bộ lọc. Khi $\sigma$ tăng, ảnh thường
+trở nên mượt hơn nhưng các đường biên
+và chi tiết nhỏ cũng bị suy giảm rõ hơn. Nhóm lựa chọn Gaussian Filter vì có cơ sở
+toán học rõ ràng, được sử dụng phổ biến
+trong nghiên cứu Super-Resolution và cho
+phép kiểm soát mức độ làm mờ thông qua
+tham số $\sigma$. Phép lọc này làm suy yếu
+các thành phần tần số cao trước khi
+Downsampling, qua đó có thể góp phần
+hạn chế Aliasing, đồng thời làm mất
+một phần chi tiết ảnh. Trong thực nghiệm, nhóm sử dụng
+$\sigma=0{,}55$ trên lưới ảnh HR.
+
+\paragraph{Average Filter.}
+
+Average Filter, còn được gọi là Mean Filter
+hoặc Box Filter khi sử dụng kernel chuẩn hóa,
+thay giá trị mỗi điểm ảnh bằng trung bình
+cộng của các điểm ảnh trong vùng lân cận. Với kernel $3\times3$, giá trị sau lọc
+được xác định như sau:
+
+\begin{equation}
+    \widetilde{X}(i,j)
+    =
+    \frac{1}{9}
+    \sum_{u=-1}^{1}
+    \sum_{v=-1}^{1}
+    X(i+u,j+v).
+    \label{eq:lr_mean}
+\end{equation}
+
+Khác với Gaussian Filter, Average Filter
+gán trọng số bằng nhau cho tất cả điểm
+ảnh trong cửa sổ lọc. Cách tính này giúp
+làm mượt các biến thiên cường độ nhỏ,
+nhưng cũng có thể làm giảm độ tương phản
+tại đường biên và những vùng chứa
+chi tiết mảnh.
+
+Nhóm sử dụng Average Filter để khảo sát
+ảnh hưởng của cơ chế lấy trung bình đồng
+đều đến chất lượng Super-Resolution.
+Việc so sánh với Gaussian Filter giúp
+làm rõ tác động của hai cách phân bổ
+trọng số khác nhau trong quá trình
+Filtering. Trong thực nghiệm, nhóm sử dụng
+kernel kích thước $3\times3$.
+
+\paragraph{Median Filter.}
+
+Median Filter là một phương pháp lọc
+phi tuyến, xác định giá trị điểm ảnh
+mới thông qua trung vị của các giá trị
+trong vùng lân cận. Với cửa sổ $3\times3$, giá trị tại
+vị trí $(i,j)$ được tính như sau:
+
+\begin{equation}
+    \widetilde{X}(i,j)
+    =
+    \operatorname{median}
+    \left\{
+        X(i+u,j+v)
+        \mid
+        u,v\in\{-1,0,1\}
+    \right\}.
+    \label{eq:lr_median}
+\end{equation}
+
+Median Filter không sử dụng trung bình
+có trọng số như Gaussian hay Average.
+Thay vào đó, bộ lọc lựa chọn giá trị
+trung vị nên ít chịu ảnh hưởng bởi
+những điểm ảnh có cường độ bất thường. Phương pháp này thường được sử dụng
+để xử lý Impulse Noise và có khả năng
+giữ lại một số đường biên tốt hơn
+các phép lọc trung bình. Tuy nhiên,
+Median Filter cũng có thể loại bỏ
+những chi tiết nhỏ, đường nét mảnh
+hoặc các cấu trúc xuất hiện với
+số lượng ít trong cửa sổ lọc.
+
+Nhóm lựa chọn Median Filter để khảo sát
+ảnh hưởng của Nonlinear Filtering đến
+khả năng khôi phục ảnh. Khi đặt cạnh
+Gaussian và Average Filter, phương pháp
+này giúp đánh giá sự khác biệt giữa
+Filtering tuyến tính và phi tuyến
+trong quá trình tạo ảnh LR. Trong thực nghiệm, nhóm sử dụng
+cửa sổ lọc kích thước $3\times3$.
+
+\paragraph{Bicubic Downsampling.}
+
+Sau bước Filtering, ảnh
+$\widetilde{\vect{X}}$ được thu nhỏ
+bằng Bicubic Downsampling để tạo
+ảnh LR theo hệ số phóng đại tương ứng
+\cite{getreuer2011linear,keys1981cubic}. Với ảnh HR có kích thước $H\times W$
+và hai chiều đều chia hết cho $s$,
+kích thước ảnh LR được xác định bởi:
+
+\begin{equation}
+    H_{\mathrm{LR}}=\frac{H}{s},
+    \qquad
+    W_{\mathrm{LR}}=\frac{W}{s}.
+\end{equation}
+
+Ví dụ, ảnh HR kích thước
+$512\times384$ pixel được thu nhỏ
+thành $256\times192$ pixel tại
+hệ số $\times2$ và
+$128\times96$ pixel tại hệ số
+$\times4$. Như vậy, tổng số điểm ảnh giảm
+lần lượt còn $\frac{1}{4}$ và
+$\frac{1}{16}$ so với ảnh HR ban đầu. Bicubic Downsampling được lựa chọn
+vì đây là phương pháp phổ biến trong
+các nghiên cứu Image Super-Resolution,
+giúp tạo các cặp ảnh HR--LR theo quy
+trình thống nhất và thuận tiện khi
+đối chiếu với những nghiên cứu trước.
+
+Trong báo cáo, Bicubic được sử dụng
+ở ba vai trò khác nhau. Trước hết,
+phương pháp này dùng để tạo ảnh LR
+từ ảnh HR. Tiếp theo, Bicubic được
+triển khai như một phương pháp
+Upsampling độc lập để so sánh.
+Cuối cùng, Bicubic Upsampling được
+sử dụng để phóng đại ảnh LR trước
+khi đưa vào mô hình SRCNN.

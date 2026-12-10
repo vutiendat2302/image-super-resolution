@@ -1,0 +1,91 @@
+\section{Phương pháp Sparse Coding}
+
+\begin{frame}{Từ nội suy đến Sparse Coding}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.55\textwidth}
+    \begin{itemize}
+      \item \textbf{Nội suy} ước lượng pixel mới từ các pixel lân cận qua trọng số của kernel.
+      \item \textbf{Sparse Coding} dùng các mẫu cấu trúc đã học để khôi phục từng mảnh ảnh.
+    \end{itemize}
+    \begin{block}{Biểu diễn thưa}
+      Mỗi mẫu cơ sở gọi là một \emph{atom}, ví dụ cạnh, góc hoặc họa tiết. Một mảnh ảnh chỉ cần kết hợp một số ít atom phù hợp, chẳng hạn $3$–$5$ mẫu.
+    \end{block}
+  \end{column}
+  \begin{column}{0.41\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{images/paper_yang2010_dict.png}\par
+    \smallskip
+    {\small Ví dụ từ điển HR gồm $512$ atom.}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Quy trình Sparse Coding}
+\begin{center}
+\begin{tikzpicture}[
+  sc box/.style={draw=cRule, fill=cNavTint, text=cText, rounded corners=2pt,
+    align=center, text width=2.35cm, inner xsep=0.10cm,
+    minimum height=1.1cm, font=\small},
+  sc arrow/.style={cNav, semithick, -{Stealth[length=1.7mm]}},
+  node distance=0.44cm
+]
+  \node[sc box, fill=cNavSoft] (learn) {\textbf{1. Học từ điển}\\$D_L$ và $D_H$};
+  \node[sc box, right=of learn] (patch) {\textbf{2. Cắt patch}\\từ LR đã phóng};
+  \node[sc box, right=of patch] (code) {\textbf{3. Tìm hệ số}\\$\alpha^*$ bằng $D_L$};
+  \node[sc box, right=of code] (reconstruct) {\textbf{4. Tái tạo patch}\\bằng $D_H$ và $\alpha^*$};
+  \node[sc box, right=of reconstruct] (merge) {\textbf{5. Ghép patch}\\thành ảnh SR};
+  \draw[sc arrow] (learn) -- (patch);
+  \draw[sc arrow] (patch) -- (code);
+  \draw[sc arrow] (code) -- (reconstruct);
+  \draw[sc arrow] (reconstruct) -- (merge);
+\end{tikzpicture}
+\end{center}
+
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.52\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/paper_sc_schematic.png}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \begin{block}{Cặp patch LR và HR dùng chung hệ số}
+      \[
+      D_L=[d_1^L,\ldots,d_K^L],\quad D_H=[d_1^H,\ldots,d_K^H].
+      \]
+      \[
+      x_L\approx D_L\alpha,\qquad x_H\approx D_H\alpha.
+      \]
+      \small Atom cùng chỉ số $k$ tạo thành một cặp LR–HR. Chỉ vài hệ số $\alpha_k$ khác $0$.
+    \end{block}
+  \end{column}
+\end{columns}
+\note{Bước 1 chỉ thực hiện khi huấn luyện. Dùng hai từ điển đã lưu để thực hiện bước 2 đến 5 trên ảnh mới.}
+\end{frame}
+
+\begin{frame}{Chi tiết năm bước Sparse Coding}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.54\textwidth}
+    \small
+    \textbf{1. Học từ điển.} Lấy các cặp patch LR–HR cùng vị trí, học và lưu $D_L,D_H$ với hệ số thưa chung.\par\smallskip
+    \textbf{2. Cắt patch LR.} Phóng ảnh lên lưới đích rồi lấy các patch chồng lấn, ví dụ $5\times5$.\par\smallskip
+    \textbf{3. Tìm hệ số thưa.} Giải bài toán cho mỗi patch $x_L$.
+    \[
+      \alpha^*=\arg\min_\alpha
+      \left[\tfrac12\|x_L-D_L\alpha\|_2^2+\lambda\|\alpha\|_1\right].
+    \]
+    Hạng đầu đo sai số tái tạo LR. Hạng $L_1$ khuyến khích ít hệ số khác $0$.
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \small
+    \textbf{4. Tái tạo patch HR.} Dùng các atom HR cùng chỉ số với trọng số vừa tìm từ patch LR.
+    \[
+      \widehat{x}_H=D_H\alpha^*.
+    \]
+    \textbf{5. Ghép ảnh SR.} Đặt patch đúng vị trí và lấy trung bình tại các pixel chồng lấn.
+  \end{column}
+\end{columns}
+\medskip
+\begin{block}{Hạn chế và liên hệ SRCNN}
+  \small Sparse Coding phải tìm hệ số cho từng patch. Chất lượng phụ thuộc vào từ điển và giả thiết dùng chung hệ số LR–HR. SRCNN học trực tiếp ánh xạ từ ảnh đã nội suy sang ảnh HR.
+\end{block}
+\note{Ví dụ ở bước 2, phóng ảnh $128\times128$ lên $256\times256$ rồi lấy patch $5\times5$. Ảnh lớn hoặc nhiều patch chồng lấn làm tăng số lần tìm hệ số. Sai số từ từng bước có thể tích lũy khi ghép patch.}
+\end{frame}

@@ -1,0 +1,36 @@
+\phantomsection
+\section*{Danh mục ký hiệu và chữ viết tắt}
+\addcontentsline{toc}{section}{Danh mục ký hiệu và chữ viết tắt}
+
+{\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.25\textwidth}p{0.71\textwidth}@{}}
+\toprule
+\textbf{Ký hiệu / Viết tắt} & \textbf{Ý nghĩa} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+HR, LR, SR & Ảnh độ phân giải cao (High-Resolution), ảnh độ phân giải thấp (Low-Resolution) và ảnh đã khôi phục (Super-Resolution). \\
+SISR & Single-Image Super-Resolution (tăng độ phân giải từ một ảnh đơn). \\
+$s$ & Hệ số phóng đại hoặc tỷ lệ lấy mẫu xuống ($s \in \{2, 4\}$). \\
+$\vect{X}$, $\vect{Y}_{\mathrm{LR}}$ & Ảnh HR tham chiếu và ảnh LR quan sát được. \\
+$\widehat{\vect{X}}$ & Ảnh SR ước lượng đầu ra. \\
+$\vect{k}$, $\vect{n}$ & Kernel làm mờ và nhiễu cộng trong mô hình suy giảm tổng quát. \\
+$\widetilde{\vect{X}}$ & Ảnh HR sau bước lọc tiền xử lý trước khi giảm mẫu. \\
+$\mathcal B$, $\mathcal D_{\mathrm{bic},s}$ & Toán tử lọc ảnh HR và toán tử thu nhỏ bằng Bicubic theo hệ số $s$. \\
+$a$ & Hệ số của Keys cubic kernel trong Bicubic ($a = -0{,}5$ mặc định). \\
+$r$ & Bán kính cửa sổ của Lanczos ($r = 3$ mặc định). \\
+$\sigma$ & Độ lệch chuẩn của bộ lọc Gauss trong giao thức tạo ảnh LR ($\sigma = 0{,}55$). \\
+$Y$, $Cb$, $Cr$ & Kênh độ sáng và hai kênh sắc độ trong không gian màu YCbCr. \\
+CNN, SRCNN & Convolutional Neural Network và Super-Resolution Convolutional Neural Network. \\
+ReLU & Rectified Linear Unit, $\relu(z) = \max(0, z)$. \\
+$\vect{\Theta}$ & Tập tham số (trọng số và bias) của mô hình. \\
+MSE & Mean Squared Error (sai số bình phương trung bình). \\
+PSNR & Peak Signal-to-Noise Ratio (tỷ số tín hiệu cực đại trên nhiễu, đơn vị dB). \\
+SSIM & Structural Similarity Index Measure (chỉ số tương đồng cấu trúc). \\
+\end{longtable}
+}

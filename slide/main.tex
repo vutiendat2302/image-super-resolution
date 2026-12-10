@@ -8,19 +8,79 @@
 
 \setdefaultlanguage{vietnamese}
 
-\setmainfont{Times New Roman}
-\setsansfont{Times New Roman}
+% Dùng Times New Roman gốc (có sẵn trên Prism/Overleaf); fallback an toàn khi build trên Linux
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+  \setsansfont{Times New Roman}%
+}{%
+  \setmainfont{DejaVu Serif}[Scale=0.88]%
+  \setsansfont{DejaVu Serif}[Scale=0.88]%
+}
+
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{amsfonts}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts,bm}
 \usepackage{hyperref}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\usetikzlibrary{positioning}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+% --- Màu & macro dùng riêng cho bố cục gọn sạch ở phần thuyết trình của Đạt ---
+\definecolor{cNav}{HTML}{1E4F79}
+\definecolor{cNavSoft}{HTML}{EDF2F7}
+\definecolor{cNavTint}{HTML}{F7F9FC}
+\definecolor{cAcc}{HTML}{B84A27}
+\definecolor{cText}{HTML}{1E293B}
+\definecolor{cMuted}{HTML}{64748B}
+\definecolor{cRule}{HTML}{CBD5E1}
+\definecolor{cOk}{HTML}{2A6F5B}
+
+\newcommand{\tbd}{{\color{cMuted}--.--}}
+
+\newcommand{\takeaway}[1]{%
+  \par\vspace{0.06cm}\noindent\begin{tikzpicture}
+    \node[
+      fill=cNavSoft,
+      text=cText,
+      text width=\dimexpr\textwidth-0.66cm\relax,
+      inner xsep=0.24cm,
+      inner ysep=0.08cm,
+      anchor=west,
+      font=\scriptsize
+    ] (box) {#1};
+    \fill[cNav] (box.north west) rectangle ([xshift=2.2pt]box.south west);
+  \end{tikzpicture}%
+}
+
+\newcommand{\cleanbox}[2]{%
+  \noindent\begin{tikzpicture}
+    \node[
+      fill=cNavTint,
+      draw=cRule,
+      line width=0.45pt,
+      text width=\dimexpr\linewidth-0.46cm\relax,
+      inner xsep=0.18cm,
+      inner ysep=0.09cm,
+      anchor=west,
+      align=left
+    ] (cb) {%
+      {\scriptsize\bfseries\color{cNav}#1}\\[0.04cm]%
+      {\scriptsize\color{cText}#2}%
+    };
+    \fill[cNav] (cb.north west) rectangle ([yshift=-1.4pt]cb.north east);
+  \end{tikzpicture}%
+}
+
+\newcommand{\slidesource}[1]{%
+  \par\vspace{0.02cm}{\tiny\color{cMuted}\textit{Nguồn: #1}}%
+}
+
 \date{\textit{\mdseries Tháng 11 2026}}
 
 \begin{document}
@@ -58,11 +118,9 @@ Khoa Toán – Cơ – Tin học
 
 
 \begin{tabular}{ll}
-Lê Thành Công – 23000100\\ 
-Vũ Tiến Đạt – 23000111 \\ 
+Lê Thành Công – 23000100\\
+Vũ Tiến Đạt – 23000111 \\
 Phạm Thu Huyền – 23000126 \\
-
-
 \end{tabular}
 
 \vspace{0.75cm}
@@ -76,52 +134,29 @@ Phạm Thu Huyền – 23000126 \\
   \tableofcontents
 \end{frame}
 
-\section{Giới thiệu}
-\input{boicanh.tex}
+% \section{Giới thiệu}
+% \input{boicanh.tex}
 
 
-\section{Phương pháp Bicubic}
-\input{bicubic.tex}
+% \section{Phương pháp Bicubic}
+% \input{bicubic.tex}
 
-\input{bi_linear.tex}
+% \input{bi_linear.tex}
 
+% --- Phần thuyết trình của Đạt ---
 \input{lanczos.tex}
+\input{du_lieu_loc.tex}
+\input{so_sanh_truyen_thong.tex}
+\input{sparse_coding.tex}
+% --- Hết phần thuyết trình của Đạt ---
 
+%\section{Phương pháp SRCNN}
+%\input{srcnn.tex}
 
-\section{Phương pháp SRCNN}
-\input{srcnn.tex}
-
-\begin{frame}{So sánh các phương pháp}
-  
-\end{frame}
-
-\section{Thiết kế thực nghiệm}
-\begin{frame}{Dữ liệu và thiết lập}
-  
-\end{frame}
-
-\section{Kết quả và thảo luận}
-
-
-\begin{frame}{Kết quả định lượng}
-  
-\end{frame}
-
-\begin{frame}{Thảo luận}
-  
-\end{frame}
-
-% \section{Kết luận}
-\begin{frame}{Kết luận và hướng phát triển}
-  
-\end{frame}
-
-\section{Tài liệu tham khảo}
-% Thêm tài liệu vào reference.tex.
 \input{reference.tex}
 
-% % THANK YOU SLIDE
-% % ==========================================
+% THANK YOU SLIDE
+% ==========================================
 \begin{frame}
 \centering
 

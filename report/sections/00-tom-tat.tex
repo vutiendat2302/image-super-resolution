@@ -1,0 +1,12 @@
+\phantomsection
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+
+Tăng độ phân giải ảnh (\emph{Image Super-Resolution}) là bài toán nhằm cải thiện độ phân giải và khôi phục các chi tiết bị mất từ ảnh chất lượng thấp. Báo cáo tập trung nghiên cứu và so sánh năm phương pháp tiêu biểu, gồm bốn phương pháp nội suy truyền thống là Nearest Neighbor, Bilinear, Bicubic, Lanczos và mô hình Deep Learning SRCNN. Trong khi các phương pháp truyền thống ước lượng điểm ảnh mới dựa trên thông tin lân cận, SRCNN sử dụng mạng nơ-ron tích chập để học cách tái tạo chi tiết ảnh từ dữ liệu huấn luyện.
+
+Nhóm xây dựng quy trình thực nghiệm thống nhất với hai hệ số phóng đại $\times 2$ và $\times 4$ trên các bộ dữ liệu DIV2K Validation, Set5 và Set14. Ảnh LR được tạo từ ảnh HR thông qua các bộ lọc tiền xử lý (Gaussian, Average, Median) kết hợp Bicubic Downsampling. Chất lượng ảnh tái tạo được đánh giá bằng PSNR, SSIM trên kênh độ sáng $Y$ và so sánh trực quan trên cùng vùng ảnh.
+
+Ảnh minh họa trên cùng đầu vào cho thấy khác biệt rõ nét giữa bốn phép nội suy ở vùng cạnh và chi tiết nhỏ. Trong các bảng điểm định lượng hiện có, SRCNN đạt PSNR và SSIM cao hơn Bicubic ở cả hai hệ số phóng đại trên cả ba tập đánh giá. Để hoàn thiện bảng đối chiếu định lượng đủ năm phương pháp, cần bổ sung số đo cho Nearest Neighbor, Bilinear và Lanczos theo đúng cùng quy trình.
+
+\vspace{0.6em}
+\noindent\textbf{Từ khóa:} Image Super-Resolution, Nearest Neighbor, Bilinear, Bicubic, Lanczos, SRCNN, PSNR, SSIM.

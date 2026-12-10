@@ -1,0 +1,225 @@
+\section{Giới thiệu}
+\label{chap:intro}
+
+
+\subsection{Bối cảnh và động lực nghiên cứu}
+
+Trong nhiều lĩnh vực như y tế, giám sát an ninh, viễn thám
+và xử lý ảnh số, độ phân giải ảnh có vai trò quan trọng
+đối với khả năng quan sát và nhận diện các chi tiết.
+Tuy nhiên, hình ảnh thu được trong thực tế không phải
+lúc nào cũng có độ phân giải mong muốn do giới hạn
+của thiết bị ghi hình, khoảng cách chụp hoặc quá trình
+lưu trữ và truyền tải. Khi độ phân giải thấp, những
+chi tiết nhỏ như nét chữ, đường biên hay kết cấu ảnh
+có thể trở nên mờ và khó phân biệt.
+
+Bài toán Single Image Super-Resolution (SISR) hướng
+tới việc tăng độ phân giải và tái tạo các chi tiết
+từ một ảnh đầu vào có độ phân giải thấp. Tuy nhiên,
+việc phóng đại kích thước ảnh không đồng nghĩa với
+khôi phục được những thông tin đã mất. Chất lượng
+ảnh tái tạo còn phụ thuộc vào phương pháp được sử
+dụng và đặc điểm của ảnh đầu vào \cite{li2024survey}.
+
+Các phương pháp nội suy truyền thống như Nearest
+Neighbor, Bilinear, Bicubic và Lanczos xác định
+giá trị điểm ảnh mới dựa trên thông tin từ những
+điểm ảnh lân cận. Các phương pháp này có ưu điểm
+là đơn giản, không yêu cầu huấn luyện và có tốc độ
+xử lý tương đối nhanh. Tuy nhiên, do sử dụng các
+quy tắc nội suy xác định trước, chúng còn hạn chế
+trong việc tái tạo những chi tiết đã mất và có
+thể tạo ra hiện tượng Blurring, Aliasing hoặc
+Ringing Artifacts tùy theo phương pháp và đặc
+điểm hình ảnh \cite{getreuer2011linear}.
+
+Khác với cách tiếp cận nội suy truyền thống,
+SRCNN sử dụng Convolutional Neural Network để
+học cách khôi phục ảnh từ dữ liệu huấn luyện.
+Mô hình tiếp nhận ảnh LR đã được Upsampling bằng
+Bicubic, sau đó sử dụng ba lớp tích chập để trích
+xuất đặc trưng, ánh xạ phi tuyến và tái tạo ảnh
+đầu ra \cite{dong2016srcnn}. Nhờ khả năng học
+từ dữ liệu, SRCNN mở ra hướng tiếp cận mới trong
+việc cải thiện chất lượng ảnh thay vì chỉ dựa
+trên các công thức nội suy cố định.
+
+Từ những đặc điểm trên, nhóm lựa chọn bốn phương
+pháp nội suy truyền thống và SRCNN để khảo sát,
+triển khai và đánh giá trong cùng một quy trình
+thực nghiệm. Nghiên cứu tập trung so sánh chất
+lượng ảnh tái tạo, phân tích ưu điểm và hạn chế
+của từng phương pháp, đồng thời đánh giá mức độ
+cải thiện của SRCNN so với các phương pháp nội
+suy truyền thống trong những điều kiện suy giảm
+ảnh khác nhau.
+
+\subsection{Bài toán nghiên cứu}
+
+Single Image Super-Resolution (SISR) là bài toán
+khôi phục ảnh có độ phân giải cao từ một ảnh đầu vào
+có độ phân giải thấp. Gọi $\vect{X}$ là ảnh HR
+tham chiếu, $\vect{Y}_{\mathrm{LR}}$ là ảnh LR đầu vào
+và $\widehat{\vect{X}}$ là ảnh SR được tái tạo.
+Mục tiêu của bài toán là xây dựng một hàm ánh xạ
+từ ảnh LR sang ảnh SR, được biểu diễn như sau:
+
+\begin{equation}
+    \widehat{\vect{X}}
+    = \mathcal{F}(\vect{Y}_{\mathrm{LR}};\vect{\Theta}),
+    \label{eq:sisr-mapping}
+\end{equation}
+
+Trong đó, $\mathcal{F}$ biểu diễn phương pháp
+khôi phục ảnh và $\vect{\Theta}$ là tập tham số
+của phương pháp. Đối với các thuật toán nội suy
+truyền thống, các tham số xác định quy tắc nội suy
+và cách tính giá trị điểm ảnh mới. Trong khi đó,
+các mô hình Deep Learning như SRCNN sử dụng những
+trọng số được học từ dữ liệu huấn luyện để
+ước lượng các chi tiết của ảnh HR.
+
+Tuy nhiên, việc khôi phục chính xác ảnh gốc không
+phải lúc nào cũng thực hiện được. Trong quá trình
+làm mờ và Downsampling, nhiều chi tiết nhỏ và
+thông tin tần số cao có thể bị mất đi. Do đó,
+những ảnh HR khác nhau có thể tạo ra cùng một
+ảnh LR, khiến việc xác định duy nhất ảnh gốc
+trở nên không khả thi. Đây là đặc điểm của
+một \emph{ill-posed problem}, trong đó thông tin
+từ ảnh LR không đủ để xác định chính xác ảnh HR
+ban đầu. Vì vậy, việc tăng kích thước ảnh không
+đồng nghĩa với khả năng khôi phục hoàn toàn
+những chi tiết đã mất. Hình~\ref{fig:sisr-lr-to-hr} minh họa mục tiêu
+khôi phục ảnh trong bài toán SISR.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        height=3.9cm,
+        keepaspectratio
+    ]{chap1_intro/sisr_lr_to_hr.png}
+    \caption[Khôi phục ảnh từ LR lên HR]
+    {Minh họa quá trình tái tạo ảnh SR có độ
+    phân giải cao từ ảnh LR đầu vào.}
+    \label{fig:sisr-lr-to-hr}
+\end{figure}
+
+Dựa trên nguyên lý hoạt động, các phương pháp
+Super-Resolution có thể được phân thành bốn
+hướng tiếp cận chính:
+
+\begin{itemize}
+    \item \textbf{Interpolation-based Methods:}
+    Sử dụng các hàm nội suy xác định trước để
+    ước lượng giá trị điểm ảnh mới từ những
+    điểm ảnh lân cận.
+
+    \item \textbf{Reconstruction-based Methods:}
+    Khôi phục ảnh dựa trên mô hình suy giảm,
+    các ràng buộc toán học và thông tin
+    tiên nghiệm về ảnh.
+
+    \item \textbf{Statistical-based Methods:}
+    Sử dụng các mô hình thống kê để ước lượng
+    đặc điểm của ảnh HR từ thông tin quan sát
+    được trên ảnh LR.
+
+    \item \textbf{Example-based Methods:}
+    Khai thác dữ liệu huấn luyện để học mối
+    quan hệ giữa ảnh LR và HR. Các hướng
+    tiếp cận tiêu biểu gồm Sparse Coding
+    và Deep Learning.
+\end{itemize}
+
+Trong phạm vi báo cáo, nhóm tập trung nghiên cứu
+hai hướng tiếp cận là Interpolation-based và
+Example-based. Nhóm nội suy truyền thống gồm
+bốn phương pháp Nearest Neighbor, Bilinear,
+Bicubic và Lanczos, trong khi hướng học từ
+dữ liệu được đại diện bởi mô hình SRCNN.
+Việc lựa chọn này giúp nhóm so sánh trực tiếp
+các phương pháp sử dụng công thức nội suy
+xác định trước với phương pháp học cách
+khôi phục ảnh từ dữ liệu.
+
+Chất lượng ảnh tái tạo được đánh giá thông qua
+hai chỉ số PSNR và SSIM, kết hợp với so sánh
+trực quan trên cùng vùng ảnh. PSNR phản ánh
+mức độ sai khác về giá trị điểm ảnh, trong
+khi SSIM đánh giá sự tương đồng về cấu trúc
+giữa ảnh SR và ảnh HR tham chiếu.
+Bên cạnh đó, việc quan sát trực quan giúp
+nhận biết các hiện tượng như Blurring,
+Aliasing và Ringing Artifacts.
+
+Thông qua các kết quả thực nghiệm, nhóm
+hướng tới việc đánh giá khả năng khôi phục
+chi tiết, phân tích ưu điểm và hạn chế
+của từng phương pháp, đồng thời làm rõ
+sự khác biệt giữa nội suy truyền thống
+và phương pháp học từ dữ liệu trong
+các điều kiện suy giảm ảnh khác nhau.
+
+
+\subsection{Mục tiêu của báo cáo}
+
+Báo cáo tập trung vào ba mục tiêu chính:
+
+\begin{enumerate}
+    \item \textbf{Nghiên cứu các phương pháp nội suy truyền thống.}
+    Tìm hiểu nguyên lý hoạt động, cơ sở toán học và đặc điểm
+    của bốn phương pháp Nearest Neighbor, Bilinear, Bicubic
+    và Lanczos. Đồng thời, khảo sát ảnh hưởng của các tham số
+    nội suy đến chất lượng ảnh tái tạo.
+
+    \item \textbf{Nghiên cứu và triển khai mô hình SRCNN.}
+    Phân tích kiến trúc mạng, cơ chế học từ dữ liệu và
+    quy trình huấn luyện SRCNN. Làm rõ vai trò của các
+    lớp tích chập và bước Bicubic Upsampling trong
+    quá trình khôi phục ảnh.
+
+    \item \textbf{Thực nghiệm và so sánh các phương pháp.}
+    Xây dựng quy trình đánh giá thống nhất cho năm phương
+    pháp trên các bộ dữ liệu và hệ số phóng đại khác nhau.
+    Khảo sát ảnh hưởng của các phương pháp tạo ảnh LR,
+    đánh giá chất lượng khôi phục thông qua PSNR, SSIM
+    và so sánh trực quan. Từ đó, phân tích ưu điểm,
+    hạn chế và khả năng ứng dụng của từng phương pháp.
+\end{enumerate}
+
+
+
+\subsection{Phạm vi nghiên cứu và bố cục báo cáo}
+
+Báo cáo tập trung nghiên cứu bài toán Single Image
+Super-Resolution (SISR) với hai hệ số phóng đại
+$\times2$ và $\times4$. Các phương pháp được đánh giá trên ba bộ dữ liệu
+DIV2K Validation, Set5 và Set14.
+
+Báo cáo được tổ chức thành ba chương chính:
+
+\begin{itemize}
+    \item \textbf{Chương~\ref{chap:intro} -- Giới thiệu.}
+    Trình bày bối cảnh, động lực nghiên cứu,
+    phát biểu bài toán, mục tiêu và phạm vi
+    thực hiện của đề tài.
+
+    \item \textbf{Chương~\ref{chap:theory} -- Cơ sở lý thuyết.}
+    Giới thiệu cơ sở toán học của bài toán SISR,
+    mô hình suy giảm ảnh và nguyên lý hoạt động
+    của bốn phương pháp nội suy truyền thống.
+    Đồng thời, phân tích kiến trúc, cơ chế học
+    của SRCNN và các chỉ số đánh giá chất lượng ảnh.
+
+    \item \textbf{Chương~\ref{chap:experiments} --
+    Thực nghiệm và kết quả đánh giá.}
+    Trình bày bộ dữ liệu, quy trình tạo ảnh LR,
+    khảo sát tham số và quá trình huấn luyện SRCNN.
+    Tiếp đó, nhóm phân tích kết quả định lượng,
+    so sánh trực quan giữa các phương pháp tại
+    hai hệ số phóng đại $\times2$ và $\times4$.
+    Cuối chương là phần thảo luận, đánh giá
+    ưu điểm, hạn chế và kết luận của nghiên cứu.
+\end{itemize}

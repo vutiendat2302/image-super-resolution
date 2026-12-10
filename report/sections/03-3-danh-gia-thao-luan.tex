@@ -1,0 +1,41 @@
+\subsection{Đánh giá và thảo luận}
+\label{sec:evaluation}
+
+\subsubsection{Điểm mạnh của SRCNN}
+
+\paragraph{Học đầu--cuối (end-to-end).}
+SRCNN tối ưu trực tiếp toàn bộ trọng số các bộ lọc theo sai số tái tạo ảnh cuối cùng, loại bỏ sự rời rạc giữa các khâu trích xuất đặc trưng, mã hóa thưa và ghép patch thủ công, đồng thời không cần hàm mất mát riêng cho biểu diễn trung gian.
+
+\paragraph{Kiến trúc gọn nhẹ và dễ diễn giải.}
+Ba lớp tích chập tương ứng trực quan với ba giai đoạn trích xuất patch, ánh xạ phi tuyến và tái tạo ảnh. Với chỉ khoảng tám nghìn trọng số, mô hình vẫn có thể huấn luyện hiệu quả ngay cả trên tập dữ liệu quy mô vừa và dễ lý giải thông qua liên hệ với sparse coding.
+
+\paragraph{Suy luận truyền thẳng (feed-forward).}
+Sau khi huấn luyện, SRCNN xử lý toàn ảnh chỉ bằng một lượt tích chập truyền thẳng chia sẻ trọng số trên mọi vị trí mà không phải giải bài toán tối ưu lặp cho từng patch, mang lại lợi thế tốc độ rõ rệt so với nhiều phương pháp học từ ví dụ cổ điển.
+
+\paragraph{Khảo sát thực nghiệm có tính hệ thống.}
+Thiết kế thí nghiệm đối chiếu theo hệ số phóng đại, bộ lọc tạo LR và đường cong hội tụ giúp tách bạch rõ giữa tiến độ tối ưu của mô hình với giới hạn nội tại của kiến trúc.
+
+\subsubsection{Hạn chế của phương pháp và mô hình suy giảm}
+
+\paragraph{Phóng đại trước khi đưa vào mạng.}
+Do bước Bicubic được thực hiện trước CNN, toàn bộ phép tích chập phải chạy trên lưới độ phân giải cao (tăng $16$ lần số điểm ảnh ở $\times 4$), làm tăng chi phí tính toán và buộc mạng học trên ảnh đã bị Bicubic làm mềm. Các kiến trúc về sau như ESPCN~\cite{shi2016espcn} khắc phục bằng cách chuyển bước phóng đại về cuối mạng.
+
+\paragraph{Tối ưu theo MSE làm ảnh có xu hướng mượt.}
+Hàm mất mát MSE phạt mạnh sai khác điểm ảnh nên ưu tiên nghiệm trung bình khi có nhiều cấu trúc chi tiết hợp lý cùng tồn tại, khiến vùng họa tiết phức tạp thiếu độ sắc nét tự nhiên. Các hướng tiếp cận dùng perceptual loss và adversarial loss như SRGAN~\cite{ledig2017srgan} cải thiện độ chân thực thị giác dù PSNR có thể giảm.
+
+\paragraph{Vùng tiếp nhận cục bộ nhỏ.}
+Với receptive field $13\times 13$, SRCNN chỉ nắm bắt được cấu trúc cạnh cục bộ mà chưa khai thác ngữ cảnh phạm vi rộng hay thông tin ngữ nghĩa toàn ảnh; các mạng sâu hơn sử dụng học phần dư như VDSR~\cite{kim2016vdsr} giúp mở rộng đáng kể vùng quan sát.
+
+\paragraph{Mô hình suy giảm tổng hợp còn đơn giản và phụ thuộc hệ số phóng.}
+Dữ liệu huấn luyện sử dụng các bộ lọc cố định không nhiễu cộng, trong khi ảnh thực tế có thể chứa nhòe chuyển động, nhiễu cảm biến hoặc nén JPEG. Ngoài ra, mô hình cần huấn luyện riêng cho từng hệ số phóng đại ($\times 2, \times 4$) và không thể đảm bảo khôi phục chính xác tuyệt đối các chi tiết gốc đã bị mất hoàn toàn do tính chất không chỉnh của bài toán SISR.
+
+\subsubsection{Diễn giải kết quả, ý nghĩa lịch sử và khả năng tái lập}
+
+\paragraph{Lưu ý khi diễn giải kết quả.}
+Cần tránh đọc quá mức các chỉ số đo: (i) PSNR cao hơn không đồng nghĩa mọi người quan sát đều đánh giá ảnh sắc nét hoặc tự nhiên hơn; (ii) Hình~\ref{fig:filters} và Hình~\ref{fig:feature-maps} chứng minh các bộ lọc và bản đồ đặc trưng có cấu trúc rõ ràng, nhưng không hàm ý mỗi bản đồ gắn với một khái niệm ngữ nghĩa cố định; và (iii) việc mở rộng độ sâu mạng đòi hỏi cải tiến kiến trúc và chiến lược tối ưu đi kèm (như học phần dư) để khai thác hiệu quả.
+
+\paragraph{Ý nghĩa lịch sử.}
+SRCNN đánh dấu bước ngoặt chuyển từ các quy trình dựa trên từ điển thủ công sang bài toán hồi quy ảnh--sang--ảnh bằng mạng tích chập sâu. Nhiều công trình tiếp nối đã kế thừa tư tưởng học đầu--cuối của SRCNN và lần lượt giải quyết từng hạn chế: VDSR mở rộng độ sâu với học phần dư~\cite{kim2016vdsr}, ESPCN tính toán trên miền LR kết hợp tích chập dưới điểm ảnh~\cite{shi2016espcn}, và SRGAN đưa hàm mất mát cảm nhận cùng mạng đối nghịch vào siêu phân giải ảnh~\cite{ledig2017srgan}.
+
+\paragraph{Yêu cầu về khả năng tái lập.}
+Để bảo đảm đối chiếu công bằng và có thể tái lập chính xác, mọi thí nghiệm cần ghi nhận đầy đủ: tập huấn luyện và tập kiểm thử; quy trình lọc và giảm mẫu tạo LR; hệ số phóng đại; không gian màu và kênh tính chỉ số; quy tắc cắt biên ($6$ pixel mỗi cạnh); kiến trúc mạng; siêu tham số tối ưu, số vòng lặp chọn checkpoint; cũng như cấu hình phần cứng khi đo thời gian chạy. Sai lệch ở bất kỳ yếu tố nào trong số này đều có thể làm thay đổi PSNR và thứ hạng giữa các phương pháp gần nhau.

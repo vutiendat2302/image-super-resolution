@@ -1,0 +1,58 @@
+% Bảng trích từ output summary_x2_y và summary_x4_y của source/image-super-resolution.ipynb.
+\begin{frame}{Kết quả nội suy ở hệ số $\times 2$}
+\small Nội dung mỗi ô là PSNR-Y (dB) / SSIM-Y.
+
+\begin{table}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    \textbf{Tập} & \textbf{Bộ lọc} & \textbf{Nearest} & \textbf{Bilinear} & \textbf{Bicubic} & \textbf{Lanczos} \\
+    \midrule
+    DIV2K & Gauss & $30{,}40\;/\;0{,}873$ & $30{,}74\;/\;0{,}867$ & $32{,}11\;/\;0{,}897$ & $\mathbf{32{,}42}\;/\;\mathbf{0{,}902}$ \\
+    DIV2K & Trung bình & $29{,}81\;/\;0{,}850$ & $29{,}97\;/\;0{,}845$ & $31{,}15\;/\;0{,}875$ & $\mathbf{31{,}31}\;/\;\mathbf{0{,}879}$ \\
+    DIV2K & Trung vị & $30{,}00\;/\;0{,}856$ & $30{,}37\;/\;0{,}853$ & $31{,}53\;/\;0{,}881$ & $\mathbf{31{,}80}\;/\;\mathbf{0{,}886}$ \\
+    \midrule
+    Set5 & Gauss & $30{,}65\;/\;0{,}892$ & $31{,}54\;/\;0{,}900$ & $33{,}27\;/\;0{,}924$ & $\mathbf{33{,}73}\;/\;\mathbf{0{,}930}$ \\
+    Set5 & Trung bình & $30{,}11\;/\;0{,}875$ & $30{,}61\;/\;0{,}881$ & $32{,}17\;/\;0{,}907$ & $\mathbf{32{,}32}\;/\;\mathbf{0{,}912}$ \\
+    Set5 & Trung vị & $30{,}41\;/\;0{,}883$ & $31{,}31\;/\;0{,}892$ & $32{,}87\;/\;0{,}915$ & $\mathbf{33{,}28}\;/\;\mathbf{0{,}921}$ \\
+    \midrule
+    Set14 & Gauss & $28{,}37\;/\;0{,}831$ & $28{,}69\;/\;0{,}821$ & $30{,}04\;/\;0{,}861$ & $\mathbf{30{,}33}\;/\;\mathbf{0{,}868}$ \\
+    Set14 & Trung bình & $27{,}80\;/\;0{,}801$ & $27{,}94\;/\;0{,}793$ & $29{,}12\;/\;0{,}832$ & $\mathbf{29{,}25}\;/\;\mathbf{0{,}837}$ \\
+    Set14 & Trung vị & $28{,}03\;/\;0{,}811$ & $28{,}43\;/\;0{,}805$ & $29{,}58\;/\;0{,}842$ & $\mathbf{29{,}85}\;/\;\mathbf{0{,}847}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{frame}
+
+
+\begin{frame}{Kết quả nội suy ở hệ số $\times 4$}
+\small Nội dung mỗi ô là PSNR-Y (dB) / SSIM-Y.
+
+\begin{table}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    \textbf{Tập} & \textbf{Bộ lọc} & \textbf{Nearest} & \textbf{Bilinear} & \textbf{Bicubic} & \textbf{Lanczos} \\
+    \midrule
+    DIV2K & Gauss & $26{,}70\;/\;0{,}730$ & $27{,}42\;/\;0{,}753$ & $28{,}18\;/\;0{,}775$ & $\mathbf{28{,}34}\;/\;\mathbf{0{,}780}$ \\
+    DIV2K & Trung bình & $26{,}66\;/\;0{,}726$ & $27{,}28\;/\;0{,}748$ & $28{,}06\;/\;0{,}770$ & $\mathbf{28{,}22}\;/\;\mathbf{0{,}776}$ \\
+    DIV2K & Trung vị & $26{,}65\;/\;0{,}729$ & $27{,}37\;/\;0{,}751$ & $28{,}10\;/\;0{,}773$ & $\mathbf{28{,}28}\;/\;\mathbf{0{,}777}$ \\
+    \midrule
+    Set5 & Gauss & $26{,}24\;/\;0{,}736$ & $27{,}42\;/\;0{,}785$ & $28{,}58\;/\;0{,}809$ & $\mathbf{28{,}85}\;/\;\mathbf{0{,}818}$ \\
+    Set5 & Trung bình & $26{,}20\;/\;0{,}732$ & $27{,}22\;/\;0{,}779$ & $28{,}41\;/\;0{,}804$ & $\mathbf{28{,}65}\;/\;\mathbf{0{,}815}$ \\
+    Set5 & Trung vị & $26{,}21\;/\;0{,}735$ & $27{,}40\;/\;0{,}784$ & $28{,}53\;/\;0{,}808$ & $\mathbf{28{,}80}\;/\;\mathbf{0{,}817}$ \\
+    \midrule
+    Set14 & Gauss & $24{,}72\;/\;0{,}652$ & $25{,}43\;/\;0{,}677$ & $26{,}20\;/\;0{,}705$ & $\mathbf{26{,}34}\;/\;\mathbf{0{,}711}$ \\
+    Set14 & Trung bình & $24{,}68\;/\;0{,}646$ & $25{,}29\;/\;0{,}671$ & $26{,}08\;/\;0{,}699$ & $\mathbf{26{,}21}\;/\;\mathbf{0{,}706}$ \\
+    Set14 & Trung vị & $24{,}68\;/\;0{,}650$ & $25{,}41\;/\;0{,}676$ & $26{,}15\;/\;0{,}703$ & $\mathbf{26{,}29}\;/\;\mathbf{0{,}709}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{frame}

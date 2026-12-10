@@ -1,0 +1,450 @@
+\subsection{Các phương pháp nội suy truyền thống}
+\label{subsec:truyen_thong}
+
+
+\subsubsection{Cơ sở lấy mẫu Nyquist--Shannon và tính chất chung của Interpolation Kernel}
+
+Khi phóng đại ảnh theo hệ số $s>1$, phần lớn vị trí điểm ảnh trên lưới đầu ra không trùng với các điểm ảnh đã có trên lưới LR. Các phương pháp nội suy truyền thống giải quyết vấn đề này bằng cách ước lượng giá trị tại những vị trí mới từ các điểm ảnh lân cận. Mức độ đóng góp của mỗi điểm ảnh được xác định thông qua một hàm trọng số gọi là \emph{Interpolation Kernel}.
+
+Trong trường hợp một chiều, công thức nội suy tổng quát được biểu diễn như sau:
+
+\begin{equation}
+    \widehat{I}(x)
+    =
+    \sum_{k\in\mathcal{N}(x)}
+    I[k]\,h(x-k),
+    \label{eq:general_interpolation_kernel}
+\end{equation}
+
+Trong đó, $I[k]$ là giá trị mẫu tại vị trí $k$, $\widehat{I}(x)$ là giá trị được ước lượng tại vị trí $x$, $h(x-k)$ là Interpolation Kernel xác định trọng số đóng góp của từng mẫu và $\mathcal{N}(x)$ là tập các vị trí lân cận được sử dụng. Mỗi phương pháp nội suy có cách xác định Kernel khác nhau, dẫn đến sự khác biệt về phạm vi lấy mẫu, phân bố trọng số và chất lượng ảnh tái tạo.
+
+\paragraph{Cơ sở lấy mẫu Nyquist--Shannon.}
+
+Theo định lý lấy mẫu Nyquist--Shannon, một tín hiệu liên tục có giới hạn băng thông có thể được khôi phục chính xác từ các mẫu rời rạc nếu đáp ứng các điều kiện lấy mẫu cần thiết. Với tín hiệu $f(x)$ có phổ nằm trong dải tần $[-1/2,1/2]$ theo tần số chuẩn hóa và được lấy mẫu trên lưới đơn vị, công thức tái tạo Whittaker--Shannon được biểu diễn như sau~\cite{thevenaz2000interpolation,getreuer2011linear}:
+
+\begin{equation}
+    f(x)
+    =
+    \sum_{k=-\infty}^{+\infty}
+    f[k]\,\mathrm{sinc}(x-k),
+    \label{eq:shannon_reconstruction}
+\end{equation}
+
+Trong đó, $f[k]=f(k)$ là giá trị tín hiệu tại vị trí lấy mẫu và hàm Sinc được xác định bởi
+
+\begin{equation}
+    \mathrm{sinc}(t)
+    =
+    \begin{cases}
+        \dfrac{\sin(\pi t)}{\pi t}, & t\ne 0,\\[6pt]
+        1, & t=0.
+    \end{cases}
+\end{equation}
+
+Trong miền tần số, Sinc tương ứng với một bộ lọc thông thấp lý tưởng, có đáp ứng bằng $1$ trong dải thông và bằng $0$ ngoài dải thông. Về lý thuyết, bộ lọc này cho phép tái tạo chính xác tín hiệu khi các giả thiết của định lý lấy mẫu được thỏa mãn.
+
+Tuy nhiên, hàm Sinc có miền hỗ trợ vô hạn và biên độ suy giảm chậm theo $O(1/|t|)$. Việc sử dụng toàn bộ các mẫu trong công thức trên không khả thi đối với xử lý ảnh thực tế. Nếu cắt cụt Sinc một cách đột ngột, kết quả còn có thể xuất hiện các dao động gần những vùng có sự thay đổi cường độ mạnh, liên quan đến hiện tượng Gibbs. Vì vậy, các phương pháp nội suy thực tế sử dụng những Kernel có miền hỗ trợ hữu hạn để giảm chi phí tính toán. Các Kernel tiêu biểu gồm Box Kernel trong Nearest Neighbor, Triangle Kernel trong Bilinear, Cubic Convolution Kernel trong Bicubic và Windowed-Sinc Kernel trong Lanczos.
+
+\paragraph{Quy ước tọa độ và Half-Pixel Alignment.}
+
+Khi thực hiện Upsampling, cần xác định vị trí tương ứng giữa điểm ảnh trên lưới đầu ra và lưới LR ban đầu. Gọi $(d_x,d_y)$ là tọa độ điểm ảnh trên lưới đầu ra và $s$ là hệ số phóng đại. Theo quy ước \emph{Half-Pixel Alignment}, tọa độ tương ứng $(s_x,s_y)$ trên lưới LR được xác định bởi
+
+\begin{equation}
+    s_x=\frac{d_x+0{,}5}{s}-0{,}5,
+    \qquad
+    s_y=\frac{d_y+0{,}5}{s}-0{,}5.
+    \label{eq:ch2_half_pixel}
+\end{equation}
+
+Quy ước này căn chỉnh tâm điểm ảnh khi thay đổi kích thước, giúp duy trì sự nhất quán về vị trí lấy mẫu giữa ảnh đầu vào và đầu ra. Đây là một trong những quy ước tọa độ thường được sử dụng trong các thư viện xử lý ảnh. Khi so sánh các phương pháp, cần sử dụng cùng quy ước để tránh sai lệch do cách ánh xạ tọa độ.
+
+\paragraph{Separable Kernel trong nội suy hai chiều.}
+
+Đối với ảnh hai chiều, các phương pháp Nearest Neighbor, Bilinear, Bicubic và Lanczos được khảo sát có thể biểu diễn bằng \emph{Separable Kernel}. Theo đó, Kernel hai chiều được xây dựng từ tích của hai Kernel một chiều:
+
+\begin{equation}
+    K(u,v)=h(u)\,h(v).
+\end{equation}
+
+Giá trị tại vị trí $(d_x,d_y)$ trên ảnh đầu ra được ước lượng thông qua công thức
+
+\begin{equation}
+    \widehat{X}(d_x,d_y)
+    =
+    \sum_i\sum_j
+    Y_{\mathrm{LR}}(i,j)\,
+    h(s_x-i)\,h(s_y-j),
+    \label{eq:ch2_separable_interp}
+\end{equation}
+
+Trong đó, $(s_x,s_y)$ là tọa độ tương ứng trên ảnh LR được xác định theo quy ước Half-Pixel. Hai tổng được thực hiện trên các vị trí nằm trong miền hỗ trợ của Kernel. Công thức trên áp dụng trực tiếp với các Kernel thỏa mãn điều kiện chuẩn hóa trọng số. Một số cách triển khai cần chuẩn hóa thêm trọng số tại từng vị trí nội suy, đặc biệt ở biên ảnh.
+
+Nhờ tính chất tách trục, nội suy hai chiều có thể được thực hiện bằng hai lượt nội suy một chiều liên tiếp, theo hàng và theo cột. Với Kernel sử dụng $M$ mẫu trên mỗi trục, cách triển khai trực tiếp cần khoảng $O(M^2)$ phép toán cho mỗi điểm ảnh. Khi sử dụng Separable Kernel và tái sử dụng kết quả trung gian, chi phí có thể giảm xuống bậc $O(M)$ cho mỗi điểm ảnh đầu ra, đồng thời phát sinh chi phí lưu trữ dữ liệu trung gian.
+
+\paragraph{Các tính chất toán học của Interpolation Kernel.}
+
+Để đảm bảo chất lượng và tính nhất quán của ảnh tái tạo, các Interpolation Kernel thường được xem xét thông qua ba tính chất toán học quan trọng:
+
+\begin{itemize}
+    \item \textbf{Điều kiện nội suy tại nút lưới.}
+    Kernel thỏa mãn $h(0)=1$ và $h(k)=0$ với mọi $k\in\mathbb{Z}\setminus\{0\}$. Điều kiện này đảm bảo phép nội suy giữ nguyên giá trị các mẫu đã biết khi được đánh giá đúng tại vị trí của chúng.
+
+    \item \textbf{Tính đối xứng chẵn.}
+    Kernel thỏa mãn $h(-t)=h(t)$. Tính chất này giúp phân bố trọng số đối xứng quanh vị trí nội suy và tránh sự thiên lệch theo một hướng trong mô hình nội suy lý tưởng.
+
+    \item \textbf{Partition of Unity.}
+    Kernel thỏa mãn
+    $\sum_{k\in\mathbb{Z}}h(t-k)=1$
+    với mọi $t\in\mathbb{R}$. Điều kiện này đảm bảo một vùng ảnh có cường độ không đổi được tái tạo với đúng giá trị ban đầu. Đối với các Kernel không thỏa mãn chính xác điều kiện này hoặc khi tập mẫu bị giới hạn ở biên ảnh, có thể chuẩn hóa trọng số bằng tổng trọng số tại vị trí nội suy.
+\end{itemize}
+
+Các tính chất trên là cơ sở để phân tích sự khác biệt giữa các phương pháp nội suy truyền thống. Trong những mục tiếp theo, báo cáo trình bày công thức Kernel, phạm vi lấy mẫu, cơ chế tính trọng số và đặc điểm của từng phương pháp Nearest Neighbor, Bilinear, Bicubic và Lanczos.
+
+
+\subsubsection{Nearest Neighbor Interpolation}
+\label{subsubsec:nearest_neighbor}
+
+Nearest Neighbor là phương pháp nội suy đơn giản nhất, xác định giá trị điểm ảnh mới bằng cách sao chép trực tiếp giá trị của điểm ảnh gần nhất trên lưới LR. Khác với các phương pháp nội suy sử dụng nhiều điểm ảnh lân cận, Nearest Neighbor chỉ chọn một điểm ảnh duy nhất và không thực hiện phép tính trung bình có trọng số.
+
+Với tọa độ $(s_x,s_y)$ trên lưới LR được xác định theo quy ước Half-Pixel, vị trí điểm ảnh gần nhất được tính bằng phép làm tròn:
+
+\begin{equation}
+    \widehat{X}(d_x,d_y)
+    =
+    Y_{\mathrm{LR}}
+    \left(
+        \left\lfloor s_x+0{,}5 \right\rfloor,
+        \left\lfloor s_y+0{,}5 \right\rfloor
+    \right).
+    \label{eq:ch2_nearest_neighbor}
+\end{equation}
+
+Trong đó, $\lfloor\cdot\rfloor$ là phép lấy phần nguyên dưới. Công thức lựa chọn chỉ số lớn hơn khi tọa độ nằm chính giữa hai điểm ảnh. Tại biên ảnh, các chỉ số được giới hạn trong phạm vi hợp lệ để tránh truy cập ngoài kích thước ảnh. Dưới dạng Interpolation Kernel, Nearest Neighbor sử dụng \emph{Box Kernel} với miền hỗ trợ có độ rộng bằng một đơn vị:
+
+\begin{equation}
+    h_{\mathrm{nn}}(t)=
+    \begin{cases}
+        1, & -0{,}5 \leq t < 0{,}5,\\
+        0, & \text{ngược lại}.
+    \end{cases}
+    \label{eq:ch2_nn_kernel}
+\end{equation}
+
+Theo công thức trên, chỉ điểm ảnh gần nhất có trọng số bằng $1$, còn các điểm ảnh khác có trọng số bằng $0$. Vì vậy, Nearest Neighbor không tạo ra giá trị cường độ mới mà chỉ sử dụng lại các giá trị đã có trên ảnh LR.
+
+Về mặt toán học, Nearest Neighbor tạo ra một hàm nội suy hằng số từng phần, hay \emph{Piecewise Constant Interpolation}. Giá trị ảnh được giữ nguyên trong vùng gần mỗi điểm mẫu và thay đổi đột ngột tại ranh giới giữa các vùng. Do đó, hàm nội suy không liên tục tại những ranh giới có giá trị điểm ảnh khác nhau. Với tín hiệu đủ trơn, sai số xấp xỉ của phương pháp có bậc $O(\Delta)$ theo bước lấy mẫu $\Delta$. Trong miền tần số, biến đổi Fourier của Box Kernel có dạng hàm Sinc. Đáp ứng này làm suy giảm một số thành phần tần số cao nhưng không tạo ra khả năng tái tạo chính xác các chi tiết đã mất. Khi phóng đại ảnh, việc lặp lại giá trị điểm ảnh trên các vùng lớn khiến kết quả dễ xuất hiện \emph{Blocking Artifacts} và \emph{Staircase Artifacts}, đặc biệt tại những đường biên xiên hoặc vùng có độ tương phản cao.
+
+Ưu điểm của Nearest Neighbor là thuật toán đơn giản, tốc độ xử lý nhanh và chi phí tính toán thấp. Mỗi điểm ảnh đầu ra chỉ cần một phép lựa chọn và sao chép giá trị từ ảnh LR, không yêu cầu phép nội suy phức tạp. Phương pháp cũng không tạo ra giá trị cường độ vượt ngoài các giá trị đã quan sát và không gây Ringing Artifacts do trọng số âm. Nhờ vậy, Nearest Neighbor đặc biệt phù hợp khi thay đổi kích thước ảnh nhãn, Segmentation Mask hoặc những dữ liệu có giá trị rời rạc.
+
+Tuy nhiên, đối với ảnh tự nhiên, việc sao chép trực tiếp điểm ảnh làm cho các vùng chuyển tiếp thiếu độ mượt, đường biên dễ xuất hiện dạng bậc thang và các chi tiết nhỏ khó được tái tạo. Vì vậy, Nearest Neighbor thường được sử dụng làm Baseline đơn giản để đối chiếu với những phương pháp nội suy có khả năng kết hợp thông tin từ nhiều điểm ảnh lân cận.
+
+Hình~\ref{fig:butterfly_nearest} minh họa nguyên lý của Nearest Neighbor. Trong ví dụ, điểm ảnh LR tại vị trí $(0,0)$ nằm gần vị trí cần nội suy nhất nên nhận toàn bộ trọng số bằng $1$. Giá trị điểm ảnh đầu ra được sao chép trực tiếp từ điểm ảnh này.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.8\textwidth
+    ]{chap2_traditional/interpolation_nearest_principle.pdf}
+    \caption[Nguyên lý Nearest Neighbor]
+    {Minh họa cách lựa chọn điểm ảnh gần nhất
+    trong phương pháp Nearest Neighbor Interpolation.}
+    \label{fig:butterfly_nearest}
+\end{figure}
+
+
+\subsubsection{Bilinear Interpolation}
+\label{subsubsec:bilinear}
+
+Bilinear Interpolation là phương pháp nội suy sử dụng bốn điểm ảnh lân cận trên lưới LR để ước lượng giá trị tại vị trí mới. Khác với Nearest Neighbor chỉ sao chép giá trị của một điểm ảnh, Bilinear kết hợp thông tin từ các điểm xung quanh thông qua trọng số tuyến tính. Nhờ đó, ảnh phóng đại có sự chuyển tiếp mượt hơn giữa các điểm ảnh, hạn chế hiện tượng răng cưa và các khối pixel xuất hiện trong Nearest Neighbor.
+
+Về mặt toán học, Bilinear sử dụng \emph{Triangle Kernel}, còn được gọi là \emph{Tent Kernel}, với miền hỗ trợ $[-1,1]$. Hàm nội suy một chiều được xác định như sau:
+
+\begin{equation}
+    h_{\mathrm{lin}}(t)
+    =
+    \max(1-|t|,0).
+    \label{eq:ch2_bilinear_kernel}
+\end{equation}
+
+Theo công thức trên, trọng số giảm tuyến tính khi khoảng cách đến vị trí nội suy tăng. Điểm ảnh càng gần vị trí cần tính càng có trọng số lớn, trong khi những điểm nằm ngoài miền hỗ trợ không tham gia vào quá trình nội suy. Trong không gian hai chiều, Bilinear sử dụng bốn điểm ảnh tạo thành vùng lân cận $2\times2$. Gọi $(s_x,s_y)$ là tọa độ cần nội suy trên lưới LR, đặt $i=\lfloor s_x\rfloor$, $j=\lfloor s_y\rfloor$ và xác định phần lẻ của tọa độ:
+
+\begin{equation}
+    p=s_x-i,
+    \qquad
+    q=s_y-j,
+    \qquad
+    p,q\in[0,1).
+\end{equation}
+
+Gọi $f_{00}$, $f_{10}$, $f_{01}$ và $f_{11}$ lần lượt là giá trị của bốn điểm ảnh tại các vị trí $(i,j)$, $(i+1,j)$, $(i,j+1)$ và $(i+1,j+1)$. Phép nội suy được thực hiện bằng cách kết hợp tuyến tính theo chiều ngang và chiều dọc:
+
+\begin{equation}
+    \widehat{X}(d_x,d_y)
+    =
+    (1-q)\left[(1-p)f_{00}+pf_{10}\right]
+    +q\left[(1-p)f_{01}+pf_{11}\right].
+    \label{eq:ch2_bilinear_2d}
+\end{equation}
+
+Trong đó, $(d_x,d_y)$ là tọa độ điểm ảnh đầu ra, còn $(s_x,s_y)$ là tọa độ tương ứng trên lưới LR theo quy ước Half-Pixel. Công thức cho thấy Bilinear có thể được thực hiện qua hai bước nội suy một chiều. Trước tiên, thuật toán tính hai giá trị trung gian theo chiều ngang, sau đó kết hợp chúng theo chiều dọc để xác định giá trị cuối cùng.
+
+\paragraph{Đặc điểm toán học.}
+
+Bốn trọng số của Bilinear lần lượt là $(1-p)(1-q)$, $p(1-q)$, $(1-p)q$ và $pq$. Các trọng số này đều không âm và có tổng bằng $1$, tạo thành một \emph{Convex Combination} của bốn giá trị lân cận.
+
+Nhờ tính chất này, giá trị nội suy luôn nằm trong khoảng từ giá trị nhỏ nhất đến lớn nhất của bốn điểm ảnh được sử dụng. Bilinear không tạo ra hiện tượng Overshoot do trọng số âm như một số phương pháp nội suy bậc cao. Đồng thời, phương pháp tạo ra hàm nội suy liên tục $C^0$ trên toàn lưới, mặc dù đạo hàm bậc nhất có thể bị gián đoạn tại các đường ranh giới giữa những ô nội suy. Đối với các hàm đủ trơn, Bilinear tái tạo chính xác các hàm tuyến tính theo từng trục tọa độ và đạt sai số xấp xỉ bậc $O(\Delta^2)$ theo bước lưới $\Delta$. Tuy nhiên, khả năng tái tạo chính xác các thành phần tần số cao vẫn bị giới hạn bởi thông tin có sẵn trên ảnh LR.
+
+\paragraph{Đặc điểm trong miền tần số.}
+
+Triangle Kernel có thể được biểu diễn thông qua phép tích chập của hai Box Kernels. Vì vậy, đáp ứng tần số của Bilinear có dạng:
+
+\begin{equation}
+    \widehat{h}_{\mathrm{lin}}(\xi)
+    =
+    \mathrm{sinc}^{2}(\xi).
+\end{equation}
+
+So với Nearest Neighbor có đáp ứng dạng Sinc, đáp ứng $\mathrm{sinc}^{2}$ làm suy giảm mạnh hơn các thành phần tần số cao. Điều này góp phần làm giảm những chuyển tiếp đột ngột giữa các vùng pixel, giúp ảnh phóng đại trông mượt hơn. Tuy nhiên, việc suy giảm các thành phần tần số cao cũng khiến đường biên và những chi tiết nhỏ dễ bị làm mờ. Đây là một trong những hạn chế quan trọng của Bilinear khi áp dụng cho bài toán Image Super-Resolution.
+
+\paragraph{Ưu điểm và hạn chế.}
+
+Bilinear có ưu điểm là nguyên lý đơn giản, chi phí tính toán thấp và không cần quá trình Training. Mỗi điểm ảnh đầu ra chỉ sử dụng tối đa bốn điểm ảnh lân cận, giúp thuật toán có tốc độ xử lý tốt và dễ triển khai. Các trọng số không âm còn giúp duy trì giá trị cường độ trong khoảng của những điểm ảnh được sử dụng, hạn chế các dao động không mong muốn quanh đường biên.
+
+Tuy nhiên, Bilinear không có khả năng tự khôi phục những chi tiết đã mất trong quá trình Downsampling. Việc sử dụng trọng số tuyến tính thường tạo ra ảnh mượt nhưng thiếu độ sắc nét, đặc biệt ở vùng chứa chữ nhỏ, đường biên rõ hoặc các kết cấu phức tạp. Vì vậy, phương pháp phù hợp với những ứng dụng ưu tiên tốc độ và sự đơn giản, nhưng có thể chưa đáp ứng tốt các yêu cầu khôi phục chi tiết ảnh.
+
+Hình~\ref{fig:butterfly_bilinear} minh họa nguyên lý tính trọng số của Bilinear trên vùng lân cận $2\times2$. Giá trị điểm ảnh mới được xác định từ bốn điểm ảnh xung quanh, trong đó mức đóng góp của mỗi điểm phụ thuộc vào khoảng cách theo hai trục tọa độ.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.8\textwidth
+    ]{chap2_traditional/interpolation_bilinear_principle.pdf}
+    \caption[Nguyên lý Bilinear Interpolation]
+    {Minh họa cơ chế nội suy và phân bổ trọng số
+    của Bilinear trên vùng lân cận $2\times2$.}
+    \label{fig:butterfly_bilinear}
+\end{figure}
+
+
+\subsubsection{Bicubic Interpolation}
+\label{subsubsec:bicubic}
+
+Bicubic Interpolation là phương pháp nội suy sử dụng vùng lân cận $4\times4$, tương ứng với 16 điểm ảnh trên lưới LR, để ước lượng giá trị tại vị trí mới. So với Bilinear chỉ sử dụng bốn điểm ảnh, Bicubic khai thác phạm vi lân cận rộng hơn và sử dụng hàm nội suy bậc ba. Nhờ đó, phương pháp có khả năng tái tạo các vùng chuyển tiếp mượt hơn, đồng thời giữ được nhiều chi tiết đường biên hơn trong những điều kiện phù hợp.
+
+\paragraph{Nguyên lý và công thức nội suy.}
+
+Bicubic sử dụng \emph{Cubic Convolution Kernel} do Keys đề xuất. Kernel được xây dựng từ các hàm đa thức bậc ba từng phần, có tính đối xứng chẵn, liên tục đến đạo hàm bậc nhất và có miền hỗ trợ $[-2,2]$. Hàm nội suy còn thỏa mãn điều kiện $w(0)=1$ và $w(k)=0$ tại các số nguyên $k\ne0$. Những điều kiện này cho phép biểu diễn Kernel thông qua một tham số hình dạng $a$.
+
+\begin{equation}
+    w(t)=
+    \begin{cases}
+        (a+2)|t|^3-(a+3)|t|^2+1,
+        & |t|\leq1,\\
+        a|t|^3-5a|t|^2+8a|t|-4a,
+        & 1<|t|<2,\\
+        0,
+        & |t|\geq2.
+    \end{cases}
+    \label{eq:ch2_keys_kernel}
+\end{equation}
+
+Trong không gian hai chiều, Bicubic sử dụng Separable Kernel để kết hợp trọng số nội suy theo hai trục tọa độ. Gọi $(s_x,s_y)$ là vị trí tương ứng trên lưới LR, đặt $i=\lfloor s_x\rfloor$, $j=\lfloor s_y\rfloor$ và $p=s_x-i$, $q=s_y-j$. Giá trị điểm ảnh tại tọa độ $(d_x,d_y)$ trên ảnh đầu ra được xác định bởi
+
+\begin{equation}
+    \widehat{X}(d_x,d_y)
+    =
+    \sum_{m=-1}^{2}\sum_{n=-1}^{2}
+    Y_{\mathrm{LR}}(i+m,j+n)\,
+    w(p-m)\,w(q-n).
+    \label{eq:ch2_bicubic_2d}
+\end{equation}
+
+Theo công thức trên, mỗi điểm ảnh đầu ra được tính từ tối đa 16 điểm ảnh lân cận. Trọng số của từng điểm phụ thuộc vào khoảng cách đến vị trí cần nội suy và được xác định thông qua Keys Cubic Kernel. Tại vùng biên ảnh, thuật toán cần áp dụng quy tắc xử lý biên phù hợp để đảm bảo các chỉ số nằm trong phạm vi hợp lệ.
+
+\paragraph{Vai trò của tham số $a$.}
+
+Tham số $a$ quyết định hình dạng của Cubic Kernel, từ đó ảnh hưởng đến độ sắc nét, độ mượt và khả năng xuất hiện các dao động quanh đường biên. Những giá trị thường được nghiên cứu gồm $a=-1$, $a=-0{,}75$ và $a=-0{,}5$. Trong đó, $a=-0{,}5$ là một lựa chọn quan trọng, tương ứng với Catmull--Rom Cubic Kernel. Theo Keys, với giả thiết tín hiệu đủ trơn, lựa chọn này cho phép đạt độ chính xác xấp xỉ bậc ba $O(\Delta^3)$ theo bước lấy mẫu $\Delta$. Đây cũng là giá trị duy nhất trong họ Kernel đang xét đạt bậc chính xác này, trong khi các lựa chọn khác có bậc chính xác thấp hơn~\cite[tr.~1155--1156]{keys1981cubic}.
+
+Tuy nhiên, độ chính xác xấp xỉ về mặt lý thuyết không đồng nghĩa với việc $a=-0{,}5$ luôn đạt PSNR hoặc SSIM cao nhất trên mọi bộ dữ liệu. Chất lượng ảnh còn phụ thuộc vào đặc điểm nội dung, hệ số phóng đại và quá trình tạo ảnh LR. Vì vậy, việc khảo sát nhiều giá trị $a$ trên tập Validation có thể giúp đánh giá ảnh hưởng của tham số này đến kết quả Super-Resolution.
+
+\paragraph{Đặc điểm toán học và chất lượng ảnh.}
+
+Khác với Bilinear có các trọng số không âm, Keys Cubic Kernel với $a<0$ xuất hiện những vùng trọng số âm trong khoảng $1<|t|<2$. Kernel đạt cực đại tại $t=0$ và có hai cực tiểu tại $t=\pm4/3$~\cite[tr.~244]{getreuer2011linear}. Các trọng số âm giúp Bicubic tạo ra những chuyển tiếp có độ dốc lớn hơn, qua đó có thể giữ đường biên rõ hơn so với Bilinear. Tuy nhiên, giá trị nội suy không còn bị giới hạn trong khoảng giá trị nhỏ nhất và lớn nhất của các điểm ảnh lân cận. Do đó, Bicubic có thể xuất hiện \emph{Overshoot} và \emph{Undershoot}, tạo ra Ringing Artifacts hoặc Halo Artifacts tại những vùng có độ tương phản cao. Những hiện tượng này có thể rõ hơn khi lựa chọn tham số $a$ khiến các vùng trọng số âm có biên độ lớn hơn.
+
+Về độ trơn, Keys Cubic Kernel đạt tính liên tục $C^1$, nghĩa là cả hàm nội suy và đạo hàm bậc nhất đều liên tục. Tính chất này giúp Bicubic tạo ra các vùng chuyển tiếp mượt hơn so với những phương pháp nội suy bậc thấp, mặc dù độ sắc nét và chất lượng khôi phục còn phụ thuộc vào ảnh đầu vào.
+
+\paragraph{Ưu điểm và hạn chế.}
+
+Bicubic có ưu điểm là cân bằng tương đối tốt giữa chất lượng ảnh và chi phí tính toán. Việc sử dụng 16 điểm ảnh lân cận cùng Cubic Convolution Kernel giúp phương pháp tái tạo các đường biên và vùng chuyển tiếp tốt hơn Bilinear trong nhiều trường hợp. Thuật toán không yêu cầu Training, dễ triển khai và có thể điều chỉnh đặc tính nội suy thông qua tham số $a$. Tuy nhiên, Bicubic cần nhiều phép tính hơn Nearest Neighbor và Bilinear. Các trọng số âm cũng có thể tạo ra Overshoot hoặc Ringing Artifacts. Quan trọng hơn, Bicubic vẫn dựa trên quy tắc nội suy xác định trước nên không thể suy luận chính xác những chi tiết đã mất hoàn toàn trong quá trình Downsampling.
+
+Nhờ tính đơn giản và chất lượng tương đối ổn định, Bicubic được sử dụng phổ biến làm Baseline trong các nghiên cứu Image Super-Resolution. Trong báo cáo, phương pháp này được triển khai để so sánh trực tiếp với Nearest Neighbor, Bilinear, Lanczos và SRCNN. Đồng thời, Bicubic Upsampling còn được sử dụng để phóng đại ảnh LR trước khi đưa vào mô hình SRCNN. Hình~\ref{fig:butterfly_bicubic} minh họa nguyên lý tính trọng số của Bicubic với tham số $a=-0{,}5$. Mỗi điểm ảnh đầu ra được ước lượng từ vùng lân cận $4\times4$, trong đó các điểm ảnh nhận trọng số khác nhau tùy theo khoảng cách đến vị trí cần nội suy.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.8\textwidth
+    ]{chap2_traditional/interpolation_bicubic_principle.pdf}
+    \caption[Nguyên lý Bicubic Interpolation]
+    {Minh họa cơ chế nội suy và phân bổ trọng số
+    của Bicubic trên vùng lân cận $4\times4$
+    với Keys Cubic Kernel tại $a=-0{,}5$.}
+    \label{fig:butterfly_bicubic}
+\end{figure}
+
+
+\subsubsection{Lanczos Interpolation}
+\label{subsubsec:lanczos}
+
+Lanczos Interpolation là phương pháp nội suy sử dụng \emph{Windowed-Sinc Kernel} để ước lượng giá trị các điểm ảnh mới. Khác với Bilinear và Bicubic sử dụng các hàm nội suy tuyến tính hoặc đa thức bậc ba, Lanczos được xây dựng dựa trên hàm Sinc trong lý thuyết tái tạo tín hiệu Nyquist--Shannon. Phương pháp hướng tới việc bảo toàn các chi tiết tần số cao, đồng thời giới hạn phạm vi nội suy để có thể áp dụng trong thực tế.
+
+\paragraph{Nguyên lý và công thức nội suy.}
+
+Theo lý thuyết lấy mẫu, hàm Sinc cho phép tái tạo chính xác tín hiệu có giới hạn băng thông khi các điều kiện của định lý Nyquist--Shannon được thỏa mãn. Tuy nhiên, Sinc có miền hỗ trợ vô hạn nên không phù hợp để tính toán trực tiếp trên ảnh số có kích thước hữu hạn. Để giải quyết hạn chế này, Lanczos sử dụng một Window Function nhằm giới hạn miền hỗ trợ của Sinc. Cụ thể, hàm $\mathrm{sinc}(t)$ được nhân với $\mathrm{sinc}(t/r)$ trên khoảng $(-r,r)$, tạo thành \emph{Lanczos Kernel}~\cite[tr.~247]{getreuer2011linear}:
+
+\begin{equation}
+    L_r(t)=
+    \begin{cases}
+        \mathrm{sinc}(t)\,\mathrm{sinc}(t/r),
+        & |t|<r,\\
+        0,
+        & |t|\geq r.
+    \end{cases}
+    \label{eq:ch2_lanczos_kernel}
+\end{equation}
+
+Trong đó, $r\in\mathbb{Z}^{+}$ là bán kính hỗ trợ của Kernel. Các lựa chọn phổ biến gồm Lanczos-2 với $r=2$ và Lanczos-3 với $r=3$. Tham số này quyết định số lượng điểm ảnh lân cận tham gia vào quá trình nội suy.
+
+Trong không gian hai chiều, Lanczos sử dụng Separable Kernel để tính trọng số theo từng trục tọa độ. Với bán kính $r$, mỗi trục sử dụng tối đa $2r$ điểm ảnh lân cận, tương ứng vùng hỗ trợ $2r\times2r$. Chẳng hạn, Lanczos-3 sử dụng tối đa 36 điểm ảnh trong vùng $6\times6$. Một đặc điểm quan trọng là Lanczos Kernel không thỏa mãn chính xác điều kiện Partition of Unity tại mọi vị trí. Tổng các trọng số có thể sai lệch nhẹ so với $1$, dẫn đến sự thay đổi cường độ ngay cả khi nội suy trên vùng ảnh đồng nhất~\cite[tr.~247]{getreuer2011linear}.
+
+Để hạn chế hiện tượng này, các trọng số được chuẩn hóa theo tổng trọng số tại vị trí nội suy. Gọi $i=\lfloor s_x\rfloor$, $j=\lfloor s_y\rfloor$, $p=s_x-i$ và $q=s_y-j$. Giá trị điểm ảnh đầu ra được xác định bởi
+
+\begin{equation}
+    \widehat{X}(d_x,d_y)
+    =
+    \frac{
+        \displaystyle
+        \sum_{m=-r+1}^{r}
+        \sum_{n=-r+1}^{r}
+        Y_{\mathrm{LR}}(i+m,j+n)
+        L_r(p-m)L_r(q-n)
+    }{
+        \displaystyle
+        \sum_{m=-r+1}^{r}
+        \sum_{n=-r+1}^{r}
+        L_r(p-m)L_r(q-n)
+    }.
+    \label{eq:ch2_lanczos_2d}
+\end{equation}
+
+Trong đó, $(d_x,d_y)$ là tọa độ điểm ảnh đầu ra và $(s_x,s_y)$ là tọa độ tương ứng trên lưới LR. Việc chuẩn hóa giúp bảo toàn giá trị cường độ tại những vùng ảnh đồng nhất. Khi xử lý các vị trí gần biên ảnh, cần áp dụng quy tắc mở rộng biên hoặc điều chỉnh tập mẫu và chuẩn hóa lại trọng số cho phù hợp.
+
+\paragraph{Vai trò của tham số $r$.}
+
+Tham số $r$ quyết định phạm vi ảnh hưởng của Lanczos Kernel. Khi $r$ tăng, số lượng điểm ảnh được sử dụng trong quá trình nội suy cũng tăng, giúp Kernel có thêm thông tin từ vùng lân cận rộng hơn. Về mặt tần số, việc mở rộng miền hỗ trợ có thể giúp Lanczos xấp xỉ tốt hơn đặc tính của bộ lọc thông thấp lý tưởng. Nhờ đó, phương pháp có khả năng duy trì những thay đổi cường độ nhanh và hạn chế hiện tượng Blurring trong một số trường hợp.
+
+Tuy nhiên, việc tăng $r$ không đồng nghĩa với chất lượng ảnh luôn được cải thiện. Miền hỗ trợ lớn làm tăng chi phí tính toán và có thể khiến các dao động gần đường biên trở nên rõ hơn. Vì vậy, lựa chọn bán kính phù hợp cần cân nhắc giữa chất lượng ảnh, Ringing Artifacts và thời gian xử lý. Trong báo cáo, Lanczos-3 được sử dụng làm cấu hình tham khảo chính. Bên cạnh đó, nhóm khảo sát các giá trị bán kính khác nhau trên tập Validation để đánh giá ảnh hưởng của tham số $r$ đến PSNR, SSIM và chất lượng ảnh trực quan.
+
+\paragraph{Đặc điểm toán học và chất lượng ảnh.}
+
+Lanczos Kernel có tính đối xứng chẵn và chứa các vùng trọng số dương, âm xen kẽ. Các trọng số này giúp phương pháp duy trì những chuyển tiếp cường độ rõ hơn so với các Kernel làm mượt mạnh như Triangle Kernel của Bilinear. Tuy nhiên, do tồn tại trọng số âm, giá trị nội suy có thể vượt ngoài khoảng cường độ của các điểm ảnh lân cận. Hiện tượng này thường xuất hiện gần những vùng có độ tương phản cao dưới dạng Overshoot, Undershoot hoặc Ringing Artifacts.
+
+Ví dụ, khi phóng đại ảnh chứa chữ đen trên nền trắng, Lanczos có thể giữ đường viền ký tự tương đối rõ nhưng cũng có nguy cơ tạo ra các dải sáng hoặc tối bất thường gần mép chữ. Mức độ xuất hiện phụ thuộc vào bán kính Kernel, đặc điểm hình ảnh và cách triển khai thuật toán. Về chi phí tính toán, cách nội suy trực tiếp trên vùng $2r\times2r$ cần số phép toán tỷ lệ với $O(r^2)$ cho mỗi điểm ảnh đầu ra. Nhờ tính chất Separable Kernel, phép nội suy có thể được thực hiện theo hai trục liên tiếp và tái sử dụng kết quả trung gian, qua đó giảm chi phí tính toán theo kích thước Kernel.
+
+\paragraph{Ưu điểm và hạn chế.}
+
+Lanczos có ưu điểm trong việc bảo toàn đường biên và những chi tiết có độ tương phản cao. Nhờ sử dụng Windowed-Sinc Kernel, phương pháp có khả năng hạn chế mức độ làm mờ so với các thuật toán nội suy đơn giản trong nhiều trường hợp. Ngoài ra, Lanczos không yêu cầu Training và có thể điều chỉnh phạm vi nội suy thông qua tham số $r$. Tuy nhiên, phương pháp cần nhiều phép tính hơn Nearest Neighbor, Bilinear và Bicubic khi sử dụng vùng hỗ trợ lớn. Các trọng số âm có thể gây Ringing Artifacts, đặc biệt tại đường biên sắc nét hoặc những vùng có độ tương phản mạnh. Tương tự các phương pháp nội suy truyền thống khác, Lanczos cũng không thể khôi phục chính xác những thông tin đã mất hoàn toàn trong quá trình Downsampling. 
+
+Hình~\ref{fig:butterfly_lanczos} minh họa nguyên lý nội suy Lanczos-3 với bán kính $r=3$. Mỗi trục sử dụng tối đa sáu điểm ảnh lân cận, trong đó các trọng số được tính theo khoảng cách thông qua Lanczos Kernel.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.8\textwidth
+    ]{chap2_traditional/interpolation_lanczos_principle.pdf}
+    \caption[Nguyên lý Lanczos Interpolation]
+    {Minh họa cơ chế nội suy và phân bổ trọng số
+    của Lanczos-3 với bán kính hỗ trợ $r=3$,
+    tương ứng vùng lân cận $6\times6$.}
+    \label{fig:butterfly_lanczos}
+\end{figure}
+
+
+\subsubsection{So sánh tổng hợp bốn phương pháp nội suy}
+\label{subsubsec:so_sanh_truyen_thong}
+
+Bốn phương pháp Nearest Neighbor, Bilinear, Bicubic và Lanczos đều thực hiện phóng đại ảnh bằng cách ước lượng giá trị các điểm ảnh mới từ những mẫu đã có trên ảnh LR. Tuy nhiên, sự khác biệt về Interpolation Kernel, phạm vi lấy mẫu và cách phân bổ trọng số dẫn đến những đặc điểm tái tạo khác nhau. Hình~\ref{fig:interpolation_same_input} minh họa kết quả phóng đại ảnh cánh bướm theo hệ số $\times4$ bằng bốn phương pháp trên cùng một ảnh LR. Nearest Neighbor giữ nguyên giá trị các điểm ảnh nguồn nhưng tạo ra những khối vuông và đường biên răng cưa rõ rệt. Bilinear giúp các vùng chuyển tiếp mượt hơn, đổi lại đường biên và những chi tiết nhỏ có xu hướng bị làm mờ.
+
+So với hai phương pháp trên, Bicubic với $a=-0{,}5$ có khả năng duy trì đường biên và các đường cong rõ hơn nhờ sử dụng Cubic Convolution Kernel. Trong khi đó, Lanczos-3 với $r=3$ có thể bảo toàn những chuyển tiếp cường độ mạnh và chi tiết mảnh tốt hơn trong một số trường hợp, nhưng cũng có nguy cơ xuất hiện Ringing Artifacts tại những vùng có độ tương phản cao.
+
+% Cần có \usepackage{caption} trong preamble
+
+\begin{figure}[p]
+    \centering
+
+    % Hình so sánh bốn phương pháp
+    \includegraphics[
+        width=0.76\textwidth,
+        height=0.43\textheight,
+        keepaspectratio
+    ]{chap2_traditional/interpolation_same_input.pdf}
+
+    \caption[Nội suy ảnh cánh bướm $\times4$]
+    {So sánh kết quả phóng đại ảnh cánh bướm bằng bốn phương pháp nội suy tại hệ số $\times4$, với Bicubic $a=-0{,}5$ và Lanczos $r=3$.}
+    \label{fig:interpolation_same_input}
+
+    \vspace{0.9cm}
+
+    % Bảng so sánh tổng hợp
+    \begin{minipage}{0.96\textwidth}
+        \centering
+        \small
+        \renewcommand{\arraystretch}{1.3}
+        \setlength{\tabcolsep}{7pt}
+
+        \begin{tabular}{@{}
+            >{\raggedright\arraybackslash}p{2.8cm}
+            >{\centering\arraybackslash}p{2cm}
+            >{\raggedright\arraybackslash}p{8cm}
+            @{}}
+            \toprule
+            \textbf{Phương pháp}
+            & \textbf{Lân cận}
+            & \textbf{Đặc điểm và đánh đổi chính} \\
+            \midrule
+
+            Nearest Neighbor
+            & $1$ điểm
+            & Tốc độ cao, giữ nguyên giá trị mẫu nhưng dễ xuất hiện Blocking và Staircase Artifacts. \\
+
+            \addlinespace[4pt]
+
+            Bilinear
+            & $2\times2$
+            & Chuyển tiếp mượt, chi phí tính toán thấp nhưng dễ làm mờ đường biên và chi tiết nhỏ. \\
+
+            \addlinespace[4pt]
+
+            Bicubic ($a=-0{,}5$)
+            & $4\times4$
+            & Cân bằng giữa độ sắc nét, độ mượt và tốc độ xử lý. Có thể xuất hiện Overshoot và Ringing. \\
+
+            \addlinespace[4pt]
+
+            Lanczos-3 ($r=3$)
+            & $6\times6$
+            & Có khả năng giữ chi tiết tốt nhưng chi phí tính toán cao hơn và dễ xuất hiện Ringing tại các cạnh tương phản mạnh. \\
+
+            \bottomrule
+        \end{tabular}
+
+        \captionof{table}[So sánh bốn phương pháp nội suy]
+        {Tổng hợp vùng lân cận và đặc điểm tái tạo của bốn phương pháp nội suy truyền thống~\cite{keys1981cubic,thevenaz2000interpolation,getreuer2011linear}.}
+        \label{tab:traditional_theory_compare}
+    \end{minipage}
+
+\end{figure}
+
+
+Từ những đặc điểm trên, có thể thấy việc mở rộng vùng lân cận và sử dụng Kernel phức tạp hơn thường giúp cải thiện khả năng tạo ra các vùng chuyển tiếp mượt hoặc duy trì độ sắc nét. Tuy nhiên, sự cải thiện này đi kèm với chi phí tính toán lớn hơn và nguy cơ xuất hiện các Artifacts do trọng số âm. Vì vậy, không có phương pháp nội suy nào đảm bảo chất lượng tốt nhất trong mọi điều kiện ảnh. Đối với Bicubic và Lanczos, tham số $a$ và bán kính $r$ còn ảnh hưởng trực tiếp đến đặc tính nội suy. Quy trình khảo sát và lựa chọn các tham số này trên tập Validation được trình bày tại Mục~\ref{sec:param_tuning}, nhằm đánh giá sự thay đổi về PSNR, SSIM và chất lượng ảnh khi sử dụng các cấu hình khác nhau.
+
+Mặc dù có sự khác biệt về nguyên lý và chất lượng tái tạo, cả bốn phương pháp đều sử dụng những Kernel được xác định trước theo khoảng cách hình học giữa các điểm ảnh. Các trọng số nội suy không được học từ nội dung ảnh, nên khả năng suy luận những chi tiết đã mất trong quá trình Downsampling còn hạn chế, đặc biệt khi hệ số phóng đại tăng. Đây là một trong những động lực phát triển các phương pháp Super-Resolution dựa trên Deep Learning. Thay vì chỉ sử dụng những quy tắc nội suy cố định, các mô hình như SRCNN học mối quan hệ giữa ảnh LR và HR từ dữ liệu huấn luyện để ước lượng các đặc trưng và chi tiết ảnh. Cơ sở lý thuyết và kiến trúc của SRCNN được trình bày trong mục tiếp theo.

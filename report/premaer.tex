@@ -1,5 +1,5 @@
 % ==============================================================================
-% PREAMBLE CHUẨN BÁO CÁO HUS — GIỮ FONT LMODERN & MÀU XANH MỤC LỤC NHƯ BẢN GỐC
+% PREAMBLE CHUẨN BÁO CÁO HUS — BỐ CỤC 3 CHƯƠNG THEO MẪU CỦA ĐẠT
 % ==============================================================================
 
 \usepackage[utf8]{inputenc}
@@ -17,30 +17,30 @@
 \usepackage[vietnamese]{babel}
 \usepackage[paperheight=29.7cm, paperwidth=21cm, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.0cm]{geometry}
 \usepackage{graphicx}
-\graphicspath{{pictures/}{images/}{imagess/}}
+\graphicspath{{images/}}
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{calc}
 \usepackage{xcolor}
 \raggedbottom
 
-% Bảng màu giữ nguyên như bản gốc
+% Bảng màu chuẩn báo cáo
 \definecolor{srcnnblue}{RGB}{30,79,121}
 \definecolor{srcnnred}{RGB}{190,45,45}
 \definecolor{lightgray}{RGB}{245,245,245}
 
-% Header, danh sách, mục lục, toán học
+% Header, danh sách, mục lục, tiêu đề và toán học
 \usepackage{fancyhdr}
 \usepackage{enumitem}
 \setlist[itemize,1]{label=--}
 \setlist[itemize,2]{label=+}
 \usepackage{tocloft}
+\usepackage{titlesec}
 \usepackage{amssymb,amsfonts,amsmath,bm,mathtools}
-\usepackage{csquotes}
-\setquotestyle{english}
 \usepackage{needspace}
 \usepackage{url}
 \usepackage{subcaption}
+\usepackage{cite}
 
 % Độ sâu đánh số và hiển thị mục lục (Chương -> Mục -> Tiểu mục)
 \setcounter{secnumdepth}{3}
@@ -57,12 +57,39 @@
 \renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
 \renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
 \renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecpresnum}{Chương\ }
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsubsecaftersnum}{.}
+\renewcommand{\cftsubsubsecaftersnum}{.}
+\setlength{\cftsecnumwidth}{6.2em}
+\cftsetindents{subsection}{1.5em}{2.7em}
+\cftsetindents{subsubsection}{4.2em}{3.6em}
+\renewcommand{\cfttoctitlefont}{\normalfont\Large\bfseries}
+\renewcommand{\cftloftitlefont}{\normalfont\Large\bfseries}
+\renewcommand{\cftlottitlefont}{\normalfont\Large\bfseries}
+\setlength{\cftbeforetoctitleskip}{3.5ex plus 1ex minus .2ex}
+\setlength{\cftbeforeloftitleskip}{3.5ex plus 1ex minus .2ex}
+\setlength{\cftbeforelottitleskip}{3.5ex plus 1ex minus .2ex}
+\setlength{\cftaftertoctitleskip}{2.3ex plus .2ex}
+\setlength{\cftafterloftitleskip}{2.3ex plus .2ex}
+\setlength{\cftafterlottitleskip}{2.3ex plus .2ex}
+
+% Định dạng tiêu đề Chương / Mục / Tiểu mục (giữ \ref sạch không lặp chữ Chương hay dấu chấm)
+\titleformat{\section}[hang]
+  {\normalfont\Large\bfseries}{Chương\ \thesection.}{0.75em}{}
+\titlespacing{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}{\thesubsection.}{0.75em}{}
+\titlespacing{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}{\thesubsubsection.}{0.75em}{}
+\titlespacing{\subsubsection}{0pt}{2.75ex plus 1ex minus .2ex}{1.2ex plus .2ex}
 
 % Thụt đầu dòng và giãn dòng
 \setlength{\parindent}{1.27cm}
 \linespread{1.45}
 
-% Header & Footer (định nghĩa tường minh 2 kiểu trang để chuyển đổi an toàn)
+% Header & Footer (2 kiểu trang tường minh để kiểm soát số trang phần đầu)
 \setlength{\headheight}{16pt}
 \fancypagestyle{mainpage}{%
     \fancyhf{}%
@@ -89,7 +116,7 @@
 }
 \captionsetup[table]{position=bottom}
 
-% Hyperref — giữ nguyên màu sắc liên kết & mục lục (srcnnblue / srcnnred) như trước
+% Hyperref — màu sắc liên kết & mục lục (srcnnblue / srcnnred)
 \usepackage{hyperref}
 \hypersetup{
     colorlinks=true,
@@ -100,13 +127,7 @@
     pdfauthor={Vũ Tiến Đạt, Lê Thành Công, Phạm Thu Huyền}
 }
 
-% Tài liệu tham khảo (biblatex + biber, chuẩn IEEE)
-\usepackage[backend=biber, style=ieee, language=english, autolang=none]{biblatex}
-\appto\bibsetup{\raggedright}
-\DeclareLanguageMapping{vietnamese}{english}
-\addbibresource{references.bib}
-
-% Đánh số Phương trình, Hình ảnh và Bảng biểu theo Chương (1.1, 1.2, 2.1, ...)
+% Đánh số Phương trình, Hình ảnh và Bảng biểu theo Chương (1.1, 2.1, 3.1, ...)
 \numberwithin{equation}{section}
 \renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
 \makeatletter
@@ -124,37 +145,17 @@
 \renewcommand{\cfttabaftersnum}{.}
 \setlength{\cfttabnumwidth}{5.2em}
 
-% Định dạng cấp Chương / Mục / Tiểu mục
-\renewcommand{\thesection}{Chương \arabic{section}.}
-\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
-\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
-
-% Độ rộng cột số mục trong Mục lục
-\setlength{\cftsecnumwidth}{6.2em}
-\setlength{\cftsubsecnumwidth}{2.7em}
-\setlength{\cftsubsubsecnumwidth}{3.6em}
-
-% ==============================================================================
-% MACRO TƯƠNG THÍCH NGƯỢC VỚI CÁC FILE SRCNN (KHÔNG XÓA)
-% ==============================================================================
+% Chèn ảnh an toàn: hỗ trợ tên tệp có dấu gạch dưới và giới hạn chiều cao hợp lý
 \newcommand{\safeincludegraphics}[2][0.86\textwidth]{%
-  \IfFileExists{pictures/#2}{%
-    \includegraphics[width=#1,height=0.44\textheight,keepaspectratio]{pictures/#2}%
+  \IfFileExists{images/#2}{%
+    \includegraphics[width=#1,height=0.44\textheight,keepaspectratio]{#2}%
   }{%
-    \IfFileExists{images/#2}{%
-      \includegraphics[width=#1,height=0.44\textheight,keepaspectratio]{images/#2}%
-    }{%
-      \IfFileExists{imagess/#2}{%
-        \includegraphics[width=#1,height=0.44\textheight,keepaspectratio]{imagess/#2}%
-      }{%
-        \fcolorbox{gray!60}{lightgray}{%
-          \begin{minipage}[c][3.0cm][c]{0.82\textwidth}
-            \centering\small
-            \textbf{Khung chờ hình minh họa}\\[0.4em]
-            Bổ sung tệp \texttt{pictures/\detokenize{#2}} để hiển thị hình.
-          \end{minipage}%
-        }%
-      }%
+    \fcolorbox{gray!60}{lightgray}{%
+      \begin{minipage}[c][3.0cm][c]{0.82\textwidth}
+        \centering\small
+        \textbf{Khung chờ hình minh họa}\\[0.4em]
+        Thêm tệp \texttt{images/\detokenize{#2}} để hiển thị hình.
+      \end{minipage}%
     }%
   }%
 }

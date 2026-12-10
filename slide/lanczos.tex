@@ -1,244 +1,90 @@
 \section{Phương pháp Lanczos}
-\newcommand{\tbd}{\textcolor{gray}{TBD}}
 
-\begin{frame}{Phương pháp Lanczos}
-\label{Lanczos-S06}
+\begin{frame}{Nguyên lý nội suy Lanczos}
+\begin{block}{Ý tưởng}
+Ước lượng giá trị mỗi pixel mới từ các mẫu lân cận bằng trọng số sinc có cửa sổ.
+\end{block}
 
-\vspace{-0.15cm}
+\begin{center}
+  \includegraphics[width=0.66\textwidth,height=0.59\textheight,keepaspectratio]{landcos/x8-x64.pdf}
+\end{center}
 
-\begin{columns}[T,onlytextwidth]
+\note{Sắc độ trên lưới SR mang tính minh họa. Lanczos dùng cùng một quy tắc nội suy cho mỗi vị trí.}
+\end{frame}
 
-    % ==========================================
-    % LEFT: THEORY + FORMULA
-    % ==========================================
-    \begin{column}{0.47\textwidth}
+\begin{frame}{Bước 1. Ánh xạ tọa độ SR về LR}
+\begin{block}{Quy ước tâm pixel}
+\[
+x_{\mathrm{LR}}=\frac{x_{\mathrm{SR}}+0{,}5}{s}-0{,}5,
+\qquad
+y_{\mathrm{LR}}=\frac{y_{\mathrm{SR}}+0{,}5}{s}-0{,}5.
+\]
+\end{block}
+\begin{itemize}
+  \item $s$ là hệ số phóng. Chỉ số hàng và cột bắt đầu từ $0$.
+  \item Ví dụ ở $\times2$, điểm SR $(4,3)$ ứng với điểm LR $(1{,}75;\,1{,}25)$.
+  \item Tọa độ LR nằm giữa các tâm pixel.
+\end{itemize}
+\end{frame}
 
-        \begin{block}{Lanczos cắt sinc bằng chính một sinc giãn rộng}
+\begin{frame}{Bước 2. Chọn vùng lân cận}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.54\textwidth}
+    \begin{itemize}
+      \item Gọi $(x,y)$ là tọa độ nguồn trên ảnh LR
+      và $(i,j)$ là tọa độ pixel lân cận.
 
-            \small
-            \begin{itemize}
-                \setlength{\itemsep}{0.18cm}
+      \item Chọn các pixel thỏa mãn:
+      \[
+        |x-i|<r,\qquad |y-j|<r.
+      \]
 
-                \item Lý tưởng (Nyquist--Shannon):
-                nhân sinc, kéo dài đến $\pm\infty$.
+      \item Tập chỉ số cột và hàng tương ứng:
+      \[
+        \begin{aligned}
+          \mathcal{I} &= \{i\in\mathbb{Z}: x-r<i<x+r\},\\
+          \mathcal{J} &= \{j\in\mathbb{Z}: y-r<j<y+r\}.
+        \end{aligned}
+      \]
 
-                \item Cắt cụt chữ nhật
-                $\Rightarrow$ Gibbs, ringing.
+      \item Mỗi trục xét tối đa $2r$ mẫu.
 
-                \item Lanczos: dùng
-                $\mathrm{sinc}(x/a)$ làm cửa sổ trong $[-a,a]$.
-
-            \end{itemize}
-
-            \vspace{0.1cm}
-
-            \[
-                \begin{aligned}
-                    L(x)
-                    &= \mathrm{sinc}(x)
-                    \,\mathrm{sinc}\left(\frac{x}{a}\right)
-                    \\[0.2cm]
-                    &= \frac{
-                        a\sin(\pi x)\sin(\pi x/a)
-                    }{\pi^2x^2},
-                    \quad |x|<a
-                \end{aligned}
-            \]
-
-            \vspace{-0.2cm}
-
-            \centering
-            {\footnotesize
-                $L(0)=1$;
-                $L(x)=0$ khi $|x|\geq a$;
-                $a=2,3,4$.
-            }
-
-        \end{block}
-
-    \end{column}
-
-    % ==========================================
-    % RIGHT: GRAPH
-    % ==========================================
-    \begin{column}{0.51\textwidth}
-
-        \begin{block}{Minh họa các giá trị $a$}
-
-            \centering
-
-            \begin{tikzpicture}
-                \begin{axis}[
-                    width=\linewidth,
-                    height=5.4cm,
-                    xmin=-4, xmax=4,
-                    ymin=-0.24, ymax=1.08,
-                    axis lines=left,
-                    xtick={-4,-3,-2,-1,0,1,2,3,4},
-                    ytick={0,0.5,1},
-                    xlabel={$x$},
-                    ylabel={$L(x)$},
-                    ticklabel style={font=\tiny},
-                    label style={font=\scriptsize},
-                    clip=false
-                ]
-
-                    \addplot[cLan!55!black,very thick,
-                        domain=-2:2,samples=300]
-                        {2*sin(deg(pi*x))*
-                        sin(deg(pi*x/2))/((pi*x)^2)};
-
-                    \addplot[cLan,very thick,
-                        domain=-3:3,samples=300]
-                        {3*sin(deg(pi*x))*
-                        sin(deg(pi*x/3))/((pi*x)^2)};
-
-                    \addplot[cLan!48,very thick,
-                        domain=-4:4,samples=300]
-                        {4*sin(deg(pi*x))*
-                        sin(deg(pi*x/4))/((pi*x)^2)};
-
-                    \addplot[cGray,dashed,thick,
-                        domain=-4:4,samples=400]
-                        {sin(deg(pi*x))/(pi*x)};
-
-                    \addplot[only marks,mark=*,
-                        mark size=1.5pt,cLan]
-                        coordinates {(0,1)};
-
-                    \node[font=\tiny,
-                        text=cLan!55!black,
-                        fill=white,inner sep=1pt]
-                        at (axis cs:1.25,-0.16) {$a=2$};
-
-                    \node[font=\tiny,
-                        text=cLan,fill=white,
-                        inner sep=1pt]
-                        at (axis cs:2.35,0.14) {$a=3$};
-
-                    \node[font=\tiny,
-                        text=cLan!48!black,
-                        fill=white,inner sep=1pt]
-                        at (axis cs:3.55,-0.14) {$a=4$};
-
-                \end{axis}
-            \end{tikzpicture}
-
-            \vspace{-0.15cm}
-
-            {\tiny\color{gray}
-                $\mathrm{sinc}(x)=\sin(\pi x)/(\pi x)$.
-            }
-
-            \par
-            {\tiny\color{gray}
-                Công thức: Wang (2022); Ye (2005).
-            }
-
-        \end{block}
-
-    \end{column}
-
+      \item Với $r=3$, vùng lân cận có tối đa
+      $6\times6=36$ pixel.
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.43\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{landcos/pixel_uoctinh.pdf}
+  \end{column}
 \end{columns}
+\end{frame}
 
+\begin{frame}{Bước 3. Tính trọng số và giá trị pixel}
+\begin{block}{Kernel Lanczos một chiều}
+\[
+L_r(t)=
+\begin{cases}
+\mathrm{sinc}(t)\,\mathrm{sinc}(t/r), & |t|<r,\\
+0, & |t|\ge r,
+\end{cases}
+\qquad
+\mathrm{sinc}(u)=\frac{\sin(\pi u)}{\pi u},\quad \mathrm{sinc}(0)=1 .
+\]
+\end{block}
+
+Ở tọa độ nguồn $(x,y)$, trọng số của mẫu LR ở $(i,j)$ là $w_{ij}=L_r(x-i)L_r(y-j)$.
+\[
+\widehat I(x,y)=\frac{\sum_{i,j} I_{\mathrm{LR}}(i,j)w_{ij}}
+{\sum_{i,j} w_{ij}}.
+\]
+\slidesource{Getreuer (2011)~\cite{getreuer2011linear}.}
 \end{frame}
 
 
-
-
-\begin{frame}{Số liệu thực nghiệm: PSNR, SSIM và thời gian}
-\label{Lanczos-S10}
-
-\small
-
-\begin{block}{So sánh Bilinear và Lanczos trên hai ảnh}
-\centering
-\renewcommand{\arraystretch}{1.35}
-\setlength{\tabcolsep}{5pt}
-
-\begin{tabular}{@{}l*{6}{c}@{}}
-    \toprule
-    & \multicolumn{2}{c}{\textbf{PSNR (dB)}}
-    & \multicolumn{2}{c}{\textbf{SSIM}}
-    & \multicolumn{2}{c}{\textbf{Thời gian (ms)}} \\
-
-    \cmidrule(lr){2-3}
-    \cmidrule(lr){4-5}
-    \cmidrule(lr){6-7}
-
-    & {\color{cBil}Bilinear}
-    & {\color{cLan}Lanczos}
-    & {\color{cBil}Bilinear}
-    & {\color{cLan}Lanczos}
-    & {\color{cBil}Bilinear}
-    & {\color{cLan}Lanczos} \\
-
-    \midrule
-
-    0801.png
-    & 23.191
-    & \textbf{\color{cLan}23.512}
-    & 0.6271
-    & \textbf{\color{cLan}0.6487}
-    & \textbf{\color{cBil}224.23}
-    & 318.39 \\
-
-    0802.png
-    & 24.649
-    & \textbf{\color{cLan}24.670}
-    & \textbf{\color{cBil}0.6727}
-    & 0.6657
-    & \textbf{\color{cBil}221.19}
-    & 316.74 \\
-
-    \midrule
-
-    \textbf{Trung bình}
-    & 23.920
-    & \textbf{\color{cLan}24.091}
-    & 0.6499
-    & \textbf{\color{cLan}0.6572}
-    & \textbf{\color{cBil}222.71}
-    & 317.57 \\
-
-    \bottomrule
-\end{tabular}
-
-\vspace{0.12cm}
-
-{\tiny
-Kích thước ảnh: $339\times510 \rightarrow 1356\times2040$
-(tăng kích thước $4\times$).
-}
-
-\end{block}
-
-\vspace{-0.1cm}
-
-\begin{block}{Nhận xét}
-\small
-\begin{itemize}
-    \setlength{\itemsep}{0.08cm}
-
-    \item Lanczos có PSNR trung bình cao hơn
-    $0.171$ dB và SSIM cao hơn khoảng $0.0073$.
-
-    \item Bilinear nhanh hơn: trung bình $222.71$ ms,
-    so với $317.57$ ms của Lanczos.
-
-    \item SSIM không phải lúc nào cũng tốt hơn với Lanczos:
-    ảnh 0802.png cho kết quả Bilinear cao hơn.
-
-\end{itemize}
-\end{block}
-
-\vspace{-0.1cm}
-
-{\tiny\color{gray}
-Giá trị tốt hơn trong từng cặp được in đậm.
-Thời gian là số đo thực nghiệm trên cấu hình đã thử nghiệm.
-}
-
-
-
+\begin{frame}{Ví dụ phóng ảnh bằng Lanczos}
+\begin{figure}
+  \centering
+  \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{images/nb_lanczos_0801.png}
+\end{figure}
 \end{frame}

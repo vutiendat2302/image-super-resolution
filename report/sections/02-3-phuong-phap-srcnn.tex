@@ -1,0 +1,126 @@
+\subsection{Phương pháp học sâu SRCNN}
+\label{sec:srcnn_architecture}
+
+Khác với nhóm nội suy truyền thống vốn sử dụng các hàm trọng số cố định không phụ thuộc vào nội dung ảnh, SRCNN (\emph{Super-Resolution Convolutional Neural Network})~\cite{dong2016srcnn} học trực tiếp ánh xạ phi tuyến từ ảnh độ phân giải thấp sang ảnh độ phân giải cao thông qua mạng nơ-ron tích chập học đầu--cuối (\emph{end-to-end}).
+
+\subsubsection{Tích chập, hàm kích hoạt ReLU và tổng quan pipeline SRCNN}
+
+Trong mạng tích chập (CNN), mỗi lớp tạo ra một tập bản đồ đặc trưng (\emph{feature maps}) bằng cách trượt cùng một bộ kernel trên toàn bộ mặt phẳng ảnh. Gọi $\vect{A}_i$ là bản đồ đầu vào thứ $i$; bản đồ đầu ra thứ $j$ được tính bởi
+\begin{equation}
+  \vect{Z}_j = \phi\!\left(\sum_i \vect{W}_{j,i}*\vect{A}_i + b_j\right),
+  \label{eq:convolution-layer}
+\end{equation}
+trong đó $\vect{W}_{j,i}$ là trọng số kernel, $b_j$ là độ lệch (\emph{bias}) và $\phi$ là hàm kích hoạt. SRCNN sử dụng hàm kích hoạt phi tuyến $\relu(z)=\max(0,z)$ sau hai lớp đầu và bỏ hàm kích hoạt ở lớp cuối để dự đoán trực tiếp giá trị cường độ liên tục~\cite{dong2016srcnn}.
+
+Cho ảnh đầu vào độ phân giải thấp $\vect{Y}_{\mathrm{LR}}$, pipeline của SRCNN gồm hai giai đoạn liên tiếp: trước hết phóng sơ bộ ảnh lên kích thước đích bằng nội suy Bicubic,
+\begin{equation}
+  \vect{Y}=\operatorname{Bicubic}(\vect{Y}_{\mathrm{LR}},s),
+  \label{eq:srcnn-bicubic-pre}
+\end{equation}
+sau đó đưa $\vect{Y}$ qua mạng tích chập ba lớp để ước lượng ảnh độ phân giải cao:
+\begin{equation}
+  \widehat{\vect{X}}=F(\vect{Y};\vect{\Theta}),
+  \label{eq:srcnn-forward}
+\end{equation}
+với $\vect{\Theta}=\{\vect{W}_1,\vect{W}_2,\vect{W}_3,\vect{B}_1,\vect{B}_2,\vect{B}_3\}$ là toàn bộ tham số học được. Như minh họa tại Hình~\ref{fig:srcnn-architecture}, mạng không tự thay đổi kích thước không gian mà tập trung hiệu chỉnh sai lệch nội suy và tái tạo thành phần tần số cao trên lưới đã phóng.
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics{fig02-architecture.png}
+  \caption[Kiến trúc ba giai đoạn của SRCNN]{Kiến trúc ba giai đoạn của SRCNN: trích xuất đặc trưng patch, ánh xạ phi tuyến và tái tạo ảnh (nguồn: Hình~2 của~\cite{dong2016srcnn}).}
+  \label{fig:srcnn-architecture}
+\end{figure}
+
+\subsubsection{Ba lớp kiến trúc: trích xuất đặc trưng, ánh xạ phi tuyến và tái tạo ảnh}
+
+\paragraph{Lớp 1 -- Trích xuất và biểu diễn patch.}
+Lớp tích chập thứ nhất trích xuất đặc trưng cục bộ từ ảnh tiền phóng $\vect{Y}$:
+\begin{equation}
+  F_1(\vect{Y}) = \relu(\vect{W}_1*\vect{Y}+\vect{B}_1).
+  \label{eq:srcnn-layer1}
+\end{equation}
+Trong cấu hình cơ sở, lớp này gồm $n_1=64$ bộ lọc kích thước $f_1\times f_1 = 9\times 9$. Mỗi vị trí không gian được ánh xạ thành một vector đặc trưng 64 chiều, giúp các bộ lọc học cách phản ứng với cạnh theo nhiều hướng, góc, vùng chuyển cường độ và họa tiết cục bộ. Với đầu vào một kênh độ sáng $Y$, tensor trọng số có kích thước $\vect{W}_1\in\mathbb{R}^{64\times 1\times 9\times 9}$ (và đổi chiều đầu vào từ $1$ thành $3$ nếu chạy trực tiếp trên ảnh ba kênh).
+
+\paragraph{Lớp 2 -- Ánh xạ phi tuyến.}
+Lớp thứ hai chuyển đổi biểu diễn đặc trưng từ không gian độ phân giải thấp sang không gian độ phân giải cao:
+\begin{equation}
+  F_2(\vect{Y}) = \relu(\vect{W}_2*F_1(\vect{Y})+\vect{B}_2).
+  \label{eq:srcnn-layer2}
+\end{equation}
+Cấu hình mặc định dùng $n_2=32$ bộ lọc kích thước $f_2\times f_2 = 1\times 1$, tức thực hiện phép biến đổi phi tuyến theo từng vị trí $\mathbb{R}^{64}\longrightarrow\mathbb{R}^{32}$. Bước này thay thế quá trình giải hệ số thưa lặp tốn kém trong các phương pháp cổ điển bằng một lượt truyền thẳng duy nhất.
+
+\paragraph{Lớp 3 -- Tái tạo ảnh.}
+Lớp cuối tổng hợp các bản đồ đặc trưng độ phân giải cao để khôi phục giá trị cường độ ảnh đầu ra:
+\begin{equation}
+  F(\vect{Y}) = \vect{W}_3*F_2(\vect{Y})+\vect{B}_3.
+  \label{eq:srcnn-layer3}
+\end{equation}
+Với $f_3=5$ và một kênh đầu ra, lớp cuối không sử dụng ReLU nhằm cho phép dự đoán liên tục cường độ điểm ảnh. Phép tích chập trên các vùng chồng lấn đóng vai trò tương tự bước ghép và lấy trung bình patch trong các phương pháp dựa trên từ điển.
+
+\subsubsection{Ký hiệu kiến trúc, số tham số và Receptive Field}
+
+Cấu hình chuẩn được ký hiệu ngắn gọn là \textbf{SRCNN $9$--$1$--$5$ ($64$--$32$)}, tương ứng với
+\begin{equation}
+  (f_1,f_2,f_3)=(9,1,5),\qquad (n_1,n_2)=(64,32).
+  \label{eq:srcnn-config}
+\end{equation}
+Với một kênh đầu vào và một kênh đầu ra, số lượng trọng số tích chập của ba lớp lần lượt là
+\begin{align}
+  N_{W_1} &= 64\cdot 1\cdot 9\cdot 9 = 5\,184,\\
+  N_{W_2} &= 32\cdot 64\cdot 1\cdot 1 = 2\,048,\\
+  N_{W_3} &= 1\cdot 32\cdot 5\cdot 5 = 800.
+\end{align}
+Tổng số tham số học được chỉ gồm $8\,032$ trọng số và $97$ bias ($8\,129$ tham số), rất gọn nhẹ so với các kiến trúc mạng sâu hiện đại.
+
+Do cả ba lớp đều dùng stride bằng $1$ và không có lớp pooling, vùng tiếp nhận (\emph{receptive field}) của một điểm ảnh đầu ra trên ảnh tiền phóng Bicubic có kích thước
+\begin{equation}
+  r_{\mathrm{RF}} = 1 + (f_1 - 1) + (f_2 - 1) + (f_3 - 1) = 1 + 8 + 0 + 4 = 13.
+  \label{eq:srcnn-rf}
+\end{equation}
+Như vậy, mỗi pixel dự đoán chỉ khai thác ngữ cảnh cục bộ trong cửa sổ $13\times 13$, đủ để khôi phục biên và họa tiết nhỏ nhưng chưa nắm bắt được cấu trúc ngữ nghĩa phạm vi rộng.
+
+\subsubsection{Liên hệ giữa SRCNN và Sparse Coding}
+
+Ba lớp tích chập của SRCNN có sự tương ứng trực quan với quy trình siêu phân giải dựa trên mã hóa thưa (\emph{sparse coding}), như tổng hợp ở Bảng~\ref{tab:sparse-srcnn}. Tuy nhiên, đây chỉ là diễn giải cấu trúc: SRCNN không áp đặt ràng buộc thưa tường minh mà tối ưu đồng thời toàn bộ bộ lọc theo sai số tái tạo ảnh cuối cùng, tạo nên lợi thế học đầu--cuối và suy luận một lượt truyền thẳng.
+
+\begin{table}[H]
+  \centering
+  \small
+  \linespread{1.15}\selectfont
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{0.94\textwidth}{>{\bfseries\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Sparse Coding} & \textbf{SRCNN} \\
+    \midrule
+    Trích xuất patch và đặc trưng & Lớp tích chập $9\times 9$ thứ nhất \\
+    Chiếu lên dictionary LR & Các bản đồ đặc trưng của $F_1$ \\
+    Giải hệ số thưa (sparse coefficient) & Lớp ánh xạ phi tuyến $F_2$ ($1\times 1$ + ReLU) \\
+    Dictionary HR & Các bộ lọc tái tạo của lớp cuối $F$ \\
+    Ghép và lấy trung bình patch chồng lấn & Tích chập tổng hợp $5\times 5$ ở lớp cuối \\
+    Tối ưu lặp riêng từng patch & Một lượt truyền thẳng (forward pass) trên toàn ảnh \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Tương ứng giữa Sparse Coding và SRCNN]{Sự tương ứng về mặt cấu trúc giữa quy trình Sparse Coding truyền thống và kiến trúc ba lớp của SRCNN~\cite{dong2016srcnn}.}
+  \label{tab:sparse-srcnn}
+\end{table}
+
+\subsubsection{Hàm mất mát MSE, cơ chế tối ưu và xử lý ảnh màu}
+\label{sec:srcnn_training_theory}
+
+Để huấn luyện SRCNN theo bài toán hồi quy ảnh--sang--ảnh trên cùng lưới pixel, mỗi cặp huấn luyện $(\vect{Y}_i,\vect{X}_i)$ gồm ảnh đầu vào đã phóng sơ bộ bằng Bicubic và ảnh HR tham chiếu. Với $n$ mẫu huấn luyện, bộ tham số $\vect{\Theta}$ được tối ưu bằng hàm mất mát sai số bình phương trung bình (\emph{Mean Squared Error}, MSE):
+\begin{equation}
+  \loss(\vect{\Theta})
+  =\frac{1}{n}\sum_{i=1}^{n}
+  \left\|F(\vect{Y}_i;\vect{\Theta})-\vect{X}_i\right\|_2^2.
+  \label{eq:srcnn-loss}
+\end{equation}
+Vì PSNR là hàm đơn điệu giảm theo MSE, tối thiểu hóa~\eqref{eq:srcnn-loss} giúp trực tiếp nâng cao PSNR. Tuy nhiên, hàm mất mát MSE phạt mạnh các sai khác cục bộ nên có xu hướng hướng về nghiệm trung bình ở vùng họa tiết phức tạp, khiến chi tiết có thể mượt hơn ảnh tự nhiên.
+
+Do các lớp tích chập trong thiết lập gốc không sử dụng đệm biên (\emph{valid convolution}), kích thước không gian bị thu hẹp đi $6$ pixel ở mỗi cạnh (tổng giảm $12$ pixel mỗi chiều); chẳng hạn, một patch đầu vào kích thước $33\times 33$ cho đầu ra tương ứng với vùng nhãn trung tâm $21\times 21$:
+\begin{equation}
+  33 - (9-1) - (1-1) - (5-1) = 21.
+  \label{eq:srcnn-valid-crop}
+\end{equation}
+Cách thiết kế này tránh đưa các giả định đệm biên nhân tạo vào quá trình tối ưu. Trong bài báo gốc~\cite{dong2016srcnn}, mạng được huấn luyện bằng \emph{Stochastic Gradient Descent} (momentum $0{,}9$), khởi tạo trọng số theo phân phối chuẩn độ lệch chuẩn $0{,}001$, tốc độ học $10^{-4}$ cho hai lớp đầu và $10^{-5}$ cho lớp tái tạo cuối để ổn định đầu ra.
+
+Về xử lý ảnh màu, thiết lập tiêu chuẩn chuyển ảnh từ RGB sang không gian màu YCbCr, chỉ áp dụng SRCNN trên kênh độ sáng $Y$ và phóng hai kênh sắc độ $Cb, Cr$ bằng Bicubic rồi ghép ngược lại thành ảnh màu (do cấu trúc cạnh tập trung chủ yếu ở kênh độ sáng). Bài báo gốc cũng khảo sát các chiến lược huấn luyện đồng thời ba kênh YCbCr hoặc RGB và ghi nhận đóng góp bổ sung của $Cb, Cr$ nhỏ hơn đáng kể so với kênh $Y$. Khi suy luận trên ảnh mới, SRCNN chỉ cần bước phóng Bicubic và ba phép tích chập truyền thẳng, nhưng vì toàn bộ tích chập chạy trên lưới đã phóng lớn (số pixel tăng $16$ lần ở hệ số $\times 4$), chi phí tính toán tăng nhanh theo hệ số phóng --- hạn chế về sau được các mô hình như ESPCN~\cite{shi2016espcn} cải thiện bằng cách dời bước phóng lên cuối mạng.

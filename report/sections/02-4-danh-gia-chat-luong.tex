@@ -1,0 +1,69 @@
+
+\subsection{Không gian màu và các chỉ số đánh giá chất lượng ảnh}
+\label{sec:reconstruction_quality}
+
+\subsubsection{Không gian màu YCbCr và vùng đối chiếu}
+
+Không gian màu YCbCr biểu diễn ảnh màu thông qua ba thành phần, gồm kênh độ sáng $Y$ (\emph{luma}) và hai kênh sắc độ $Cb$, $Cr$ (\emph{chrominance}). Việc tách riêng các thành phần này cho phép đánh giá chất lượng ảnh dựa trên thông tin độ sáng và cấu trúc, đồng thời hạn chế ảnh hưởng của sự khác biệt về màu sắc.
+
+Trong các nghiên cứu Image Super-Resolution, kênh $Y$ thường được sử dụng để tính toán các chỉ số đánh giá chất lượng ảnh. Cách tiếp cận này phù hợp với đặc điểm của thị giác con người, vốn nhạy cảm với những thay đổi về độ sáng, đường biên và cấu trúc ảnh.
+
+Theo phương pháp được trình bày trong nghiên cứu SRCNN~\cite{dong2016srcnn}, mô hình thực hiện khôi phục trên kênh $Y$, trong khi hai kênh $Cb$ và $Cr$ được phóng đại bằng Bicubic để tái tạo ảnh màu hoàn chỉnh. Vì vậy, trong báo cáo, các chỉ số PSNR và SSIM được tính thống nhất trên kênh $Y$, còn ảnh màu được sử dụng để quan sát và so sánh chất lượng trực quan.
+
+Để đảm bảo tính công bằng, tất cả ảnh SR đều được căn chỉnh với ảnh HR tham chiếu trước khi đánh giá. Do mô hình SRCNN sử dụng các lớp tích chập không bổ sung Padding, kích thước ảnh đầu ra bị giảm 6 pixel ở mỗi cạnh. Vì vậy, nhóm áp dụng cùng quy tắc cắt biên 6 pixel cho ảnh HR và kết quả của các phương pháp nội suy truyền thống. Cách xử lý này đảm bảo mọi phương pháp được đánh giá trên cùng một vùng ảnh hợp lệ, tránh sai lệch do sự khác biệt về kích thước đầu ra.
+
+\subsubsection{MSE và PSNR}
+
+Mean Squared Error (MSE) là chỉ số đo sai số bình phương trung bình giữa ảnh khôi phục và ảnh tham chiếu. Với ảnh HR $\vect{X}$ và ảnh SR $\widehat{\vect{X}}$ có cùng kích thước, MSE được xác định bởi
+
+\begin{equation}
+    \operatorname{MSE}
+    =
+    \frac{1}{N}
+    \left\|
+        \widehat{\vect{X}}-\vect{X}
+    \right\|_2^2,
+    \label{eq:mse}
+\end{equation}
+
+Trong đó, $N$ là tổng số điểm ảnh trong vùng đánh giá và $\|\cdot\|_2$ là chuẩn Euclid. MSE phản ánh mức độ sai khác về cường độ giữa hai ảnh. Giá trị MSE càng nhỏ cho thấy ảnh khôi phục càng gần với ảnh tham chiếu về mặt giá trị điểm ảnh. Khi hai ảnh hoàn toàn trùng khớp, MSE bằng $0$.
+
+Từ MSE, chỉ số Peak Signal-to-Noise Ratio (PSNR) được xác định theo công thức
+
+\begin{equation}
+    \psnr
+    =
+    10\log_{10}
+    \left(
+        \frac{L^2}{\operatorname{MSE}}
+    \right),
+    \label{eq:psnr}
+\end{equation}
+
+Trong đó, $L$ là giá trị cường độ cực đại của thang đo ảnh. Với ảnh 8-bit, $L=255$, còn với ảnh được chuẩn hóa trong khoảng $[0,1]$, giá trị tương ứng là $L=1$. PSNR được đo bằng đơn vị decibel (dB).
+
+PSNR có quan hệ nghịch với MSE. Khi MSE giảm, PSNR tăng, cho thấy mức độ sai khác giữa ảnh SR và ảnh HR thấp hơn. Trong trường hợp MSE bằng $0$, giá trị PSNR được xem là vô hạn. Ưu điểm của PSNR là công thức đơn giản, dễ tính toán và thuận tiện khi so sánh các phương pháp Super-Resolution trên cùng một bộ dữ liệu. Tuy nhiên, PSNR chỉ dựa trên sai số cường độ điểm ảnh nên chưa phản ánh đầy đủ chất lượng cảm nhận của con người. Hai ảnh có PSNR gần nhau vẫn có thể khác biệt đáng kể về độ sắc nét, kết cấu và các Artifacts xuất hiện. Vì vậy, việc so sánh PSNR cần sử dụng thống nhất ảnh HR tham chiếu, kênh màu, thang giá trị và vùng ảnh đánh giá. Trong báo cáo, PSNR được kết hợp với SSIM và quan sát trực quan để có cái nhìn đầy đủ hơn về chất lượng khôi phục.
+
+\subsubsection{SSIM và đánh giá trực quan}
+
+Structural Similarity Index Measure (SSIM) là chỉ số đánh giá mức độ tương đồng cấu trúc giữa ảnh khôi phục và ảnh tham chiếu. Khác với MSE và PSNR chỉ tập trung vào sai lệch cường độ điểm ảnh, SSIM xem xét ba thành phần chính gồm độ sáng, độ tương phản và cấu trúc cục bộ.
+
+Với hai vùng ảnh tương ứng $\vect{x}$ và $\vect{y}$, công thức SSIM được biểu diễn như sau:
+
+\begin{equation}
+    \ssim(\vect{x},\vect{y})
+    =
+    \frac{
+        (2\mu_x\mu_y+C_1)
+        (2\sigma_{xy}+C_2)
+    }{
+        (\mu_x^2+\mu_y^2+C_1)
+        (\sigma_x^2+\sigma_y^2+C_2)
+    },
+    \label{eq:ssim}
+\end{equation}
+
+Trong đó, $\mu_x$ và $\mu_y$ là giá trị trung bình cục bộ, $\sigma_x^2$ và $\sigma_y^2$ là phương sai, còn $\sigma_{xy}$ là hiệp phương sai giữa hai vùng ảnh. Hai hằng số $C_1$ và $C_2$ được sử dụng để ổn định phép tính khi mẫu số có giá trị nhỏ.
+SSIM được tính trên các vùng ảnh cục bộ, sau đó lấy trung bình để thu được chỉ số đại diện cho toàn ảnh. Giá trị SSIM bằng $1$ thể hiện sự tương đồng cấu trúc hoàn toàn. Trong thực nghiệm xử lý ảnh, SSIM thường nằm trong khoảng $[0,1]$ và giá trị càng cao cho thấy cấu trúc ảnh khôi phục càng gần với ảnh tham chiếu. Tuy nhiên, về mặt toán học, SSIM vẫn có thể nhận giá trị âm. Mặc dù SSIM phản ánh đặc điểm cấu trúc tốt hơn so với chỉ sử dụng sai số điểm ảnh, chỉ số này vẫn chưa thể mô tả đầy đủ mọi khía cạnh của chất lượng thị giác. Vì vậy, nhóm kết hợp PSNR và SSIM với việc quan sát trực tiếp các vùng ảnh được phóng lớn.
+
+Quá trình đánh giá trực quan tập trung vào khả năng bảo toàn đường biên, mức độ khôi phục chi tiết nhỏ và sự xuất hiện của các hiện tượng như Blurring, Aliasing, Blocking và Ringing Artifacts. Việc sử dụng đồng thời các chỉ số định lượng và hình ảnh đối chiếu giúp nhóm phân tích rõ hơn ưu điểm, hạn chế của từng phương pháp trong những điều kiện suy giảm ảnh khác nhau.

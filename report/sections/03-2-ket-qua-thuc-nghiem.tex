@@ -1,0 +1,162 @@
+\subsection{Phân tích quá trình hội tụ và đặc trưng học được của SRCNN}
+\label{sec:learning_analysis}
+
+\subsubsection{Đường cong hội tụ}
+
+Hình~\ref{fig:overview} minh họa diễn biến quá trình huấn luyện SRCNN theo số vòng lặp (mỗi iteration gồm $128$ patch) với hai đồ thị song song: PSNR trung bình trên tập validation (kênh $Y$, bên trái) và giá trị hàm mất mát Training MSE trên thang logarit (bên phải).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{learning_curve.png}
+  \caption[Đường cong hội tụ của SRCNN]{Đường cong hội tụ của SRCNN theo số iteration: PSNR trung bình trên tập validation so với mốc Bicubic (trái) và hàm mất mát Training MSE trên thang logarit (phải).}
+  \label{fig:overview}
+\end{figure}
+
+Trên đồ thị bên trái, PSNR của SRCNN tăng rất nhanh trong $15\,000$ iteration đầu, vượt xa đường chuẩn nét đứt của Bicubic ($32{,}91$~dB) ngay trước mốc $10\,000$ iteration và tiếp tục tăng ổn định lên mức cực đại $34{,}89$~dB tại $70\,000$ iteration. Song song đó, đồ thị Training MSE bên phải giảm mạnh từ vùng đầu xuống dưới $10^{-3}$ và đi vào trạng thái bão hòa mượt mà, cho thấy quá trình tối ưu hội tụ ổn định và không có dấu hiệu quá khớp trên tập theo dõi.
+
+\subsubsection{Bộ lọc lớp đầu và bản đồ đặc trưng}
+
+Để kiểm chứng xem mạng tích chập học được các cấu trúc không gian có ý nghĩa hay chỉ ghi nhớ dữ liệu, Hình~\ref{fig:filters} trực quan hóa $64$ bộ lọc $9\times 9$ đã huấn luyện ở lớp tích chập thứ nhất, sắp xếp theo phương sai.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{filters_layer1.png}
+  \caption[Các bộ lọc lớp đầu của SRCNN sau huấn luyện]{Trực quan hóa 64 bộ lọc kích thước $9\times 9$ ở lớp tích chập thứ nhất của SRCNN sau khi huấn luyện.}
+  \label{fig:filters}
+\end{figure}
+
+Các bộ lọc có độ tương phản cao hoạt động tương tự các bộ dò cạnh và định hướng theo phương ngang, dọc và chéo, trong khi các bộ lọc có phương sai thấp hơn phản ứng với các vùng biến đổi cường độ mượt. Điều này xác nhận mạng đã tự động học được một từ điển đặc trưng có cấu trúc từ dữ liệu ảnh.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{feature_maps_0850.png}
+  \caption[Bản đồ đặc trưng qua các lớp của SRCNN]{Bản đồ đặc trưng (feature maps) thu được khi đưa ảnh kiểm thử DIV2K 0850 qua các lớp của SRCNN.}
+  \label{fig:feature-maps}
+\end{figure}
+
+Khác với Hình~\ref{fig:filters} hiển thị tham số cố định của mạng, Hình~\ref{fig:feature-maps} minh họa đáp ứng thực tế của các bộ lọc trên ảnh mẫu DIV2K~0850. Các bản đồ đặc trưng ở lớp đầu làm nổi bật cạnh, đường cong và họa tiết theo từng hướng, còn các bản đồ ở lớp thứ hai phối hợp các đáp ứng này thành biểu diễn cấu trúc phù hợp với miền độ phân giải cao. Do mỗi ô hiển thị thường được chuẩn hóa độ sáng riêng, cần đánh giá cấu trúc không gian thay vì so sánh trực tiếp biên độ tuyệt đối giữa các bản đồ.
+
+\subsection{Kết quả thực nghiệm định lượng và trực quan}
+\label{sec:results}
+
+\subsubsection{Kết quả với hệ số phóng đại \texorpdfstring{$\times 2$}{x2}}
+
+Hình~\ref{fig:div2kinfer1}, Hình~\ref{fig:div2kinfer2} và Hình~\ref{fig:inference-x2-gauss} trình bày các kết quả khôi phục trực quan trên ảnh kiểm thử ở hệ số phóng đại $\times 2$, còn Bảng~\ref{tab:results_x2} tổng hợp đầy đủ chỉ số PSNR và SSIM của Bicubic và SRCNN trên ba tập dữ liệu DIV2K validation, Set5 và Set14 theo cả ba bộ lọc tạo ảnh LR.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{comparison_0850.png}
+  \caption[Kết quả suy luận SRCNN trên ảnh DIV2K 0850]{So sánh trực quan kết quả khôi phục trên mẫu ảnh kiểm thử DIV2K 0850.}
+  \label{fig:div2kinfer1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{comparison_0810.png}
+  \caption[Kết quả suy luận SRCNN trên ảnh DIV2K 0810]{So sánh trực quan kết quả khôi phục trên mẫu ảnh kiểm thử DIV2K 0810.}
+  \label{fig:div2kinfer2}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{Inference_X2_gauss.png}
+  \caption[Kết quả tái tạo SRCNN ở hệ số $\times 2$ với lọc Gauss]{Kết quả tái tạo của SRCNN so với Bicubic và ảnh gốc HR ở hệ số phóng đại $\times 2$ với bộ lọc Gauss ($\sigma=0{,}55$).}
+  \label{fig:inference-x2-gauss}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \small
+  \linespread{1.15}\selectfont
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    \textbf{Tập dữ liệu} &
+    \textbf{Bộ lọc} &
+    \multicolumn{2}{c}{\textbf{PSNR (dB)}} &
+    \multicolumn{2}{c}{\textbf{SSIM}} \\
+    \cmidrule(lr){3-4} \cmidrule(lr){5-6}
+    & & Bicubic & SRCNN & Bicubic & SRCNN \\
+    \midrule
+    DIV2K & Gauss      & 31.737 & \textbf{33.531} & 0.8892 & \textbf{0.9200} \\
+    DIV2K & Trung bình & 30.756 & 33.252          & 0.8642 & 0.9106 \\
+    DIV2K & Trung vị   & 31.202 & 32.696          & 0.8722 & 0.9039 \\
+    \midrule
+    Set5  & Gauss      & 32.850 & \textbf{35.066} & 0.9193 & \textbf{0.9395} \\
+    Set5  & Trung bình & 31.670 & 34.802          & 0.8988 & 0.9317 \\
+    Set5  & Trung vị   & 32.485 & 34.234          & 0.9096 & 0.9256 \\
+    \midrule
+    Set14 & Gauss      & 29.675 & \textbf{31.482} & 0.8507 & \textbf{0.8934} \\
+    Set14 & Trung bình & 28.738 & 31.302          & 0.8191 & 0.8829 \\
+    Set14 & Trung vị   & 29.282 & 30.665          & 0.8309 & 0.8706 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Kết quả đánh giá hệ số $\times 2$]{Kết quả định lượng PSNR (dB) và SSIM trên kênh $Y$ của Bicubic và SRCNN với hệ số phóng đại $\times 2$ (cắt biên 6 pixel mỗi cạnh).}
+  \label{tab:results_x2}
+\end{table}
+
+Kết quả trong Bảng~\ref{tab:results_x2} cho thấy SRCNN vượt Bicubic đồng thời ở cả PSNR và SSIM trên toàn bộ $9$ tổ hợp tập dữ liệu--bộ lọc, với mức cải thiện $\Delta\psnr$ dao động từ $1{,}383$~dB đến $3{,}132$~dB.
+
+\paragraph{Đánh giá trên tập DIV2K.}
+Trên toàn bộ $100$ ảnh validation của DIV2K, kịch bản lọc Gauss đạt chất lượng tuyệt đối cao nhất với PSNR bằng $33{,}531$~dB và SSIM bằng $0{,}9200$ (tăng $1{,}794$~dB PSNR và $0{,}0308$ SSIM so với Bicubic). Kịch bản lọc trung bình đạt PSNR $33{,}252$~dB, thấp hơn lọc Gauss $0{,}279$~dB nhưng lại đạt mức cải thiện $\Delta\psnr$ lớn nhất trên DIV2K ($+2{,}496$~dB). Trong khi đó, kịch bản lọc trung vị đạt $32{,}696$~dB và SSIM $0{,}9039$, thấp nhất trong ba phép lọc do đặc tính loại bỏ chi tiết mảnh phi tuyến khó đảo ngược hơn.
+
+\paragraph{Đánh giá trên tập Set5 và Set14.}
+Xu hướng tương đồng lặp lại nhất quán trên hai tập kiểm thử độc lập Set5 và Set14. Lọc Gauss tiếp tục đạt PSNR tuyệt đối cao nhất ($35{,}066$~dB trên Set5 và $31{,}482$~dB trên Set14), trong khi lọc trung bình mang lại bước nhảy cải thiện mạnh nhất so với Bicubic: $+3{,}132$~dB PSNR trên Set5 (SSIM tăng từ $0{,}8988$ lên $0{,}9317$) và $+2{,}564$~dB trên Set14. Việc SRCNN duy trì ưu thế rõ rệt trên Set5 và Set14 khẳng định khả năng tổng quát hóa tốt của mô hình sang các ảnh chưa từng xuất hiện trong tập huấn luyện.
+
+\subsubsection{Kết quả với hệ số phóng đại \texorpdfstring{$\times 4$}{x4}}
+
+Để đánh giá khả năng tái tạo trong điều kiện suy giảm thông tin nghiêm trọng hơn (số điểm ảnh giảm còn $1/16$), nhóm tiến hành bộ thí nghiệm tương tự ở hệ số phóng đại $\times 4$. Hình~\ref{fig:inference-x4-gauss} minh họa vùng phóng lớn cánh bướm trên ảnh \texttt{butterfly} thuộc Set5 (lọc Gauss $\sigma=0{,}55$), nơi SRCNN đạt $23{,}47$~dB / $0{,}7587$ so với $21{,}96$~dB / $0{,}7329$ của Bicubic và tái tạo đường viền đen--vàng sắc nét hơn rõ rệt. Bảng~\ref{tab:results_x4} tổng hợp đầy đủ các chỉ số định lượng.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{Inference_gauss_butterfly_x4.png}
+  \caption[Kết quả tái tạo SRCNN ở hệ số $\times 4$ trên ảnh butterfly]{So sánh trực quan vùng phóng lớn ảnh \texttt{butterfly} (Set5) ở hệ số phóng đại $\times 4$ với bộ lọc Gauss ($\sigma=0{,}55$): LR, Bicubic ($21{,}96$~dB / $0{,}7329$), SRCNN ($23{,}47$~dB / $0{,}7587$) và ảnh gốc HR.}
+  \label{fig:inference-x4-gauss}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \small
+  \linespread{1.15}\selectfont
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    \textbf{Tập dữ liệu} &
+    \textbf{Bộ lọc} &
+    \multicolumn{2}{c}{\textbf{PSNR (dB)}} &
+    \textbf{$\Delta$PSNR} &
+    \multicolumn{2}{c}{\textbf{SSIM}} \\
+    \cmidrule(lr){3-4} \cmidrule(lr){6-7}
+    & & Bicubic & SRCNN & (dB) & Bicubic & SRCNN \\
+    \midrule
+    DIV2K & Gauss      & 27.986 & \textbf{28.716} & $+0.730$          & 0.7695 & \textbf{0.7935} \\
+    DIV2K & Trung bình & 27.841 & 28.696          & $\mathbf{+0.855}$ & 0.7641 & 0.7921 \\
+    DIV2K & Trung vị   & 27.921 & 28.625          & $+0.704$          & 0.7671 & 0.7907 \\
+    \midrule
+    Set5  & Gauss      & 28.280 & \textbf{29.392} & $+1.112$          & 0.8067 & \textbf{0.8274} \\
+    Set5  & Trung bình & 28.069 & 29.361          & $\mathbf{+1.292}$ & 0.8005 & 0.8256 \\
+    Set5  & Trung vị   & 28.238 & 29.335          & $+1.097$          & 0.8049 & 0.8248 \\
+    \midrule
+    Set14 & Gauss      & 26.000 & \textbf{26.780} & $+0.780$          & 0.6991 & \textbf{0.7298} \\
+    Set14 & Trung bình & 25.861 & 26.765          & $\mathbf{+0.904}$ & 0.6924 & 0.7281 \\
+    Set14 & Trung vị   & 25.966 & 26.695          & $+0.729$          & 0.6971 & 0.7265 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Kết quả đánh giá hệ số $\times 4$]{Kết quả định lượng PSNR (dB), độ lợi $\Delta$PSNR và SSIM trên kênh $Y$ của Bicubic và SRCNN với hệ số phóng đại $\times 4$ (cắt biên 6 pixel mỗi cạnh).}
+  \label{tab:results_x4}
+\end{table}
+
+Tương tự trường hợp $\times 2$, SRCNN tiếp tục vượt Bicubic ở mọi tập dữ liệu và mọi bộ lọc, nhưng biên độ cải thiện $\Delta\psnr$ thu hẹp còn từ $+0{,}704$~dB đến $+1{,}292$~dB do mức mất mát thông tin tần số cao ở hệ số $\times 4$ lớn hơn nhiều.
+
+\paragraph{Đánh giá trên tập DIV2K.}
+Mô hình với lọc Gauss đạt kết quả cao nhất ($28{,}716$~dB PSNR, $0{,}7935$ SSIM), chỉ nhỉnh hơn lọc trung bình $0{,}020$~dB ($28{,}696$~dB). Khoảng cách hẹp giữa ba kịch bản lọc cho thấy ở hệ số $\times 4$, yếu tố chi phối chất lượng chủ yếu là bước giảm mẫu mạnh thay vì sự khác biệt tinh tế của bộ lọc tiền xử lý.
+
+\paragraph{Đánh giá trên tập Set5 và Set14.}
+Trên Set5 và Set14, lọc Gauss vẫn đạt PSNR tuyệt đối cao nhất lần lượt là $29{,}392$~dB và $26{,}780$~dB, trong khi lọc trung bình tiếp tục mang lại mức tăng $\Delta\psnr$ cao nhất ($+1{,}292$~dB trên Set5 và $+0{,}904$~dB trên Set14).
+
+\subsubsection{Đối chiếu năm phương pháp và phạm vi bằng chứng hiện có}
+\label{sec:scope-method-comparison}
+
+Thiết kế đối chiếu tổng thể của báo cáo bao gồm năm phương pháp: Nearest Neighbor, Bilinear, Bicubic, Lanczos và SRCNN. Với mỗi ảnh HR, hệ số phóng đại và bộ lọc tiền xử lý, cả năm phương pháp đều phải nhận cùng một ảnh LR được tạo từ quy trình tại Mục~\ref{sec:lr_degradation}, và mọi đầu ra được căn chỉnh về cùng vùng ảnh HR trên kênh $Y$ sau khi cắt bỏ $6$ pixel mỗi cạnh.
+
+Ở giai đoạn hiện tại của báo cáo, Hình~\ref{fig:interpolation_same_input} đã minh họa trực quan sự khác biệt giữa bốn phương pháp nội suy trên cùng một đầu vào, còn Bảng~\ref{tab:results_x2} và Bảng~\ref{tab:results_x4} cung cấp đầy đủ bằng chứng định lượng cho Bicubic và SRCNN trên DIV2K validation, Set5 và Set14 theo đủ ba bộ lọc. Để lập bảng xếp hạng định lượng đầy đủ cho cả năm phương pháp mà không nội suy hay suy đoán số liệu, bước tiếp theo cần chạy đo bổ sung Nearest Neighbor, Bilinear và Lanczos trên đúng các cặp ảnh LR--HR cùng giao thức cắt biên đã áp dụng.
