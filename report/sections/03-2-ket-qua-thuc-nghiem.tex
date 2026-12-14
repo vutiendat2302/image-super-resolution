@@ -1,4 +1,3 @@
-\subsection{Phân tích quá trình hội tụ và đặc trưng học được của SRCNN}
 \label{sec:learning_analysis}
 
 \subsubsection{Đường cong hội tụ}
@@ -36,7 +35,7 @@ Các bộ lọc có độ tương phản cao hoạt động tương tự các b�
 
 Khác với Hình~\ref{fig:filters} hiển thị tham số cố định của mạng, Hình~\ref{fig:feature-maps} minh họa đáp ứng thực tế của các bộ lọc trên ảnh mẫu DIV2K~0850. Các bản đồ đặc trưng ở lớp đầu làm nổi bật cạnh, đường cong và họa tiết theo từng hướng, còn các bản đồ ở lớp thứ hai phối hợp các đáp ứng này thành biểu diễn cấu trúc phù hợp với miền độ phân giải cao. Do mỗi ô hiển thị thường được chuẩn hóa độ sáng riêng, cần đánh giá cấu trúc không gian thay vì so sánh trực tiếp biên độ tuyệt đối giữa các bản đồ.
 
-\subsection{Kết quả thực nghiệm định lượng và trực quan}
+\subsection{Đánh giá trên các bộ dữ liệu chuẩn}
 \label{sec:results}
 
 \subsubsection{Kết quả với hệ số phóng đại \texorpdfstring{$\times 2$}{x2}}
@@ -105,7 +104,7 @@ Xu hướng tương đồng lặp lại nhất quán trên hai tập kiểm th�
 
 \subsubsection{Kết quả với hệ số phóng đại \texorpdfstring{$\times 4$}{x4}}
 
-Để đánh giá khả năng tái tạo trong điều kiện suy giảm thông tin nghiêm trọng hơn (số điểm ảnh giảm còn $1/16$), nhóm tiến hành bộ thí nghiệm tương tự ở hệ số phóng đại $\times 4$. Hình~\ref{fig:inference-x4-gauss} minh họa vùng phóng lớn cánh bướm trên ảnh \texttt{butterfly} thuộc Set5 (lọc Gauss $\sigma=0{,}55$), nơi SRCNN đạt $23{,}47$~dB / $0{,}7587$ so với $21{,}96$~dB / $0{,}7329$ của Bicubic và tái tạo đường viền đen--vàng sắc nét hơn rõ rệt. Bảng~\ref{tab:results_x4} tổng hợp đầy đủ các chỉ số định lượng.
+Để đánh giá khả năng tái tạo trong điều kiện suy giảm thông tin nghiêm trọng hơn (số điểm ảnh giảm còn $1/16$), thực hiện thí nghiệm tương tự ở hệ số phóng đại $\times 4$. Hình~\ref{fig:inference-x4-gauss} minh họa vùng phóng lớn cánh bướm trên ảnh \texttt{butterfly} thuộc Set5 (lọc Gauss $\sigma=0{,}55$), nơi SRCNN đạt $23{,}47$~dB / $0{,}7587$ so với $21{,}96$~dB / $0{,}7329$ của Bicubic và tái tạo đường viền đen--vàng sắc nét hơn rõ rệt. Bảng~\ref{tab:results_x4} tổng hợp đầy đủ các chỉ số định lượng.
 
 \begin{figure}[H]
   \centering
@@ -154,9 +153,4 @@ Mô hình với lọc Gauss đạt kết quả cao nhất ($28{,}716$~dB PSNR, $
 \paragraph{Đánh giá trên tập Set5 và Set14.}
 Trên Set5 và Set14, lọc Gauss vẫn đạt PSNR tuyệt đối cao nhất lần lượt là $29{,}392$~dB và $26{,}780$~dB, trong khi lọc trung bình tiếp tục mang lại mức tăng $\Delta\psnr$ cao nhất ($+1{,}292$~dB trên Set5 và $+0{,}904$~dB trên Set14).
 
-\subsubsection{Đối chiếu năm phương pháp và phạm vi bằng chứng hiện có}
-\label{sec:scope-method-comparison}
-
-Thiết kế đối chiếu tổng thể của báo cáo bao gồm năm phương pháp: Nearest Neighbor, Bilinear, Bicubic, Lanczos và SRCNN. Với mỗi ảnh HR, hệ số phóng đại và bộ lọc tiền xử lý, cả năm phương pháp đều phải nhận cùng một ảnh LR được tạo từ quy trình tại Mục~\ref{sec:lr_degradation}, và mọi đầu ra được căn chỉnh về cùng vùng ảnh HR trên kênh $Y$ sau khi cắt bỏ $6$ pixel mỗi cạnh.
-
-Ở giai đoạn hiện tại của báo cáo, Hình~\ref{fig:interpolation_same_input} đã minh họa trực quan sự khác biệt giữa bốn phương pháp nội suy trên cùng một đầu vào, còn Bảng~\ref{tab:results_x2} và Bảng~\ref{tab:results_x4} cung cấp đầy đủ bằng chứng định lượng cho Bicubic và SRCNN trên DIV2K validation, Set5 và Set14 theo đủ ba bộ lọc. Để lập bảng xếp hạng định lượng đầy đủ cho cả năm phương pháp mà không nội suy hay suy đoán số liệu, bước tiếp theo cần chạy đo bổ sung Nearest Neighbor, Bilinear và Lanczos trên đúng các cặp ảnh LR--HR cùng giao thức cắt biên đã áp dụng.
+\input{sections/03-2-noi-suy-thuc-nghiem}

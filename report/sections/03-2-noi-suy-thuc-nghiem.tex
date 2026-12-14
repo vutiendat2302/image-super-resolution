@@ -1,0 +1,195 @@
+
+\subsubsection{Kết quả định lượng của bốn phương pháp nội suy}
+\label{sec:interpolation-benchmark}
+
+Thực nghiệm so sánh bốn phương pháp Nearest Neighbor, Bilinear, Bicubic và Lanczos trên ba bộ dữ liệu DIV2K Validation, Set5 và Set14, với tổng cộng $119$ ảnh HR. Các phương pháp được đánh giá ở hai hệ số phóng đại $\times2$ và $\times4$, sử dụng ba bộ lọc Gaussian, Average và Median trong quá trình tạo ảnh LR. Mã nguồn và kết quả thực nghiệm được lưu trong notebook trên Kaggle~\cite{tiendatvu2026isr}.
+
+Để đảm bảo tính nhất quán, Bicubic được cố định tham số $a=-0{,}5$ và Lanczos sử dụng bán kính $r=3$. Từ $119$ ảnh HR, tạo ra $714$ phiên bản LR tương ứng với ba bộ lọc và hai hệ số phóng đại. Mỗi ảnh LR được khôi phục bằng cả bốn phương pháp, tạo thành $2\,856$ kết quả SR để đánh giá. Chất lượng ảnh được đo bằng PSNR và SSIM trên kênh $Y$ của không gian màu YCbCr. Bảng~\ref{tab:interpolation-x2} và Bảng~\ref{tab:interpolation-x4} trình bày kết quả trung bình theo từng bộ dữ liệu và điều kiện lọc.
+
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        Tập & Bộ lọc & Nearest & Bilinear & Bicubic & Lanczos \\
+        \midrule
+        DIV2K & Gauss & $30{,}400\;/\;0{,}8725$ & $30{,}739\;/\;0{,}8667$ & $31{,}755\;/\;0{,}8897$ & $32{,}227\;/\;0{,}8987$ \\
+        DIV2K & Trung bình & $29{,}806\;/\;0{,}8496$ & $29{,}969\;/\;0{,}8447$ & $30{,}782\;/\;0{,}8658$ & $31{,}167\;/\;0{,}8751$ \\
+        DIV2K & Trung vị & $30{,}004\;/\;0{,}8564$ & $30{,}372\;/\;0{,}8528$ & $31{,}231\;/\;0{,}8735$ & $31{,}633\;/\;0{,}8821$ \\
+        \midrule
+        Set5 & Gauss & $30{,}653\;/\;0{,}8920$ & $31{,}538\;/\;0{,}8996$ & $32{,}867\;/\;0{,}9196$ & $33{,}490\;/\;0{,}9272$ \\
+        Set5 & Trung bình & $30{,}109\;/\;0{,}8748$ & $30{,}614\;/\;0{,}8806$ & $31{,}698\;/\;0{,}9003$ & $32{,}191\;/\;0{,}9086$ \\
+        Set5 & Trung vị & $30{,}413\;/\;0{,}8834$ & $31{,}314\;/\;0{,}8924$ & $32{,}515\;/\;0{,}9109$ & $33{,}071\;/\;0{,}9180$ \\
+        \midrule
+        Set14 & Gauss & $28{,}373\;/\;0{,}8306$ & $28{,}689\;/\;0{,}8213$ & $29{,}690\;/\;0{,}8512$ & $30{,}153\;/\;0{,}8630$ \\
+        Set14 & Trung bình & $27{,}797\;/\;0{,}8007$ & $27{,}940\;/\;0{,}7930$ & $28{,}747\;/\;0{,}8203$ & $29{,}127\;/\;0{,}8324$ \\
+        Set14 & Trung vị & $28{,}033\;/\;0{,}8106$ & $28{,}432\;/\;0{,}8053$ & $29{,}292\;/\;0{,}8319$ & $29{,}692\;/\;0{,}8430$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times2$, biểu diễn theo PSNR-Y (dB) / SSIM-Y.}
+    \label{tab:interpolation-x2}
+\end{table}
+
+Ở hệ số $\times2$, Lanczos đạt PSNR-Y và SSIM-Y trung bình cao nhất trên cả chín tổ hợp bộ dữ liệu và bộ lọc. Xếp sau lần lượt là Bicubic và hai phương pháp nội suy đơn giản hơn. Điều này cho thấy Lanczos có lợi thế về khả năng tái tạo ảnh trong các điều kiện được khảo sát.
+
+So với Bicubic, Lanczos cải thiện PSNR-Y từ $0{,}380$ đến $0{,}623$~dB. Trên DIV2K Validation với lọc Gaussian, mức cải thiện trung bình đạt $0{,}473$~dB. Kết quả theo từng ảnh cũng khá nhất quán, với trung vị $0{,}459$~dB và $50\%$ số ảnh có mức cải thiện nằm trong khoảng $0{,}358$--$0{,}556$~dB.
+
+Mặc dù mức chênh lệch không quá lớn, kết quả cho thấy việc sử dụng Windowed-Sinc Kernel của Lanczos có thể mang lại lợi thế so với Cubic Kernel của Bicubic. Tuy nhiên, mức cải thiện này chỉ phản ánh độ chính xác định lượng, chưa đủ để kết luận Lanczos luôn cho ảnh sắc nét hoặc tự nhiên hơn khi quan sát trực tiếp.
+
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        Tập & Bộ lọc & Nearest & Bilinear & Bicubic & Lanczos \\
+        \midrule
+        DIV2K & Gauss & $26{,}700\;/\;0{,}7302$ & $27{,}419\;/\;0{,}7526$ & $27{,}997\;/\;0{,}7706$ & $28{,}244\;/\;0{,}7775$ \\
+        DIV2K & Trung bình & $26{,}656\;/\;0{,}7264$ & $27{,}280\;/\;0{,}7475$ & $27{,}852\;/\;0{,}7653$ & $28{,}108\;/\;0{,}7726$ \\
+        DIV2K & Trung vị & $26{,}650\;/\;0{,}7287$ & $27{,}375\;/\;0{,}7508$ & $27{,}933\;/\;0{,}7683$ & $28{,}175\;/\;0{,}7752$ \\
+        \midrule
+        Set5 & Gauss & $26{,}244\;/\;0{,}7358$ & $27{,}420\;/\;0{,}7854$ & $28{,}291\;/\;0{,}8075$ & $28{,}684\;/\;0{,}8154$ \\
+        Set5 & Trung bình & $26{,}199\;/\;0{,}7321$ & $27{,}225\;/\;0{,}7791$ & $28{,}082\;/\;0{,}8016$ & $28{,}481\;/\;0{,}8103$ \\
+        Set5 & Trung vị & $26{,}215\;/\;0{,}7350$ & $27{,}398\;/\;0{,}7843$ & $28{,}252\;/\;0{,}8061$ & $28{,}638\;/\;0{,}8138$ \\
+        \midrule
+        Set14 & Gauss & $24{,}722\;/\;0{,}6515$ & $25{,}427\;/\;0{,}6769$ & $26{,}009\;/\;0{,}6999$ & $26{,}254\;/\;0{,}7086$ \\
+        Set14 & Trung bình & $24{,}677\;/\;0{,}6464$ & $25{,}290\;/\;0{,}6705$ & $25{,}867\;/\;0{,}6932$ & $26{,}120\;/\;0{,}7025$ \\
+        Set14 & Trung vị & $24{,}680\;/\;0{,}6499$ & $25{,}411\;/\;0{,}6755$ & $25{,}972\;/\;0{,}6980$ & $26{,}209\;/\;0{,}7066$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times4$, biểu diễn theo PSNR-Y (dB) / SSIM-Y.}
+    \label{tab:interpolation-x4}
+\end{table}
+
+Tại hệ số $\times4$, thứ hạng các phương pháp trở nên rõ ràng hơn. Lanczos tiếp tục đạt kết quả trung bình cao nhất ở cả PSNR-Y và SSIM-Y, tiếp theo là Bicubic, Bilinear và Nearest Neighbor. So với Bicubic, mức cải thiện PSNR-Y của Lanczos nằm trong khoảng $0{,}237$--$0{,}399$~dB, thấp hơn khoảng cải thiện quan sát được ở hệ số $\times2$.
+
+Nhìn chung, kết quả cho thấy Bicubic và Lanczos có lợi thế về độ chính xác tái tạo so với hai phương pháp nội suy đơn giản trong các kịch bản được khảo sát. Tuy nhiên, sự khác biệt giữa PSNR và SSIM cho thấy cần kết hợp cả hai chỉ số với đánh giá trực quan để đưa ra nhận xét đầy đủ hơn.
+
+\subsubsection{Ảnh hưởng của hệ số phóng đại}
+
+Hệ số phóng đại có ảnh hưởng rõ rệt đến chất lượng ảnh khôi phục. Khi chuyển từ $\times2$ sang $\times4$, PSNR-Y và SSIM-Y trung bình đều giảm ở cả bốn phương pháp trên tất cả các bộ dữ liệu và điều kiện lọc được khảo sát.
+
+Chẳng hạn, trên DIV2K Validation với lọc Gaussian, Lanczos đạt PSNR-Y $32{,}227$~dB ở $\times2$ nhưng chỉ còn $28{,}244$~dB ở $\times4$, tương ứng mức giảm $3{,}983$~dB. SSIM-Y cũng giảm từ $0{,}8987$ xuống $0{,}7775$. Trong khi đó, tại hệ số $\times4$, chênh lệch PSNR-Y giữa Lanczos và Bicubic chỉ là $0{,}247$~dB. Kết quả này cho thấy ảnh hưởng của hệ số phóng đại lớn hơn đáng kể so với mức cải thiện khi thay đổi giữa hai phương pháp nội suy Bicubic và Lanczos trong trường hợp đang xét.
+
+Nguyên nhân chính đến từ lượng thông tin còn lại trên ảnh LR. Với cùng một ảnh HR, ảnh LR tạo ở hệ số $\times4$ chỉ có một phần tư số điểm ảnh so với ảnh LR ở hệ số $\times2$. Khi số lượng mẫu giảm, các chi tiết nhỏ và đường biên nằm gần nhau có thể bị hòa trộn, khiến việc xác định chính xác cấu trúc ban đầu trở nên khó khăn hơn. Các phương pháp nội suy chỉ ước lượng giá trị điểm ảnh mới từ những mẫu đã có, không trực tiếp khôi phục được toàn bộ thông tin bị mất. Vì vậy, dù sử dụng Kernel có khả năng giữ đường biên tốt như Bicubic hoặc Lanczos, chất lượng tái tạo vẫn suy giảm khi hệ số phóng đại tăng.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{chap3_interpolation/v7_0801_x2.png}
+
+    \par\medskip
+    \includegraphics[width=\linewidth]{chap3_interpolation/v7_0801_x4.png}
+
+    \par\medskip
+    \small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \multicolumn{2}{c}{$\times2$} & \multicolumn{2}{c}{$\times4$} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        Phương pháp & PSNR-Y (dB) & SSIM-Y & PSNR-Y (dB) & SSIM-Y \\
+        \midrule
+        Nearest Neighbor & $31{,}569$ & $0{,}8970$ & $27{,}037$ & $0{,}7157$ \\
+        Bilinear & $32{,}262$ & $0{,}9063$ & $27{,}971$ & $0{,}7667$ \\
+        Bicubic & $33{,}703$ & $0{,}9311$ & $28{,}784$ & $0{,}7965$ \\
+        Lanczos & $34{,}407$ & $0{,}9408$ & $29{,}149$ & $0{,}8094$ \\
+        \bottomrule
+    \end{tabular}
+
+    \caption[So sánh ảnh chim cánh cụt DIV2K 0801 tại hai hệ số phóng đại]
+    {Kết quả nội suy trên ảnh DIV2K 0801 với lọc Gaussian ở $\times2$ (trên) và $\times4$ (dưới).}
+    \label{fig:div2k-0801-scales}
+\end{figure}
+
+Hình~\ref{fig:div2k-0801-scales} cho thấy sự thay đổi ở ranh giới giữa hai mảng lông đen và trắng trên cổ chim cánh cụt. Ở $\times2$, có thể phân biệt một số sợi lông mảnh dọc theo đường viền. Ở $\times4$, các bậc thang trong ảnh Nearest Neighbor lớn hơn, còn Bilinear làm vùng chuyển tiếp rộng hơn. Bicubic và Lanczos giữ được đường viền chính nhưng khó tái tạo các sợi lông riêng lẻ như trong ảnh HR.
+
+Từ kết quả định lượng và quan sát trực quan, có thể thấy việc tăng hệ số phóng đại làm bài toán khôi phục ảnh trở nên khó khăn hơn đối với cả bốn phương pháp. Lanczos tiếp tục có lợi thế về PSNR và SSIM trong thực nghiệm, nhưng mức cải thiện so với Bicubic không đủ để bù đắp sự suy giảm thông tin khi chuyển từ $\times2$ sang $\times4$.
+
+
+Kết quả này cho thấy hạn chế của các phương pháp nội suy truyền thống khi hệ số phóng đại tăng, do chỉ sử dụng những trọng số xác định trước để ước lượng điểm ảnh mới. Đây cũng là cơ sở để nghiên cứu các phương pháp học từ dữ liệu như SRCNN, nhằm cải thiện khả năng tái tạo cấu trúc và chi tiết ảnh đã bị suy giảm.
+
+\subsection{Đánh giá bốn phương pháp nội suy theo lĩnh vực}
+\label{sec:domains}
+
+Trong $210$ ảnh của tập mở rộng, $206$ ảnh có HR tham chiếu để đánh giá ở hai hệ số $\times2$ và $\times4$. Bảy lĩnh vực khảo sát gồm y tế, giao thông, kiến trúc, thiên nhiên, văn bản, vệ tinh và đồ họa. Cả bốn phương pháp dùng chung ảnh LR được giảm mẫu trực tiếp bằng Bicubic, không lọc thêm trước hoặc sau nội suy. Tính PSNR và SSIM trên kênh $Y$ của ảnh màu hoặc mức xám gốc của ảnh đơn kênh.
+
+\subsubsection{Kết quả tổng hợp theo lĩnh vực}
+
+Ở cả hai hệ số, Lanczos và Bicubic lần lượt đứng thứ nhất và thứ hai về PSNR và SSIM trung bình trên cả bảy lĩnh vực. Để tính mức cải thiện trong Bảng~\ref{tab:extra-domains}, lấy điểm của Lanczos trừ đi điểm của Bicubic trên từng ảnh rồi tính trung bình theo lĩnh vực.
+
+% Kaggle v7, summary/per_image.csv, dataset = Extended, filter_stage = none.
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{7pt}
+    \begin{tabular}{@{}lcrrr@{}}
+        \toprule
+        & & \multicolumn{2}{c}{$\Delta$PSNR (dB)} & $\Delta$SSIM \\
+        \cmidrule(lr){3-4}
+        Lĩnh vực & Số ảnh & $\times2$ & $\times4$ & $\times4$ \\
+        \midrule
+        Y tế        & 30 & $+0{,}505$ & $+0{,}285$ & $+0{,}0044$ \\
+        Giao thông  & 28 & $+0{,}339$ & $+0{,}141$ & $+0{,}0058$ \\
+        Kiến trúc   & 30 & $+0{,}200$ & $+0{,}089$ & $+0{,}0044$ \\
+        Thiên nhiên & 30 & $+0{,}303$ & $+0{,}122$ & $+0{,}0080$ \\
+        Văn bản     & 28 & $+0{,}379$ & $+0{,}138$ & $+0{,}0045$ \\
+        Vệ tinh     & 30 & $+0{,}291$ & $+0{,}108$ & $+0{,}0072$ \\
+        Đồ họa      & 30 & $+0{,}458$ & $+0{,}216$ & $+0{,}0036$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Mức cải thiện trung bình của Lanczos so với Bicubic trên tập ảnh mở rộng.}
+    \label{tab:extra-domains}
+\end{table}
+
+Ở hệ số $\times2$, mức tăng PSNR lớn nhất thuộc về ảnh y tế với $0{,}505$~dB và thấp nhất ở ảnh kiến trúc với $0{,}200$~dB. Khi tăng hệ số phóng lên $\times4$, chênh lệch PSNR thu hẹp ở cả bảy lĩnh vực, chỉ còn $0{,}089$~dB trên ảnh kiến trúc và $0{,}108$~dB trên ảnh vệ tinh. Ở cùng kích thước HR, ảnh LR tại $\times4$ chỉ còn một phần tư số điểm ảnh so với $\times2$. Cả hai phương pháp vì thế có ít mẫu hơn để phân biệt các đường nét nằm sát nhau.
+
+Thứ hạng theo điểm trung bình cũng có thể khác với kết quả trên từng ảnh. Ở $\times4$, Bicubic đạt SSIM cao hơn Lanczos trên $3/28$ ảnh văn bản và $4/30$ ảnh đồ họa. Để hiểu rõ hơn sự khác biệt giữa các phương pháp, cần xem xét các vùng có nét mảnh, đường biên hoặc họa tiết lặp lại.
+
+\subsubsection{Phân tích các đặc trưng ảnh đáng chú ý}
+
+Các hình minh họa dưới đây dùng ảnh đã lọc Gaussian trước khi giảm mẫu. Khung đỏ trên toàn ảnh đánh dấu vùng được phóng lớn để đối chiếu. Điểm PSNR và SSIM trên mỗi hình được tính cho toàn ảnh sau khi cắt biên.
+
+\paragraph{Đường biên và cấu trúc ảnh y tế.}
+Trên ảnh MRI trong Hình~\ref{fig:domain-mri}, sự khác biệt dễ thấy nhất nằm ở đường cong phân cách vùng sáng và vùng tối. Nearest Neighbor tạo các bậc thang dọc đường cong. Bilinear làm đường cong mượt hơn nhưng cũng làm vùng chuyển tiếp rộng ra. Bicubic và Lanczos giữ ranh giới giữa hai vùng rõ hơn. Các chỉ số trong hình chỉ phản ánh độ tương đồng với ảnh HR. Việc đánh giá khả năng bảo toàn chi tiết phục vụ chẩn đoán cần có tiêu chí chuyên môn riêng.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{chap3_interpolation/v7_mri.png}
+    \caption{So sánh khả năng tái tạo cấu trúc trên ảnh MRI của Custom30 ở hệ số $\times2$ với lọc Gaussian.}
+    \label{fig:domain-mri}
+\end{figure}
+
+\paragraph{Nét chữ và đường biên có độ tương phản cao.}
+Ở Hình~\ref{fig:domain-traffic}, Nearest Neighbor tạo các bậc thang ở cạnh trái của biển số xe máy. Bilinear làm mượt cạnh nghiêng nhưng khiến hàng số phía dưới nhòe đi. Bicubic và Lanczos giữ khoảng sáng giữa các nét rõ hơn, dù một số ký tự vẫn khó phân biệt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{chap3_interpolation/v7_traffic03_plate_x2.png}
+    \caption[So sánh nội suy trên vùng biển số xe]{So sánh bốn phương pháp nội suy trên vùng biển số xe máy trong ảnh Traffic\_03 ở hệ số $\times2$.}
+    \label{fig:domain-traffic}
+\end{figure}
+
+Biển số chỉ chiếm một vùng nhỏ trong ảnh. Vì vậy, điểm PSNR và SSIM cao trên toàn ảnh chưa đủ để kết luận rằng có thể đọc đúng từng ký tự. Với bài toán nhận dạng biển số, cần đối chiếu các ký tự nhận dạng được với nội dung thực tế trên biển.
+
+\paragraph{Họa tiết lặp lại và kết cấu phức tạp.}
+Các ô cửa trên mặt tiền tòa nhà, mái nhà trong ảnh vệ tinh và lá cây trong ảnh thiên nhiên đều chứa nhiều đường nét nhỏ nằm gần nhau. Khi giảm mẫu, những đường nét này có thể hòa vào nền hoặc nhập thành một mảng.
+
+Ở hệ số $\times4$, các ô cửa trong Hình~\ref{fig:domain-lines} vẫn xếp thành hàng nhưng khó phân biệt những thanh ngăn mảnh giữa các ô. Hiện tượng tương tự xuất hiện trên ảnh văn bản ở hàng dưới. Một số nét bút tách rời trong ảnh HR đã hòa thành vùng tối sau nội suy.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{chap3_interpolation/v7_architecture.png}
+    \par\medskip
+    \includegraphics[width=\linewidth]{chap3_interpolation/v7_text.png}
+    \caption{So sánh khả năng giữ đường nét trên ảnh kiến trúc (trên) và văn bản (dưới) ở hệ số $\times4$ với lọc Gaussian.}
+    \label{fig:domain-lines}
+\end{figure}
+
+\subsubsection{Nhận xét và khả năng ứng dụng}
+
+Trong phạm vi khảo sát, Lanczos phù hợp khi ưu tiên PSNR và SSIM. Bicubic cho kết quả gần với Lanczos, đặc biệt trên ảnh kiến trúc và vệ tinh ở $\times4$. Trên DIV2K Validation, Bicubic cũng có thời gian nội suy ngắn hơn Lanczos trong cùng điều kiện đo (Bảng~\ref{tab:interpolation-time}). Nearest Neighbor phù hợp khi cần giữ nguyên các giá trị rời rạc, chẳng hạn nhãn của từng vùng ảnh. Bilinear là lựa chọn đơn giản khi cần làm mượt vùng chuyển tiếp.
+
+Với ảnh chứa chữ nhỏ, đường biên sắc nét hoặc họa tiết lặp lại, cần quan sát thêm hiện tượng răng cưa, nhòe nét và mất chi tiết. Một đường viền có thể trông mượt hơn sau nội suy trong khi các nét bên trong vẫn khó phân biệt.
+
+Cả bốn phương pháp đều ước lượng điểm ảnh mới từ các mẫu lân cận theo quy tắc cố định. Khi nhiều chi tiết đã hòa vào nhau trên ảnh LR, việc thay đổi hàm nội suy khó khôi phục chính xác hình dạng ban đầu. Đây là cơ sở để khảo sát thêm SRCNN, phương pháp học mối liên hệ giữa ảnh đầu vào và ảnh HR từ các cặp ảnh huấn luyện.

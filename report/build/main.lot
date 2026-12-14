@@ -1,7 +1,12 @@
 \babel@toc {vietnamese}{}\relax 
 \contentsline {table}{\numberline {2.1}{\ignorespaces So sánh bốn phương pháp nội suy}}{20}{figure.caption.30}%
 \contentsline {table}{\numberline {2.2}{\ignorespaces Tương ứng giữa Sparse Coding và SRCNN}}{24}{table.caption.35}%
-\contentsline {table}{\numberline {3.1}{\ignorespaces Các kịch bản thực nghiệm}}{28}{table.caption.38}%
-\contentsline {table}{\numberline {3.2}{\ignorespaces Checkpoint được sử dụng trong các thực nghiệm}}{29}{table.caption.39}%
-\contentsline {table}{\numberline {3.3}{\ignorespaces Kết quả đánh giá hệ số $\times 2$}}{33}{table.caption.46}%
-\contentsline {table}{\numberline {3.4}{\ignorespaces Kết quả đánh giá hệ số $\times 4$}}{34}{table.caption.50}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Phân chia các bộ dữ liệu chuẩn trong thực nghiệm.}}{28}{table.caption.36}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Sáu cấu hình tạo ảnh LR trên các bộ dữ liệu chuẩn.}}{29}{table.caption.38}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Checkpoint được sử dụng trong các thực nghiệm}}{30}{table.caption.39}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Kết quả đánh giá hệ số $\times 2$}}{33}{table.caption.46}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Kết quả đánh giá hệ số $\times 4$}}{35}{table.caption.50}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times 2$, biểu diễn theo PSNR-Y (dB) / SSIM-Y.}}{36}{table.caption.53}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times 4$, biểu diễn theo PSNR-Y (dB) / SSIM-Y.}}{37}{table.caption.54}%
+\contentsline {table}{\numberline {3.8}{\ignorespaces Mức cải thiện trung bình của Lanczos so với Bicubic trên tập ảnh mở rộng.}}{39}{table.caption.56}%
+\contentsline {table}{\numberline {3.9}{\ignorespaces Chất lượng và thời gian nội suy trên DIV2K Validation với lọc Gaussian.}}{43}{table.caption.63}%

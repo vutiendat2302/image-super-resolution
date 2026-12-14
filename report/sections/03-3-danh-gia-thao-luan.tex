@@ -1,41 +1,77 @@
-\subsection{Đánh giá và thảo luận}
+
+\subsection{Thảo luận và đánh giá kết quả}
 \label{sec:evaluation}
 
-\subsubsection{Điểm mạnh của SRCNN}
+\subsubsection{Chất lượng và độ ổn định của các phương pháp nội suy}
 
-\paragraph{Học đầu--cuối (end-to-end).}
-SRCNN tối ưu trực tiếp toàn bộ trọng số các bộ lọc theo sai số tái tạo ảnh cuối cùng, loại bỏ sự rời rạc giữa các khâu trích xuất đặc trưng, mã hóa thưa và ghép patch thủ công, đồng thời không cần hàm mất mát riêng cho biểu diễn trung gian.
+Kết quả trên tập mở rộng gồm $206$ ảnh HR cho thấy Lanczos có ưu thế về chất lượng định lượng. Ở hệ số $\times2$, phương pháp này đạt PSNR cao nhất trên toàn bộ $206$ ảnh và SSIM cao nhất trên $199$ ảnh. Khi tăng lên $\times4$, Lanczos tiếp tục dẫn đầu về PSNR trên $205$ ảnh và SSIM trên $194$ ảnh. Bicubic đạt SSIM cao nhất trên $12$ ảnh còn lại, với mức chênh lệch so với Lanczos đều dưới $0{,}005$.
 
-\paragraph{Kiến trúc gọn nhẹ và dễ diễn giải.}
-Ba lớp tích chập tương ứng trực quan với ba giai đoạn trích xuất patch, ánh xạ phi tuyến và tái tạo ảnh. Với chỉ khoảng tám nghìn trọng số, mô hình vẫn có thể huấn luyện hiệu quả ngay cả trên tập dữ liệu quy mô vừa và dễ lý giải thông qua liên hệ với sparse coding.
+Một trường hợp đáng chú ý là ảnh \texttt{Architecture\_02.jpg} ở hệ số $\times4$. Nearest Neighbor đạt PSNR $19{,}232$~dB, cao hơn Lanczos khoảng $0{,}036$~dB, trong khi Bicubic đạt SSIM cao nhất với $0{,}6198$. Điều này cho thấy thứ hạng các phương pháp vẫn có thể thay đổi tùy theo đặc điểm ảnh và chỉ số đánh giá.
 
-\paragraph{Suy luận truyền thẳng (feed-forward).}
-Sau khi huấn luyện, SRCNN xử lý toàn ảnh chỉ bằng một lượt tích chập truyền thẳng chia sẻ trọng số trên mọi vị trí mà không phải giải bài toán tối ưu lặp cho từng patch, mang lại lợi thế tốc độ rõ rệt so với nhiều phương pháp học từ ví dụ cổ điển.
+Nhìn chung, Lanczos đạt kết quả tốt và ổn định nhất trong phạm vi thực nghiệm. Tuy nhiên, mức chênh lệch với Bicubic đôi khi khá nhỏ. Vì vậy, bên cạnh PSNR và SSIM, cần xem xét thêm chất lượng trực quan và thời gian xử lý khi lựa chọn phương pháp phù hợp.
 
-\paragraph{Khảo sát thực nghiệm có tính hệ thống.}
-Thiết kế thí nghiệm đối chiếu theo hệ số phóng đại, bộ lọc tạo LR và đường cong hội tụ giúp tách bạch rõ giữa tiến độ tối ưu của mô hình với giới hạn nội tại của kiến trúc.
+\subsubsection{Lựa chọn phương pháp nội suy theo tình huống}
+\label{sec:interpolation-guidance}
 
-\subsubsection{Hạn chế của phương pháp và mô hình suy giảm}
+Bảng~\ref{tab:interpolation-time} so sánh chất lượng và thời gian nội suy trên $100$ ảnh DIV2K Validation với lọc Gaussian. Thực nghiệm được thực hiện trong môi trường có GPU Tesla T4. Mỗi ảnh được chạy một lượt khởi động và ba lượt đo, sau đó lấy trung vị thời gian theo từng ảnh và trên toàn bộ tập dữ liệu. Thời gian chỉ tính bước nội suy, không bao gồm đọc ảnh, tạo LR, truyền dữ liệu hay tính các chỉ số đánh giá.
 
-\paragraph{Phóng đại trước khi đưa vào mạng.}
-Do bước Bicubic được thực hiện trước CNN, toàn bộ phép tích chập phải chạy trên lưới độ phân giải cao (tăng $16$ lần số điểm ảnh ở $\times 4$), làm tăng chi phí tính toán và buộc mạng học trên ảnh đã bị Bicubic làm mềm. Các kiến trúc về sau như ESPCN~\cite{shi2016espcn} khắc phục bằng cách chuyển bước phóng đại về cuối mạng.
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{8pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \multicolumn{2}{c}{$\times2$}
+        & \multicolumn{2}{c}{$\times4$} \\
+        \cmidrule(lr){2-3}
+        \cmidrule(lr){4-5}
+        Phương pháp
+        & PSNR-Y (dB) & ms/ảnh
+        & PSNR-Y (dB) & ms/ảnh \\
+        \midrule
+        Nearest Neighbor & $30{,}400$ & $0{,}49$ & $26{,}700$ & $0{,}41$ \\
+        Bilinear & $30{,}739$ & $4{,}37$ & $27{,}419$ & $3{,}75$ \\
+        Bicubic & $31{,}755$ & $7{,}59$ & $27{,}997$ & $6{,}39$ \\
+        Lanczos & $32{,}227$ & $10{,}78$ & $28{,}244$ & $9{,}04$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Chất lượng và thời gian nội suy trên DIV2K Validation với lọc Gaussian.}
+    \label{tab:interpolation-time}
+\end{table}
 
-\paragraph{Tối ưu theo MSE làm ảnh có xu hướng mượt.}
-Hàm mất mát MSE phạt mạnh sai khác điểm ảnh nên ưu tiên nghiệm trung bình khi có nhiều cấu trúc chi tiết hợp lý cùng tồn tại, khiến vùng họa tiết phức tạp thiếu độ sắc nét tự nhiên. Các hướng tiếp cận dùng perceptual loss và adversarial loss như SRGAN~\cite{ledig2017srgan} cải thiện độ chân thực thị giác dù PSNR có thể giảm.
+Lanczos đạt PSNR cao nhất nhưng cũng có thời gian xử lý lớn nhất. So với Bicubic, phương pháp này cải thiện trung bình $0{,}473$~dB ở $\times2$ và $0{,}247$~dB ở $\times4$, đổi lại thời gian trung vị tăng tương ứng $3{,}19$~ms và $2{,}65$~ms mỗi ảnh. Kết quả phản ánh sự đánh đổi giữa chất lượng tái tạo và chi phí tính toán trong cách triển khai được khảo sát.
 
-\paragraph{Vùng tiếp nhận cục bộ nhỏ.}
-Với receptive field $13\times 13$, SRCNN chỉ nắm bắt được cấu trúc cạnh cục bộ mà chưa khai thác ngữ cảnh phạm vi rộng hay thông tin ngữ nghĩa toàn ảnh; các mạng sâu hơn sử dụng học phần dư như VDSR~\cite{kim2016vdsr} giúp mở rộng đáng kể vùng quan sát.
+Dựa trên đặc điểm của từng thuật toán và kết quả thực nghiệm, nhóm đưa ra một số định hướng lựa chọn:
 
-\paragraph{Mô hình suy giảm tổng hợp còn đơn giản và phụ thuộc hệ số phóng.}
-Dữ liệu huấn luyện sử dụng các bộ lọc cố định không nhiễu cộng, trong khi ảnh thực tế có thể chứa nhòe chuyển động, nhiễu cảm biến hoặc nén JPEG. Ngoài ra, mô hình cần huấn luyện riêng cho từng hệ số phóng đại ($\times 2, \times 4$) và không thể đảm bảo khôi phục chính xác tuyệt đối các chi tiết gốc đã bị mất hoàn toàn do tính chất không chỉnh của bài toán SISR.
+\begin{itemize}
+    \item \textbf{Nearest Neighbor:} Phù hợp khi ưu tiên tốc độ hoặc cần giữ nguyên giá trị nhãn, nhưng dễ xuất hiện răng cưa và các khối điểm ảnh trên ảnh tự nhiên.
 
-\subsubsection{Diễn giải kết quả, ý nghĩa lịch sử và khả năng tái lập}
+    \item \textbf{Bilinear:} Phù hợp với yêu cầu xử lý nhanh và chuyển tiếp mượt, nhưng có xu hướng làm mờ đường biên và chi tiết nhỏ.
 
-\paragraph{Lưu ý khi diễn giải kết quả.}
-Cần tránh đọc quá mức các chỉ số đo: (i) PSNR cao hơn không đồng nghĩa mọi người quan sát đều đánh giá ảnh sắc nét hoặc tự nhiên hơn; (ii) Hình~\ref{fig:filters} và Hình~\ref{fig:feature-maps} chứng minh các bộ lọc và bản đồ đặc trưng có cấu trúc rõ ràng, nhưng không hàm ý mỗi bản đồ gắn với một khái niệm ngữ nghĩa cố định; và (iii) việc mở rộng độ sâu mạng đòi hỏi cải tiến kiến trúc và chiến lược tối ưu đi kèm (như học phần dư) để khai thác hiệu quả.
+    \item \textbf{Bicubic:} Cân bằng giữa chất lượng và thời gian xử lý, phù hợp với nhiều trường hợp phóng đại ảnh thông thường.
 
-\paragraph{Ý nghĩa lịch sử.}
-SRCNN đánh dấu bước ngoặt chuyển từ các quy trình dựa trên từ điển thủ công sang bài toán hồi quy ảnh--sang--ảnh bằng mạng tích chập sâu. Nhiều công trình tiếp nối đã kế thừa tư tưởng học đầu--cuối của SRCNN và lần lượt giải quyết từng hạn chế: VDSR mở rộng độ sâu với học phần dư~\cite{kim2016vdsr}, ESPCN tính toán trên miền LR kết hợp tích chập dưới điểm ảnh~\cite{shi2016espcn}, và SRGAN đưa hàm mất mát cảm nhận cùng mạng đối nghịch vào siêu phân giải ảnh~\cite{ledig2017srgan}.
+    \item \textbf{Lanczos:} Đạt PSNR và SSIM cao trong thực nghiệm, phù hợp khi ưu tiên chất lượng tái tạo nhưng cần kiểm tra Ringing Artifacts tại các cạnh có độ tương phản mạnh.
+\end{itemize}
 
-\paragraph{Yêu cầu về khả năng tái lập.}
-Để bảo đảm đối chiếu công bằng và có thể tái lập chính xác, mọi thí nghiệm cần ghi nhận đầy đủ: tập huấn luyện và tập kiểm thử; quy trình lọc và giảm mẫu tạo LR; hệ số phóng đại; không gian màu và kênh tính chỉ số; quy tắc cắt biên ($6$ pixel mỗi cạnh); kiến trúc mạng; siêu tham số tối ưu, số vòng lặp chọn checkpoint; cũng như cấu hình phần cứng khi đo thời gian chạy. Sai lệch ở bất kỳ yếu tố nào trong số này đều có thể làm thay đổi PSNR và thứ hạng giữa các phương pháp gần nhau.
+Như vậy, việc lựa chọn phương pháp không chỉ phụ thuộc vào chất lượng ảnh mà còn cần cân nhắc tốc độ xử lý và đặc điểm của dữ liệu đầu vào.
+
+\subsubsection{Ưu điểm và hạn chế của SRCNN}
+
+SRCNN có ưu điểm là học trực tiếp mối quan hệ giữa ảnh LR và HR thông qua quá trình huấn luyện End-to-End. Ba lớp Convolution lần lượt thực hiện trích xuất đặc trưng, ánh xạ phi tuyến và tái tạo ảnh. Với kiến trúc gọn nhẹ và khoảng tám nghìn tham số, mô hình có thể xử lý ảnh bằng một lượt truyền thẳng mà không cần thực hiện Sparse Coding riêng cho từng vùng ảnh.
+
+Tuy nhiên, SRCNN vẫn tồn tại một số hạn chế. Ảnh LR phải được phóng đại bằng Bicubic trước khi đưa vào mạng, khiến các lớp Convolution hoạt động trên lưới ảnh có kích thước lớn và làm tăng chi phí tính toán. Bên cạnh đó, việc tối ưu bằng hàm mất mát MSE có thể khiến ảnh tái tạo bị làm mượt, đặc biệt ở những vùng chứa kết cấu phức tạp.
+
+Với Receptive Field $13\times13$, mô hình chủ yếu khai thác thông tin cục bộ và chưa tận dụng được ngữ cảnh rộng hơn. SRCNN cũng cần được huấn luyện phù hợp với từng hệ số phóng đại và có thể giảm hiệu quả khi điều kiện suy giảm thực tế khác biệt so với dữ liệu huấn luyện.
+
+Những hạn chế này là cơ sở cho sự phát triển của các kiến trúc tiếp theo như VDSR với học phần dư~\cite{kim2016vdsr}, ESPCN thực hiện phóng đại ở cuối mạng~\cite{shi2016espcn} và SRGAN sử dụng hàm mất mát cảm nhận kết hợp học đối nghịch~\cite{ledig2017srgan}.
+
+
+
+\subsubsection{Nhận xét chung}
+\label{sec:conclusion}
+
+Kết quả thực nghiệm cho thấy mỗi phương pháp Super-Resolution đều có những ưu điểm và hạn chế riêng. Trong nhóm nội suy truyền thống, Lanczos đạt chất lượng định lượng tốt nhất ở phần lớn trường hợp khảo sát, trong khi Bicubic có sự cân bằng giữa chất lượng và thời gian xử lý. Đối với SRCNN, mô hình cho thấy khả năng cải thiện PSNR và SSIM so với Bicubic trong các kịch bản đã đánh giá.
+
+Khi hệ số phóng đại tăng, chất lượng khôi phục có xu hướng giảm do lượng thông tin trên ảnh LR bị hạn chế. Điều này cho thấy cả nội suy truyền thống và SRCNN vẫn gặp khó khăn trong việc tái tạo những chi tiết đã mất, đặc biệt ở các vùng ảnh có cấu trúc phức tạp.
+
+Trong thời gian tới, nghiên cứu có thể được mở rộng bằng cách khảo sát các kiến trúc học sâu hiện đại hơn, bổ sung những điều kiện suy giảm thực tế như nhiễu cảm biến, Motion Blur và JPEG Compression. Bên cạnh đó, việc đánh giá trên nhiều loại ảnh và kết hợp các chỉ số định lượng với chất lượng trực quan sẽ giúp xác định rõ hơn khả năng ứng dụng của từng phương pháp.
