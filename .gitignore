@@ -37,8 +37,6 @@ htmlcov/
 *.safetensors
 
 # Custom30 experiment results
-/custom30_results/
-custom30_results/
 
 # LaTeX and Beamer build outputs
 *.aux
@@ -104,6 +102,8 @@ Thumbs.db
 
 # Custom30 zip archives
 custom30_results.zip
-*.zip
 
-# Custom30 images copied to report
+# Allow PNG/JPG images in report/images
+!report/images/**/*.png
+!report/images/**/*.jpg
+!report/images/**/*.jpeg
