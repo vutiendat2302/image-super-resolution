@@ -92,6 +92,8 @@ Hình~\ref{fig:div2kinfer1}, Hình~\ref{fig:div2kinfer2} và Hình~\ref{fig:infe
     Set14 & Gauss      & 29.675 & \textbf{31.482} & 0.8507 & \textbf{0.8934} \\
     Set14 & Trung bình & 28.738 & 31.302          & 0.8191 & 0.8829 \\
     Set14 & Trung vị   & 29.282 & 30.665          & 0.8309 & 0.8706 \\
+    \midrule
+    Custom30 & Gauss & 32.782 & \textbf{34.343}   & 0.9043 & \textbf{0.9292} \\
     \bottomrule
   \end{tabular}
   \caption[Kết quả đánh giá hệ số $\times 2$]{Kết quả định lượng PSNR (dB) và SSIM trên kênh $Y$ của Bicubic và SRCNN với hệ số phóng đại $\times 2$ (cắt biên 6 pixel mỗi cạnh).}
@@ -143,6 +145,8 @@ Xu hướng tương đồng lặp lại nhất quán trên hai tập kiểm th�
     Set14 & Gauss      & 26.000 & \textbf{26.780} & $+0.780$          & 0.6991 & \textbf{0.7298} \\
     Set14 & Trung bình & 25.861 & 26.765          & $\mathbf{+0.904}$ & 0.6924 & 0.7281 \\
     Set14 & Trung vị   & 25.966 & 26.695          & $+0.729$          & 0.6971 & 0.7265 \\
+    \midrule
+    Custom30 & Gauss & 29.029 & \textbf{29.736} & $+0.707$ & 0.8034 & \textbf{0.8204} \\
     \bottomrule
   \end{tabular}
   \caption[Kết quả đánh giá hệ số $\times 4$]{Kết quả định lượng PSNR (dB), độ lợi $\Delta$PSNR và SSIM trên kênh $Y$ của Bicubic và SRCNN với hệ số phóng đại $\times 4$ (cắt biên 6 pixel mỗi cạnh).}
@@ -157,8 +161,283 @@ Mô hình với lọc Gauss đạt kết quả cao nhất ($28{,}716$~dB PSNR, $
 \paragraph{Đánh giá trên tập Set5 và Set14.}
 Trên Set5 và Set14, lọc Gauss vẫn đạt PSNR tuyệt đối cao nhất lần lượt là $29{,}392$~dB và $26{,}780$~dB, trong khi lọc trung bình tiếp tục mang lại mức tăng $\Delta\psnr$ cao nhất ($+1{,}292$~dB trên Set5 và $+0{,}904$~dB trên Set14).
 
+\paragraph{Đánh giá trên tập Custom30.}
+
+Ở hệ số phóng đại $\times 4$, SRCNN đạt PSNR trung bình
+$29{,}7357$~dB và SSIM trung bình $0{,}8204$ trên tập
+Custom30, cao hơn Bicubic lần lượt $0{,}7067$~dB
+và $0{,}0169$.
+
+So với trường hợp $\times 2$, mức cải thiện ở hệ số
+$\times 4$ giảm đáng kể. Kết quả này phản ánh mức độ
+khó khăn gia tăng của bài toán siêu phân giải khi ảnh
+đầu vào bị suy giảm nhiều thông tin hơn trong quá trình
+giảm mẫu.
+
+\subsubsection{Đánh giá khả năng tổng quát hóa trên các
+lĩnh vực ảnh khác nhau}
+
+Bên cạnh các tập dữ liệu chuẩn DIV2K, Set5 và Set14,
+nghiên cứu tiến hành mở rộng thực nghiệm trên tập
+Custom30 nhằm khảo sát khả năng tổng quát hóa của
+mô hình SRCNN khi áp dụng trên các miền dữ liệu ảnh
+khác nhau.
+
+Tập Custom30 bao gồm $30$ ảnh thuộc $8$ lĩnh vực:
+y tế, giao thông, đời sống, điện ảnh, viễn thám,
+kiến trúc, thiên nhiên và văn bản. Các ảnh có sự khác
+biệt về cấu trúc, phân bố cường độ, kết cấu bề mặt
+và mức độ chi tiết.
+
+Trong thực nghiệm này, các mô hình SRCNN đã được
+huấn luyện trên DIV2K được sử dụng trực tiếp để tái tạo
+ảnh trên tập Custom30 mà không thực hiện huấn luyện
+bổ sung. Ảnh LR được tạo từ ảnh gốc HR bằng bộ lọc
+Gauss với $\sigma=0{,}55$, sau đó thực hiện giảm mẫu
+tương ứng với hai hệ số phóng đại $\times 2$ và
+$\times 4$.
+
+Các chỉ số PSNR và SSIM được tính trên kênh độ sáng
+$Y$, sử dụng cùng quy trình đánh giá với các tập dữ liệu
+chuẩn. Bảng~\ref{tab:custom30_domain_results} trình bày
+kết quả trung bình của Bicubic và SRCNN theo từng
+lĩnh vực ảnh.
 
 
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{5pt}
+
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{@{}lccccccc@{}}
+        \toprule
+        \textbf{Lĩnh vực}
+        & \textbf{Scale}
+        & \multicolumn{3}{c}{\textbf{PSNR (dB)}}
+        & \multicolumn{3}{c}{\textbf{SSIM}} \\
+
+        \cmidrule(lr){3-5}
+        \cmidrule(lr){6-8}
+
+        & & Bicubic & SRCNN & $\Delta$PSNR
+          & Bicubic & SRCNN & $\Delta$SSIM \\
+        \midrule
+
+        Kiến trúc
+        & $\times 2$
+        & 33.7906 & 35.3825 & +1.5918
+        & 0.9195 & 0.9388 & +0.0193 \\
+
+        & $\times 4$
+        & 29.9212 & 30.5428 & +0.6216
+        & 0.8241 & 0.8391 & +0.0150 \\
+        \midrule
+
+        Điện ảnh
+        & $\times 2$
+        & 32.0858 & 33.6985 & +1.6127
+        & 0.9073 & 0.9298 & +0.0226 \\
+
+        & $\times 4$
+        & 28.5896 & 29.2366 & +0.6470
+        & 0.8082 & 0.8226 & +0.0144 \\
+        \midrule
+
+        Đời sống
+        & $\times 2$
+        & 33.8040 & 35.5651 & +1.7611
+        & 0.9082 & 0.9353 & +0.0271 \\
+
+        & $\times 4$
+        & 29.7146 & 30.4897 & +0.7751
+        & 0.8002 & 0.8154 & +0.0152 \\
+        \midrule
+
+        Y tế
+        & $\times 2$
+        & 38.4581 & 39.3800 & +0.9218
+        & 0.9460 & 0.9560 & +0.0100 \\
+
+        & $\times 4$
+        & 33.6817 & 34.6558 & \textbf{+0.9741}
+        & 0.8716 & 0.8858 & +0.0142 \\
+        \midrule
+
+        Thiên nhiên
+        & $\times 2$
+        & 28.6870 & 30.2954 & +1.6084
+        & 0.8778 & 0.9179 & \textbf{+0.0400} \\
+
+        & $\times 4$
+        & 25.7137 & 26.1957 & +0.4820
+        & 0.7552 & 0.7784 & +0.0232 \\
+        \midrule
+
+        Viễn thám
+        & $\times 2$
+        & 30.1119 & 31.5819 & +1.4700
+        & 0.8733 & 0.9099 & +0.0366 \\
+
+        & $\times 4$
+        & 27.0702 & 27.5950 & +0.5248
+        & 0.7559 & 0.7808 & \textbf{+0.0249} \\
+        \midrule
+
+        Văn bản
+        & $\times 2$
+        & 27.7465 & 28.4266 & +0.6801
+        & 0.8804 & 0.9029 & +0.0226 \\
+
+        & $\times 4$
+        & 26.1547 & 26.4627 & +0.3080
+        & 0.8014 & 0.8177 & +0.0162 \\
+        \midrule
+
+        Giao thông
+        & $\times 2$
+        & 31.5230 & 33.6311 & \textbf{+2.1081}
+        & 0.8851 & 0.9121 & +0.0271 \\
+
+        & $\times 4$
+        & 27.6056 & 28.4194 & +0.8138
+        & 0.7791 & 0.7963 & +0.0172 \\
+
+        \midrule
+
+        \textbf{Toàn bộ Custom30}
+        & $\times 2$
+        & 32.7815 & \textbf{34.3431} & +1.5616
+        & 0.9043 & \textbf{0.9292} & +0.0249 \\
+
+        & $\times 4$
+        & 29.0290 & \textbf{29.7357} & +0.7067
+        & 0.8034 & \textbf{0.8204} & +0.0169 \\
+
+        \bottomrule
+    \end{tabular}
+    }
+
+    \caption[Kết quả đánh giá SRCNN theo từng lĩnh vực ảnh]
+    {So sánh kết quả trung bình PSNR và SSIM của Bicubic
+    và SRCNN trên các lĩnh vực ảnh thuộc tập Custom30
+    với bộ lọc Gauss ($\sigma=0{,}55$).}
+
+    \label{tab:custom30_domain_results}
+\end{table}
+
+Kết quả trong Bảng~\ref{tab:custom30_domain_results}
+cho thấy SRCNN cải thiện đồng thời cả PSNR và SSIM
+trung bình so với Bicubic trên toàn bộ $8$ lĩnh vực
+được khảo sát ở cả hai hệ số phóng đại.
+
+\paragraph{Kết quả ở hệ số phóng đại $\times 2$.}
+
+Đối với hệ số phóng đại $\times 2$, mức cải thiện
+PSNR trung bình trên toàn bộ tập Custom30 đạt
+$1{,}5616$~dB, đồng thời SSIM tăng từ $0{,}9043$
+lên $0{,}9292$.
+
+Trong số các lĩnh vực được khảo sát, ảnh giao thông
+đạt mức cải thiện PSNR cao nhất với $2{,}1081$~dB,
+tiếp theo là ảnh đời sống với $1{,}7611$~dB
+và ảnh điện ảnh với $1{,}6127$~dB.
+
+Đối với chỉ số SSIM, ảnh thiên nhiên đạt mức cải thiện
+cao nhất với $0{,}0400$, tiếp theo là ảnh viễn thám
+với $0{,}0366$. Kết quả này cho thấy SRCNN có khả năng
+cải thiện mức độ tương đồng về cấu trúc so với ảnh
+gốc trên các nhóm ảnh này.
+
+\paragraph{Kết quả ở hệ số phóng đại $\times 4$.}
+
+Ở hệ số phóng đại $\times 4$, mức cải thiện PSNR
+trung bình trên toàn bộ tập Custom30 đạt $0{,}7067$~dB,
+đồng thời SSIM tăng từ $0{,}8034$ lên $0{,}8204$.
+
+Ảnh y tế đạt mức cải thiện PSNR cao nhất với
+$0{,}9741$~dB, trong khi ảnh viễn thám đạt mức cải thiện
+SSIM cao nhất với $0{,}0249$.
+
+Nhìn chung, mức cải thiện PSNR ở hệ số $\times 4$
+thấp hơn so với hệ số $\times 2$ trên phần lớn
+các lĩnh vực. Điều này phù hợp với đặc điểm của bài toán
+siêu phân giải, khi việc khôi phục các thành phần chi
+tiết trở nên khó khăn hơn ở hệ số phóng đại lớn.
+
+\paragraph{Hạn chế đối với ảnh văn bản.}
+
+Trong các lĩnh vực được khảo sát, ảnh văn bản có mức
+cải thiện PSNR thấp nhất ở cả hai hệ số phóng đại,
+lần lượt đạt $0{,}6801$~dB và $0{,}3080$~dB.
+
+Một nguyên nhân có thể là ảnh văn bản chứa nhiều
+đường biên sắc nét, nét chữ mảnh và sự thay đổi
+cường độ đột ngột. Những thành phần này dễ bị suy giảm
+trong quá trình lọc và giảm mẫu, khiến quá trình
+tái tạo trở nên khó khăn hơn.
+
+\paragraph{Đánh giá trực quan.}
+
+Bên cạnh các chỉ số định lượng, kết quả tái tạo được
+đánh giá trực quan thông qua việc so sánh ảnh gốc HR,
+ảnh nội suy Bicubic và ảnh được tái tạo bằng SRCNN.
+
+Hình~\ref{fig:custom30-medical-x4} và
+Hình~\ref{fig:custom30-traffic-x4} minh họa kết quả
+thực nghiệm trên hai nhóm ảnh có đặc điểm cấu trúc
+khác nhau là ảnh y tế và ảnh giao thông.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]
+    {../custom30_results/custom30_sigma0.55_native/x4/comparison_01_medical_chest_xray.png}
+
+    \caption[Kết quả tái tạo ảnh y tế trên tập Custom30]
+    {So sánh trực quan kết quả tái tạo ảnh X-quang ngực
+    bằng Bicubic và SRCNN ở hệ số phóng đại $\times 4$
+    với bộ lọc Gauss ($\sigma=0{,}55$).}
+
+    \label{fig:custom30-medical-x4}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]
+    {../custom30_results/custom30_sigma0.55_native/x4/comparison_06_traffic_busy_street.png}
+
+    \caption[Kết quả tái tạo ảnh giao thông trên tập Custom30]
+    {So sánh trực quan kết quả tái tạo ảnh giao thông đông đúc
+    bằng Bicubic và SRCNN ở hệ số phóng đại $\times 4$
+    với bộ lọc Gauss ($\sigma=0{,}55$).}
+
+    \label{fig:custom30-traffic-x4}
+\end{figure}
+
+\paragraph{Nhận xét chung.}
+
+Các kết quả thực nghiệm trên tập Custom30 bước đầu
+cho thấy khả năng tổng quát hóa của mô hình SRCNN
+khi được áp dụng trên các miền dữ liệu khác với
+tập dữ liệu huấn luyện DIV2K.
+
+Mặc dù không được huấn luyện bổ sung trên từng lĩnh vực
+cụ thể, SRCNN vẫn duy trì mức cải thiện trung bình
+so với Bicubic về cả PSNR và SSIM trên tất cả các
+lĩnh vực được khảo sát.
+
+Tuy nhiên, mức độ cải thiện không đồng đều giữa các
+nhóm ảnh, cho thấy hiệu quả tái tạo của mô hình còn
+phụ thuộc vào đặc điểm cấu trúc, kết cấu và mức độ
+chi tiết của ảnh đầu vào.
+
+Do tập Custom30 chỉ gồm $30$ ảnh và số lượng mẫu
+giữa các lĩnh vực không đồng đều, kết quả thực nghiệm
+mang tính khảo sát ban đầu. Việc mở rộng quy mô tập
+kiểm thử và đánh giá trên các bộ dữ liệu chuyên biệt
+là cần thiết để đưa ra những kết luận đầy đủ hơn về
+khả năng tổng quát hóa của mô hình.
 
 
 

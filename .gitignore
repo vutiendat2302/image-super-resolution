@@ -36,6 +36,10 @@ htmlcov/
 *.pth
 *.safetensors
 
+# Custom30 experiment results
+/custom30_results/
+custom30_results/
+
 # LaTeX and Beamer build outputs
 *.aux
 *.bbl
@@ -53,13 +57,36 @@ htmlcov/
 *.toc
 *.lof
 *.lot
-/report/build/*
-!/report/build/main.pdf
 *.vrb
 *.xdv
+*.dvi
+*.ps
+*.pdf
+!report/main.pdf
+!slide/main.pdf
 _minted/
 _minted-*/
+/report/build/*
+!/report/build/main.pdf
 /slide/main.pdf
+
+# LaTeX auxiliary files in report directory
+/report/*.aux
+/report/*.bbl
+/report/*.bcf
+/report/*.blg
+/report/*.fdb_latexmk
+/report/*.fls
+/report/*.log
+/report/*.nav
+/report/*.out
+/report/*.run.xml
+/report/*.snm
+/report/*.synctex
+/report/*.synctex.gz
+/report/*.toc
+/report/*.lof
+/report/*.lot
 
 # Prism conversation exports
 /slide/conversations/
@@ -72,3 +99,12 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+/build
+
+# Custom30 zip archives
+custom30_results.zip
+*.zip
+
+# Custom30 images copied to report
+/report/images/custom30_sigma0.55_native/
