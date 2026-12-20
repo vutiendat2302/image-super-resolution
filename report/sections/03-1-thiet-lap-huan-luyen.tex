@@ -5,7 +5,7 @@ Chương này đánh giá chất lượng ảnh tái tạo của Nearest Neighbo
 
 \subsubsection{Bộ dữ liệu chuẩn và phân chia dữ liệu}
 
-Dùng DIV2K để huấn luyện SRCNN và đánh giá chất lượng ảnh tái tạo. Sau khi chọn cấu hình, kiểm thử trên Set5 và Set14 để đánh giá khả năng khái quát hóa trên ảnh ngoài DIV2K.
+Dùng DIV2K~\cite{agustsson2017ntire} để huấn luyện SRCNN và đánh giá chất lượng ảnh tái tạo. Sau khi chọn cấu hình, kiểm thử trên Set5~\cite{bevilacqua2012set5} và Set14~\cite{zeyde2010set14} để đánh giá khả năng khái quát hóa trên ảnh ngoài DIV2K (Bảng~\ref{tab:setup-data}).
 
 \begin{table}[H]
   \centering\small
@@ -21,7 +21,7 @@ Dùng DIV2K để huấn luyện SRCNN và đánh giá chất lượng ảnh tá
     Set14 & 14 & Kiểm thử độc lập sau khi chọn cấu hình. \\
     \bottomrule
   \end{tabularx}
-  \caption{Phân chia các bộ dữ liệu chuẩn trong thực nghiệm.}
+  \caption[Phân chia các bộ dữ liệu chuẩn trong thực nghiệm]{Phân chia các bộ dữ liệu chuẩn trong thực nghiệm.}
   \label{tab:setup-data}
 \end{table}
 
@@ -36,7 +36,7 @@ Dùng DIV2K để huấn luyện SRCNN và đánh giá chất lượng ảnh tá
 
 \subsubsection{Quy trình tạo ảnh LR và các kịch bản suy giảm}
 
-Cắt mép phải và mép dưới để hai chiều ảnh HR chia hết cho $4$. Dùng chung ảnh HR sau khi cắt cho $\times2$ và $\times4$.
+Cắt mép phải và mép dưới để hai chiều ảnh HR chia hết cho $4$. Dùng chung ảnh HR sau khi cắt cho $\times2$ và $\times4$; tổng thể quy trình tạo ảnh LR, tái tạo và đánh giá được tóm tắt trong Hình~\ref{fig:setup-workflow}.
 
 \begin{figure}[H]
   \centering
@@ -56,7 +56,7 @@ Cắt mép phải và mép dưới để hai chiều ảnh HR chia hết cho $4$
     \draw[flow,densely dashed] (hr.south) -- ++(0,-0.65) -| (score.south);
     \node[fill=white,font=\footnotesize] at ($(hr.south)!0.5!(score.south)+(0,-0.65)$) {Ảnh HR tham chiếu};
   \end{tikzpicture}
-  \caption{Quy trình tạo ảnh LR, tái tạo ảnh SR và đánh giá bốn phương pháp nội suy.}
+  \caption[Quy trình tạo ảnh LR và đánh giá bốn phương pháp nội suy]{Quy trình tạo ảnh LR, tái tạo ảnh SR và đánh giá bốn phương pháp nội suy.}
   \label{fig:setup-workflow}
 \end{figure}
 
@@ -74,7 +74,7 @@ Từ mỗi ảnh HR, tạo ba phiên bản bằng cách áp dụng riêng từng
     Trung vị & Cửa sổ $3\times3$ & $\times2$, $\times4$  \\
     \bottomrule
   \end{tabular}
-  \caption{Sáu cấu hình tạo ảnh LR trên các bộ dữ liệu chuẩn.}
+  \caption[Sáu cấu hình tạo ảnh LR trên các bộ dữ liệu chuẩn]{Sáu cấu hình tạo ảnh LR trên các bộ dữ liệu chuẩn.}
   \label{tab:scenarios}
 \end{table}
 
@@ -90,6 +90,7 @@ Trong mỗi cấu hình, bốn phương pháp nội suy nhận cùng ảnh LR v�
 
 
 \subsection{Huấn luyện và phân tích mô hình SRCNN}
+\label{sec:learning_analysis}
 \subsubsection{Cấu hình huấn luyện SRCNN và chỉ số cải thiện}
 
 Huấn luyện độc lập sáu mô hình SRCNN $9$--$1$--$5$ ($64$--$32$) tương ứng với sáu kịch bản trong Bảng~\ref{tab:scenarios}, cố định cùng kiến trúc mạng và siêu tham số nhằm tách bạch hoàn toàn ảnh hưởng của hệ số phóng đại và bộ lọc suy giảm. Trong suốt quá trình huấn luyện, $10$ ảnh đầu tiên của tập DIV2K validation được dùng để theo dõi PSNR và chọn checkpoint tốt nhất; sau đó checkpoint được đánh giá trên đủ $100$ ảnh DIV2K validation cùng Set5 và Set14 (Bảng~\ref{tab:checkpoints}).

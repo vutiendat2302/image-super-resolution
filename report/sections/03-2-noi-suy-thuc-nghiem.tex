@@ -27,13 +27,13 @@ Thực nghiệm so sánh bốn phương pháp Nearest Neighbor, Bilinear, Bicubi
         Set14 & Trung vị & $28{,}033\;/\;0{,}8106$ & $28{,}432\;/\;0{,}8053$ & $29{,}292\;/\;0{,}8319$ & $29{,}692\;/\;0{,}8430$ \\
         \bottomrule
     \end{tabular}
-    \caption{Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times2$, biểu diễn theo PSNR-Y (dB) / SSIM-Y.}
+    \caption[Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times2$]{Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times2$, biểu diễn theo PSNR-Y (dB) / SSIM-Y.}
     \label{tab:interpolation-x2}
 \end{table}
 
 Ở hệ số $\times2$, Lanczos đạt PSNR-Y và SSIM-Y trung bình cao nhất trên cả chín tổ hợp bộ dữ liệu và bộ lọc. Xếp sau lần lượt là Bicubic và hai phương pháp nội suy đơn giản hơn. Điều này cho thấy Lanczos có lợi thế về khả năng tái tạo ảnh trong các điều kiện được khảo sát.
 
-So với Bicubic, Lanczos cải thiện PSNR-Y từ $0{,}380$ đến $0{,}623$~dB. Trên DIV2K Validation với lọc Gaussian, mức cải thiện trung bình đạt $0{,}473$~dB. Kết quả theo từng ảnh cũng khá nhất quán, với trung vị $0{,}459$~dB và $50\%$ số ảnh có mức cải thiện nằm trong khoảng $0{,}358$--$0{,}556$~dB.
+So với Bicubic, Lanczos cải thiện PSNR-Y từ $0{,}380$ đến $0{,}623$~dB. Trên DIV2K Validation với lọc Gaussian, mức cải thiện trung bình đạt $0{,}473$~dB (tính từ giá trị chưa làm tròn). Kết quả theo từng ảnh cũng khá nhất quán, với trung vị $0{,}459$~dB và $50\%$ số ảnh có mức cải thiện nằm trong khoảng $0{,}358$--$0{,}556$~dB.
 
 Mặc dù mức chênh lệch không quá lớn, kết quả cho thấy việc sử dụng Windowed-Sinc Kernel của Lanczos có thể mang lại lợi thế so với Cubic Kernel của Bicubic. Tuy nhiên, mức cải thiện này chỉ phản ánh độ chính xác định lượng, chưa đủ để kết luận Lanczos luôn cho ảnh sắc nét hoặc tự nhiên hơn khi quan sát trực tiếp.
 
@@ -58,7 +58,7 @@ Mặc dù mức chênh lệch không quá lớn, kết quả cho thấy việc s
         Set14 & Trung vị & $24{,}680\;/\;0{,}6499$ & $25{,}411\;/\;0{,}6755$ & $25{,}972\;/\;0{,}6980$ & $26{,}209\;/\;0{,}7066$ \\
         \bottomrule
     \end{tabular}
-    \caption{Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times4$, biểu diễn theo PSNR-Y (dB) / SSIM-Y.}
+    \caption[Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times4$]{Kết quả trung bình của bốn phương pháp nội suy tại hệ số $\times4$, biểu diễn theo PSNR-Y (dB) / SSIM-Y.}
     \label{tab:interpolation-x4}
 \end{table}
 
@@ -138,7 +138,7 @@ Trong $210$ ảnh của tập mở rộng, $206$ ảnh có HR tham chiếu để
         Đồ họa      & 30 & $+0{,}458$ & $+0{,}216$ & $+0{,}0036$ \\
         \bottomrule
     \end{tabular}
-    \caption{Mức cải thiện trung bình của Lanczos so với Bicubic trên tập ảnh mở rộng.}
+    \caption[Mức cải thiện trung bình của Lanczos so với Bicubic trên tập ảnh mở rộng]{Mức cải thiện trung bình của Lanczos so với Bicubic trên tập ảnh mở rộng.}
     \label{tab:extra-domains}
 \end{table}
 
@@ -156,7 +156,7 @@ Trên ảnh MRI trong Hình~\ref{fig:domain-mri}, sự khác biệt dễ thấy 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{chap3_interpolation/v7_mri.png}
-    \caption{So sánh khả năng tái tạo cấu trúc trên ảnh MRI của Custom30 ở hệ số $\times2$ với lọc Gaussian.}
+    \caption[So sánh tái tạo cấu trúc trên ảnh MRI (Custom30, $\times2$)]{So sánh khả năng tái tạo cấu trúc trên ảnh MRI của Custom30 ở hệ số $\times2$ với lọc Gaussian.}
     \label{fig:domain-mri}
 \end{figure}
 
@@ -166,7 +166,7 @@ Trên ảnh MRI trong Hình~\ref{fig:domain-mri}, sự khác biệt dễ thấy 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{chap3_interpolation/v7_traffic03_plate_x2.png}
-    \caption[So sánh nội suy trên vùng biển số xe]{So sánh bốn phương pháp nội suy trên vùng biển số xe máy trong ảnh Traffic\_03 ở hệ số $\times2$.}
+    \caption[So sánh nội suy trên vùng biển số xe]{So sánh ảnh LR và bốn phương pháp nội suy trên vùng biển số xe máy trong ảnh \texttt{Traffic\_03} thuộc tập mở rộng ở hệ số $\times2$ với lọc Gaussian (không kèm khung HR gốc trong bố cục này).}
     \label{fig:domain-traffic}
 \end{figure}
 
@@ -182,7 +182,7 @@ Các ô cửa trên mặt tiền tòa nhà, mái nhà trong ảnh vệ tinh và 
     \includegraphics[width=\linewidth]{chap3_interpolation/v7_architecture.png}
     \par\medskip
     \includegraphics[width=\linewidth]{chap3_interpolation/v7_text.png}
-    \caption{So sánh khả năng giữ đường nét trên ảnh kiến trúc (trên) và văn bản (dưới) ở hệ số $\times4$ với lọc Gaussian.}
+    \caption[So sánh khả năng giữ đường nét trên ảnh kiến trúc và văn bản ($\times4$)]{So sánh khả năng giữ đường nét trên ảnh kiến trúc (trên) và văn bản (dưới) ở hệ số $\times4$ với lọc Gaussian.}
     \label{fig:domain-lines}
 \end{figure}
 

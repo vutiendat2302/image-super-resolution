@@ -35,11 +35,11 @@ Bảng~\ref{tab:interpolation-time} so sánh chất lượng và thời gian n�
         Lanczos & $32{,}227$ & $10{,}78$ & $28{,}244$ & $9{,}04$ \\
         \bottomrule
     \end{tabular}
-    \caption{Chất lượng và thời gian nội suy trên DIV2K Validation với lọc Gaussian.}
+    \caption[Chất lượng và thời gian nội suy trên DIV2K Validation]{Chất lượng và thời gian nội suy trên DIV2K Validation với lọc Gaussian.}
     \label{tab:interpolation-time}
 \end{table}
 
-Lanczos đạt PSNR cao nhất nhưng cũng có thời gian xử lý lớn nhất. So với Bicubic, phương pháp này cải thiện trung bình $0{,}473$~dB ở $\times2$ và $0{,}247$~dB ở $\times4$, đổi lại thời gian trung vị tăng tương ứng $3{,}19$~ms và $2{,}65$~ms mỗi ảnh. Kết quả phản ánh sự đánh đổi giữa chất lượng tái tạo và chi phí tính toán trong cách triển khai được khảo sát.
+Lanczos đạt PSNR cao nhất nhưng cũng có thời gian xử lý lớn nhất. So với Bicubic, phương pháp này cải thiện trung bình $0{,}473$~dB (tính từ giá trị chưa làm tròn) ở $\times2$ và $0{,}247$~dB ở $\times4$, đổi lại thời gian trung vị tăng tương ứng $3{,}19$~ms và $2{,}65$~ms mỗi ảnh. Kết quả phản ánh sự đánh đổi giữa chất lượng tái tạo và chi phí tính toán trong cách triển khai được khảo sát.
 
 Dựa trên đặc điểm của từng thuật toán và kết quả thực nghiệm, nhóm đưa ra một số định hướng lựa chọn:
 

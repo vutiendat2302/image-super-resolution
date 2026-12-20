@@ -1,17 +1,15 @@
-\label{sec:learning_analysis}
-
 \subsubsection{Đường cong hội tụ}
 
-Hình~\ref{fig:overview} minh họa diễn biến quá trình huấn luyện SRCNN theo số vòng lặp (mỗi iteration gồm $128$ patch) với hai đồ thị song song: PSNR trung bình trên tập validation (kênh $Y$, bên trái) và giá trị hàm mất mát Training MSE trên thang logarit (bên phải).
+Hình~\ref{fig:overview} minh họa diễn biến quá trình huấn luyện SRCNN cho kịch bản lọc Gauss ($\sigma=0{,}55$) ở hệ số $\times 2$ theo số vòng lặp (mỗi iteration gồm $128$ patch) với hai đồ thị song song: PSNR trung bình trên tập con theo dõi gồm $10$ ảnh đầu của DIV2K validation (kênh $Y$, bên trái) và giá trị hàm mất mát Training MSE trên thang logarit (bên phải).
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{learning_curve.png}
-  \caption[Đường cong hội tụ của SRCNN]{Đường cong hội tụ của SRCNN theo số iteration: PSNR trung bình trên tập validation so với mốc Bicubic (trái) và hàm mất mát Training MSE trên thang logarit (phải).}
+  \caption[Đường cong hội tụ của SRCNN]{Đường cong hội tụ của SRCNN (kịch bản lọc Gauss $\sigma=0{,}55$, hệ số $\times 2$) theo số iteration: PSNR trung bình trên $10$ ảnh theo dõi của DIV2K validation so với mốc Bicubic (trái) và hàm mất mát Training MSE trên thang logarit (phải).}
   \label{fig:overview}
 \end{figure}
 
-Trên đồ thị bên trái, PSNR của SRCNN tăng rất nhanh trong $15\,000$ iteration đầu, vượt xa đường chuẩn nét đứt của Bicubic ($32{,}91$~dB) ngay trước mốc $10\,000$ iteration và tiếp tục tăng ổn định lên mức cực đại $34{,}89$~dB tại $70\,000$ iteration. Song song đó, đồ thị Training MSE bên phải giảm mạnh từ vùng đầu xuống dưới $10^{-3}$ và đi vào trạng thái bão hòa mượt mà, cho thấy quá trình tối ưu hội tụ ổn định và không có dấu hiệu quá khớp trên tập theo dõi.
+Trên đồ thị bên trái, PSNR của SRCNN tăng rất nhanh trong $15\,000$ iteration đầu, vượt xa đường chuẩn nét đứt của Bicubic ($32{,}91$~dB trên $10$ ảnh theo dõi) ngay trước mốc $10\,000$ iteration và tiếp tục tăng ổn định lên mức cực đại $34{,}89$~dB tại $70\,000$ iteration. Lưu ý rằng các giá trị này được đo trên tập con $10$ ảnh theo dõi nên cao hơn mức trung bình trên toàn bộ $100$ ảnh DIV2K validation ở Bảng~\ref{tab:results_x2}. Song song đó, đồ thị Training MSE bên phải giảm mạnh từ vùng đầu xuống dưới $10^{-3}$ và đi vào trạng thái bão hòa mượt mà, cho thấy quá trình tối ưu hội tụ ổn định và không có dấu hiệu quá khớp trên tập theo dõi.
 
 \subsubsection{Bộ lọc lớp đầu và bản đồ đặc trưng}
 
@@ -44,26 +42,28 @@ Khác với Hình~\ref{fig:filters} hiển thị tham số cố định của m�
 
 \subsubsection{Kết quả với hệ số phóng đại \texorpdfstring{$\times 2$}{x2}}
 
-Hình~\ref{fig:div2kinfer1}, Hình~\ref{fig:div2kinfer2} và Hình~\ref{fig:inference-x2-gauss} trình bày các kết quả khôi phục trực quan trên ảnh kiểm thử ở hệ số phóng đại $\times 2$, còn Bảng~\ref{tab:results_x2} tổng hợp đầy đủ chỉ số PSNR và SSIM của Bicubic và SRCNN trên ba tập dữ liệu DIV2K validation, Set5 và Set14 theo cả ba bộ lọc tạo ảnh LR.
+Hình~\ref{fig:div2kinfer1}, Hình~\ref{fig:div2kinfer2} và Hình~\ref{fig:inference-x2-gauss} trình bày các kết quả khôi phục trực quan trên ảnh kiểm thử ở hệ số phóng đại $\times 2$, còn Bảng~\ref{tab:results_x2} tổng hợp đầy đủ chỉ số PSNR và SSIM của Bicubic và SRCNN trên ba tập dữ liệu chuẩn DIV2K validation, Set5 và Set14 theo cả ba bộ lọc tạo ảnh LR, cùng kịch bản lọc Gauss trên tập Custom30.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.96\textwidth]{comparison_0850.png}
-  \caption[Kết quả suy luận SRCNN trên ảnh DIV2K 0850]{So sánh trực quan kết quả khôi phục trên mẫu ảnh kiểm thử DIV2K 0850.}
+  \caption[Kết quả suy luận SRCNN trên ảnh DIV2K 0850]{So sánh trực quan kết quả khôi phục ở hệ số $\times 2$ trên mẫu ảnh kiểm thử DIV2K 0850: ảnh gốc HR, Bicubic ($31{,}18$~dB / $0{,}8939$) và SRCNN ($32{,}77$~dB / $0{,}9193$).}
   \label{fig:div2kinfer1}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.96\textwidth]{comparison_0810.png}
-  \caption[Kết quả suy luận SRCNN trên ảnh DIV2K 0810]{So sánh trực quan kết quả khôi phục trên mẫu ảnh kiểm thử DIV2K 0810.}
+  \caption[Kết quả suy luận SRCNN trên ảnh DIV2K 0810]{So sánh trực quan kết quả khôi phục ở hệ số $\times 2$ trên mẫu ảnh kiểm thử DIV2K 0810: ảnh gốc HR, Bicubic ($30{,}60$~dB / $0{,}8910$) và SRCNN ($32{,}92$~dB / $0{,}9341$).}
   \label{fig:div2kinfer2}
 \end{figure}
 
+Quan sát trực quan trên Hình~\ref{fig:div2kinfer1} cho thấy ở vùng phóng lớn đoàn tàu và hành khách, SRCNN ($32{,}77$~dB / $0{,}9193$) tái tạo các đường viền khung cửa sổ, dải sọc đỏ--vàng trên thân tàu và đường nét người đứng sắc nét hơn rõ rệt so với Bicubic ($31{,}18$~dB / $0{,}8939$). Trên Hình~\ref{fig:div2kinfer2} với vùng kết cấu lông sóc dày đặc, SRCNN ($32{,}92$~dB / $0{,}9341$) giảm đáng kể hiện tượng nhòe và tăng độ tương phản giữa các sợi lông mảnh so với Bicubic ($30{,}60$~dB / $0{,}8910$). Tương tự, trên ảnh \texttt{butterfly} (Set5) ở Hình~\ref{fig:inference-x2-gauss}, SRCNN đạt $29{,}28$~dB / $0{,}9267$ so với $26{,}56$~dB / $0{,}9011$ của Bicubic, giúp đường gân cánh bướm rõ nét và ít bị nhòe biên hơn.
+
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\textwidth]{Inference_X2_gauss.png}
-  \caption[Kết quả tái tạo SRCNN ở hệ số $\times 2$ với lọc Gauss]{Kết quả tái tạo của SRCNN so với Bicubic và ảnh gốc HR ở hệ số phóng đại $\times 2$ với bộ lọc Gauss ($\sigma=0{,}55$).}
+  \includegraphics[width=0.96\textwidth,trim=0 0 0 11bp,clip]{Inference_X2_gauss.png}
+  \caption[Kết quả tái tạo SRCNN ở hệ số $\times 2$ trên ảnh butterfly]{So sánh trực quan vùng phóng lớn ảnh \texttt{butterfly} (Set5) ở hệ số phóng đại $\times 2$ với bộ lọc Gauss ($\sigma=0{,}55$): LR, Bicubic ($26{,}56$~dB / $0{,}9011$), SRCNN ($29{,}28$~dB / $0{,}9267$) và ảnh gốc HR.}
   \label{fig:inference-x2-gauss}
 \end{figure}
 
@@ -81,26 +81,26 @@ Hình~\ref{fig:div2kinfer1}, Hình~\ref{fig:div2kinfer2} và Hình~\ref{fig:infe
     \cmidrule(lr){3-4} \cmidrule(lr){5-6}
     & & Bicubic & SRCNN & Bicubic & SRCNN \\
     \midrule
-    DIV2K & Gauss      & 31.737 & \textbf{33.531} & 0.8892 & \textbf{0.9200} \\
-    DIV2K & Trung bình & 30.756 & 33.252          & 0.8642 & 0.9106 \\
-    DIV2K & Trung vị   & 31.202 & 32.696          & 0.8722 & 0.9039 \\
+    DIV2K & Gauss      & $31{,}737$ & $\mathbf{33{,}531}$ & $0{,}8892$ & $\mathbf{0{,}9200}$ \\
+    DIV2K & Trung bình & $30{,}756$ & $33{,}252$          & $0{,}8642$ & $0{,}9106$ \\
+    DIV2K & Trung vị   & $31{,}202$ & $32{,}696$          & $0{,}8722$ & $0{,}9039$ \\
     \midrule
-    Set5  & Gauss      & 32.850 & \textbf{35.066} & 0.9193 & \textbf{0.9395} \\
-    Set5  & Trung bình & 31.670 & 34.802          & 0.8988 & 0.9317 \\
-    Set5  & Trung vị   & 32.485 & 34.234          & 0.9096 & 0.9256 \\
+    Set5  & Gauss      & $32{,}850$ & $\mathbf{35{,}066}$ & $0{,}9193$ & $\mathbf{0{,}9395}$ \\
+    Set5  & Trung bình & $31{,}670$ & $34{,}802$          & $0{,}8988$ & $0{,}9317$ \\
+    Set5  & Trung vị   & $32{,}485$ & $34{,}234$          & $0{,}9096$ & $0{,}9256$ \\
     \midrule
-    Set14 & Gauss      & 29.675 & \textbf{31.482} & 0.8507 & \textbf{0.8934} \\
-    Set14 & Trung bình & 28.738 & 31.302          & 0.8191 & 0.8829 \\
-    Set14 & Trung vị   & 29.282 & 30.665          & 0.8309 & 0.8706 \\
+    Set14 & Gauss      & $29{,}675$ & $\mathbf{31{,}482}$ & $0{,}8507$ & $\mathbf{0{,}8934}$ \\
+    Set14 & Trung bình & $28{,}738$ & $31{,}302$          & $0{,}8191$ & $0{,}8829$ \\
+    Set14 & Trung vị   & $29{,}282$ & $30{,}665$          & $0{,}8309$ & $0{,}8706$ \\
     \midrule
-    Custom30 & Gauss & 32.782 & \textbf{34.343}   & 0.9043 & \textbf{0.9292} \\
+    Custom30 & Gauss   & $32{,}782$ & $\mathbf{34{,}343}$ & $0{,}9043$ & $\mathbf{0{,}9292}$ \\
     \bottomrule
   \end{tabular}
   \caption[Kết quả đánh giá hệ số $\times 2$]{Kết quả định lượng PSNR (dB) và SSIM trên kênh $Y$ của Bicubic và SRCNN với hệ số phóng đại $\times 2$ (cắt biên 6 pixel mỗi cạnh).}
   \label{tab:results_x2}
 \end{table}
 
-Kết quả trong Bảng~\ref{tab:results_x2} cho thấy SRCNN vượt Bicubic đồng thời ở cả PSNR và SSIM trên toàn bộ $9$ tổ hợp tập dữ liệu--bộ lọc, với mức cải thiện $\Delta\psnr$ dao động từ $1{,}383$~dB đến $3{,}132$~dB.
+Kết quả trong Bảng~\ref{tab:results_x2} cho thấy SRCNN vượt Bicubic đồng thời ở cả PSNR và SSIM trên toàn bộ $9$ tổ hợp của ba tập dữ liệu chuẩn cùng kịch bản lọc Gauss trên Custom30, với mức cải thiện $\Delta\psnr$ dao động từ $1{,}383$~dB đến $3{,}132$~dB.
 
 \paragraph{Đánh giá trên tập DIV2K.}
 Trên toàn bộ $100$ ảnh validation của DIV2K, kịch bản lọc Gauss đạt chất lượng tuyệt đối cao nhất với PSNR bằng $33{,}531$~dB và SSIM bằng $0{,}9200$ (tăng $1{,}794$~dB PSNR và $0{,}0308$ SSIM so với Bicubic). Kịch bản lọc trung bình đạt PSNR $33{,}252$~dB, thấp hơn lọc Gauss $0{,}279$~dB nhưng lại đạt mức cải thiện $\Delta\psnr$ lớn nhất trên DIV2K ($+2{,}496$~dB). Trong khi đó, kịch bản lọc trung vị đạt $32{,}696$~dB và SSIM $0{,}9039$, thấp nhất trong ba phép lọc do đặc tính loại bỏ chi tiết mảnh phi tuyến khó đảo ngược hơn.
@@ -108,13 +108,16 @@ Trên toàn bộ $100$ ảnh validation của DIV2K, kịch bản lọc Gauss đ
 \paragraph{Đánh giá trên tập Set5 và Set14.}
 Xu hướng tương đồng lặp lại nhất quán trên hai tập kiểm thử độc lập Set5 và Set14. Lọc Gauss tiếp tục đạt PSNR tuyệt đối cao nhất ($35{,}066$~dB trên Set5 và $31{,}482$~dB trên Set14), trong khi lọc trung bình mang lại bước nhảy cải thiện mạnh nhất so với Bicubic: $+3{,}132$~dB PSNR trên Set5 (SSIM tăng từ $0{,}8988$ lên $0{,}9317$) và $+2{,}564$~dB trên Set14. Việc SRCNN duy trì ưu thế rõ rệt trên Set5 và Set14 khẳng định khả năng tổng quát hóa tốt của mô hình sang các ảnh chưa từng xuất hiện trong tập huấn luyện.
 
+\paragraph{Đánh giá trên tập Custom30.}
+Với kịch bản lọc Gauss ở hệ số $\times 2$, SRCNN đạt PSNR trung bình $34{,}343$~dB và SSIM $0{,}9292$ trên tập Custom30, cao hơn Bicubic ($32{,}782$~dB và $0{,}9043$) lần lượt $+1{,}562$~dB và $+0{,}0249$ (tính từ giá trị chưa làm tròn). Mức cải thiện này tương đồng với xu hướng trên các tập chuẩn và sẽ được phân tích chi tiết theo từng lĩnh vực ở Mục~\ref{sec:custom30_domains}.
+
 \subsubsection{Kết quả với hệ số phóng đại \texorpdfstring{$\times 4$}{x4}}
 
 Để đánh giá khả năng tái tạo trong điều kiện suy giảm thông tin nghiêm trọng hơn (số điểm ảnh giảm còn $1/16$), thực hiện thí nghiệm tương tự ở hệ số phóng đại $\times 4$. Hình~\ref{fig:inference-x4-gauss} minh họa vùng phóng lớn cánh bướm trên ảnh \texttt{butterfly} thuộc Set5 (lọc Gauss $\sigma=0{,}55$), nơi SRCNN đạt $23{,}47$~dB / $0{,}7587$ so với $21{,}96$~dB / $0{,}7329$ của Bicubic và tái tạo đường viền đen--vàng sắc nét hơn rõ rệt. Bảng~\ref{tab:results_x4} tổng hợp đầy đủ các chỉ số định lượng.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.98\textwidth]{Inference_gauss_butterfly_x4.png}
+  \includegraphics[width=0.98\textwidth,trim=0 0 0 11bp,clip]{Inference_gauss_butterfly_x4.png}
   \caption[Kết quả tái tạo SRCNN ở hệ số $\times 4$ trên ảnh butterfly]{So sánh trực quan vùng phóng lớn ảnh \texttt{butterfly} (Set5) ở hệ số phóng đại $\times 4$ với bộ lọc Gauss ($\sigma=0{,}55$): LR, Bicubic ($21{,}96$~dB / $0{,}7329$), SRCNN ($23{,}47$~dB / $0{,}7587$) và ảnh gốc HR.}
   \label{fig:inference-x4-gauss}
 \end{figure}
@@ -134,22 +137,22 @@ Xu hướng tương đồng lặp lại nhất quán trên hai tập kiểm th�
     \cmidrule(lr){3-4} \cmidrule(lr){6-7}
     & & Bicubic & SRCNN & (dB) & Bicubic & SRCNN \\
     \midrule
-    DIV2K & Gauss      & 27.986 & \textbf{28.716} & $+0.730$          & 0.7695 & \textbf{0.7935} \\
-    DIV2K & Trung bình & 27.841 & 28.696          & $\mathbf{+0.855}$ & 0.7641 & 0.7921 \\
-    DIV2K & Trung vị   & 27.921 & 28.625          & $+0.704$          & 0.7671 & 0.7907 \\
+    DIV2K & Gauss      & $27{,}986$ & $\mathbf{28{,}716}$ & $+0{,}730$          & $0{,}7695$ & $\mathbf{0{,}7935}$ \\
+    DIV2K & Trung bình & $27{,}841$ & $28{,}696$          & $\mathbf{+0{,}855}$ & $0{,}7641$ & $0{,}7921$ \\
+    DIV2K & Trung vị   & $27{,}921$ & $28{,}625$          & $+0{,}704$          & $0{,}7671$ & $0{,}7907$ \\
     \midrule
-    Set5  & Gauss      & 28.280 & \textbf{29.392} & $+1.112$          & 0.8067 & \textbf{0.8274} \\
-    Set5  & Trung bình & 28.069 & 29.361          & $\mathbf{+1.292}$ & 0.8005 & 0.8256 \\
-    Set5  & Trung vị   & 28.238 & 29.335          & $+1.097$          & 0.8049 & 0.8248 \\
+    Set5  & Gauss      & $28{,}280$ & $\mathbf{29{,}392}$ & $+1{,}112$          & $0{,}8067$ & $\mathbf{0{,}8274}$ \\
+    Set5  & Trung bình & $28{,}069$ & $29{,}361$          & $\mathbf{+1{,}292}$ & $0{,}8005$ & $0{,}8256$ \\
+    Set5  & Trung vị   & $28{,}238$ & $29{,}335$          & $+1{,}097$          & $0{,}8049$ & $0{,}8248$ \\
     \midrule
-    Set14 & Gauss      & 26.000 & \textbf{26.780} & $+0.780$          & 0.6991 & \textbf{0.7298} \\
-    Set14 & Trung bình & 25.861 & 26.765          & $\mathbf{+0.904}$ & 0.6924 & 0.7281 \\
-    Set14 & Trung vị   & 25.966 & 26.695          & $+0.729$          & 0.6971 & 0.7265 \\
+    Set14 & Gauss      & $26{,}000$ & $\mathbf{26{,}780}$ & $+0{,}780$          & $0{,}6991$ & $\mathbf{0{,}7298}$ \\
+    Set14 & Trung bình & $25{,}861$ & $26{,}765$          & $\mathbf{+0{,}904}$ & $0{,}6924$ & $0{,}7281$ \\
+    Set14 & Trung vị   & $25{,}966$ & $26{,}695$          & $+0{,}729$          & $0{,}6971$ & $0{,}7265$ \\
     \midrule
-    Custom30 & Gauss & 29.029 & \textbf{29.736} & $+0.707$ & 0.8034 & \textbf{0.8204} \\
+    Custom30 & Gauss   & $29{,}029$ & $\mathbf{29{,}736}$ & $+0{,}707$          & $0{,}8034$ & $\mathbf{0{,}8204}$ \\
     \bottomrule
   \end{tabular}
-  \caption[Kết quả đánh giá hệ số $\times 4$]{Kết quả định lượng PSNR (dB), độ lợi $\Delta$PSNR và SSIM trên kênh $Y$ của Bicubic và SRCNN với hệ số phóng đại $\times 4$ (cắt biên 6 pixel mỗi cạnh).}
+  \caption[Kết quả đánh giá hệ số $\times 4$]{Kết quả định lượng PSNR (dB), độ lợi $\Delta$PSNR và SSIM trên kênh $Y$ của Bicubic và SRCNN với hệ số phóng đại $\times 4$ (cắt biên 6 pixel mỗi cạnh; $\Delta$PSNR tính từ giá trị gốc trước khi làm tròn).}
   \label{tab:results_x4}
 \end{table}
 
@@ -164,9 +167,9 @@ Trên Set5 và Set14, lọc Gauss vẫn đạt PSNR tuyệt đối cao nhất l�
 \paragraph{Đánh giá trên tập Custom30.}
 
 Ở hệ số phóng đại $\times 4$, SRCNN đạt PSNR trung bình
-$29{,}7357$~dB và SSIM trung bình $0{,}8204$ trên tập
-Custom30, cao hơn Bicubic lần lượt $0{,}7067$~dB
-và $0{,}0169$.
+$29{,}736$~dB và SSIM trung bình $0{,}8204$ trên tập
+Custom30, cao hơn Bicubic lần lượt $0{,}707$~dB
+và $0{,}0169$ (tính từ giá trị gốc trước khi làm tròn).
 
 So với trường hợp $\times 2$, mức cải thiện ở hệ số
 $\times 4$ giảm đáng kể. Kết quả này phản ánh mức độ
@@ -176,6 +179,7 @@ giảm mẫu.
 
 \subsubsection{Đánh giá khả năng tổng quát hóa trên các
 lĩnh vực ảnh khác nhau}
+\label{sec:custom30_domains}
 
 Bên cạnh các tập dữ liệu chuẩn DIV2K, Set5 và Set14,
 nghiên cứu tiến hành mở rộng thực nghiệm trên tập
@@ -227,93 +231,93 @@ lĩnh vực ảnh.
 
         Kiến trúc
         & $\times 2$
-        & 33.7906 & 35.3825 & +1.5918
-        & 0.9195 & 0.9388 & +0.0193 \\
+        & $33{,}791$ & $35{,}382$ & $+1{,}592$
+        & $0{,}9195$ & $0{,}9388$ & $+0{,}0193$ \\
 
         & $\times 4$
-        & 29.9212 & 30.5428 & +0.6216
-        & 0.8241 & 0.8391 & +0.0150 \\
+        & $29{,}921$ & $30{,}543$ & $+0{,}622$
+        & $0{,}8241$ & $0{,}8391$ & $+0{,}0150$ \\
         \midrule
 
         Điện ảnh
         & $\times 2$
-        & 32.0858 & 33.6985 & +1.6127
-        & 0.9073 & 0.9298 & +0.0226 \\
+        & $32{,}086$ & $33{,}699$ & $+1{,}613$
+        & $0{,}9073$ & $0{,}9298$ & $+0{,}0226$ \\
 
         & $\times 4$
-        & 28.5896 & 29.2366 & +0.6470
-        & 0.8082 & 0.8226 & +0.0144 \\
+        & $28{,}590$ & $29{,}237$ & $+0{,}647$
+        & $0{,}8082$ & $0{,}8226$ & $+0{,}0144$ \\
         \midrule
 
         Đời sống
         & $\times 2$
-        & 33.8040 & 35.5651 & +1.7611
-        & 0.9082 & 0.9353 & +0.0271 \\
+        & $33{,}804$ & $35{,}565$ & $+1{,}761$
+        & $0{,}9082$ & $0{,}9353$ & $+0{,}0271$ \\
 
         & $\times 4$
-        & 29.7146 & 30.4897 & +0.7751
-        & 0.8002 & 0.8154 & +0.0152 \\
+        & $29{,}715$ & $30{,}490$ & $+0{,}775$
+        & $0{,}8002$ & $0{,}8154$ & $+0{,}0152$ \\
         \midrule
 
         Y tế
         & $\times 2$
-        & 38.4581 & 39.3800 & +0.9218
-        & 0.9460 & 0.9560 & +0.0100 \\
+        & $38{,}458$ & $39{,}380$ & $+0{,}922$
+        & $0{,}9460$ & $0{,}9560$ & $+0{,}0100$ \\
 
         & $\times 4$
-        & 33.6817 & 34.6558 & \textbf{+0.9741}
-        & 0.8716 & 0.8858 & +0.0142 \\
+        & $33{,}682$ & $34{,}656$ & $\mathbf{+0{,}974}$
+        & $0{,}8716$ & $0{,}8858$ & $+0{,}0142$ \\
         \midrule
 
         Thiên nhiên
         & $\times 2$
-        & 28.6870 & 30.2954 & +1.6084
-        & 0.8778 & 0.9179 & \textbf{+0.0400} \\
+        & $28{,}687$ & $30{,}295$ & $+1{,}608$
+        & $0{,}8778$ & $0{,}9179$ & $\mathbf{+0{,}0400}$ \\
 
         & $\times 4$
-        & 25.7137 & 26.1957 & +0.4820
-        & 0.7552 & 0.7784 & +0.0232 \\
+        & $25{,}714$ & $26{,}196$ & $+0{,}482$
+        & $0{,}7552$ & $0{,}7784$ & $+0{,}0232$ \\
         \midrule
 
         Viễn thám
         & $\times 2$
-        & 30.1119 & 31.5819 & +1.4700
-        & 0.8733 & 0.9099 & +0.0366 \\
+        & $30{,}112$ & $31{,}582$ & $+1{,}470$
+        & $0{,}8733$ & $0{,}9099$ & $+0{,}0366$ \\
 
         & $\times 4$
-        & 27.0702 & 27.5950 & +0.5248
-        & 0.7559 & 0.7808 & \textbf{+0.0249} \\
+        & $27{,}070$ & $27{,}595$ & $+0{,}525$
+        & $0{,}7559$ & $0{,}7808$ & $\mathbf{+0{,}0249}$ \\
         \midrule
 
         Văn bản
         & $\times 2$
-        & 27.7465 & 28.4266 & +0.6801
-        & 0.8804 & 0.9029 & +0.0226 \\
+        & $27{,}747$ & $28{,}427$ & $+0{,}680$
+        & $0{,}8804$ & $0{,}9029$ & $+0{,}0226$ \\
 
         & $\times 4$
-        & 26.1547 & 26.4627 & +0.3080
-        & 0.8014 & 0.8177 & +0.0162 \\
+        & $26{,}155$ & $26{,}463$ & $+0{,}308$
+        & $0{,}8014$ & $0{,}8177$ & $+0{,}0162$ \\
         \midrule
 
         Giao thông
         & $\times 2$
-        & 31.5230 & 33.6311 & \textbf{+2.1081}
-        & 0.8851 & 0.9121 & +0.0271 \\
+        & $31{,}523$ & $33{,}631$ & $\mathbf{+2{,}108}$
+        & $0{,}8851$ & $0{,}9121$ & $+0{,}0271$ \\
 
         & $\times 4$
-        & 27.6056 & 28.4194 & +0.8138
-        & 0.7791 & 0.7963 & +0.0172 \\
+        & $27{,}606$ & $28{,}419$ & $+0{,}814$
+        & $0{,}7791$ & $0{,}7963$ & $+0{,}0172$ \\
 
         \midrule
 
         \textbf{Toàn bộ Custom30}
         & $\times 2$
-        & 32.7815 & \textbf{34.3431} & +1.5616
-        & 0.9043 & \textbf{0.9292} & +0.0249 \\
+        & $32{,}782$ & $\mathbf{34{,}343}$ & $+1{,}562$
+        & $0{,}9043$ & $\mathbf{0{,}9292}$ & $+0{,}0249$ \\
 
         & $\times 4$
-        & 29.0290 & \textbf{29.7357} & +0.7067
-        & 0.8034 & \textbf{0.8204} & +0.0169 \\
+        & $29{,}029$ & $\mathbf{29{,}736}$ & $+0{,}707$
+        & $0{,}8034$ & $\mathbf{0{,}8204}$ & $+0{,}0169$ \\
 
         \bottomrule
     \end{tabular}
@@ -322,7 +326,7 @@ lĩnh vực ảnh.
     \caption[Kết quả đánh giá SRCNN theo từng lĩnh vực ảnh]
     {So sánh kết quả trung bình PSNR và SSIM của Bicubic
     và SRCNN trên các lĩnh vực ảnh thuộc tập Custom30
-    với bộ lọc Gauss ($\sigma=0{,}55$).}
+    với bộ lọc Gauss ($\sigma=0{,}55$). Các độ lợi $\Delta$PSNR và $\Delta$SSIM được tính từ giá trị gốc trước khi làm tròn.}
 
     \label{tab:custom30_domain_results}
 \end{table}
@@ -336,13 +340,13 @@ trung bình so với Bicubic trên toàn bộ $8$ lĩnh vực
 
 Đối với hệ số phóng đại $\times 2$, mức cải thiện
 PSNR trung bình trên toàn bộ tập Custom30 đạt
-$1{,}5616$~dB, đồng thời SSIM tăng từ $0{,}9043$
+$1{,}562$~dB, đồng thời SSIM tăng từ $0{,}9043$
 lên $0{,}9292$.
 
 Trong số các lĩnh vực được khảo sát, ảnh giao thông
-đạt mức cải thiện PSNR cao nhất với $2{,}1081$~dB,
-tiếp theo là ảnh đời sống với $1{,}7611$~dB
-và ảnh điện ảnh với $1{,}6127$~dB.
+đạt mức cải thiện PSNR cao nhất với $2{,}108$~dB,
+tiếp theo là ảnh đời sống với $1{,}761$~dB
+và ảnh điện ảnh với $1{,}613$~dB.
 
 Đối với chỉ số SSIM, ảnh thiên nhiên đạt mức cải thiện
 cao nhất với $0{,}0400$, tiếp theo là ảnh viễn thám
@@ -353,11 +357,11 @@ gốc trên các nhóm ảnh này.
 \paragraph{Kết quả ở hệ số phóng đại $\times 4$.}
 
 Ở hệ số phóng đại $\times 4$, mức cải thiện PSNR
-trung bình trên toàn bộ tập Custom30 đạt $0{,}7067$~dB,
+trung bình trên toàn bộ tập Custom30 đạt $0{,}707$~dB,
 đồng thời SSIM tăng từ $0{,}8034$ lên $0{,}8204$.
 
 Ảnh y tế đạt mức cải thiện PSNR cao nhất với
-$0{,}9741$~dB, trong khi ảnh viễn thám đạt mức cải thiện
+$0{,}974$~dB, trong khi ảnh viễn thám đạt mức cải thiện
 SSIM cao nhất với $0{,}0249$.
 
 Nhìn chung, mức cải thiện PSNR ở hệ số $\times 4$
@@ -370,7 +374,7 @@ tiết trở nên khó khăn hơn ở hệ số phóng đại lớn.
 
 Trong các lĩnh vực được khảo sát, ảnh văn bản có mức
 cải thiện PSNR thấp nhất ở cả hai hệ số phóng đại,
-lần lượt đạt $0{,}6801$~dB và $0{,}3080$~dB.
+lần lượt đạt $0{,}680$~dB và $0{,}308$~dB.
 
 Một nguyên nhân có thể là ảnh văn bản chứa nhiều
 đường biên sắc nét, nét chữ mảnh và sự thay đổi
@@ -384,35 +388,35 @@ Bên cạnh các chỉ số định lượng, kết quả tái tạo được
 đánh giá trực quan thông qua việc so sánh ảnh gốc HR,
 ảnh nội suy Bicubic và ảnh được tái tạo bằng SRCNN.
 
-Hình~\ref{fig:custom30-text-x4} và
-Hình~\ref{fig:custom30-satellite-x4} minh họa kết quả
+Hình~\ref{fig:custom30-medical-x4} và
+Hình~\ref{fig:custom30-traffic-x4} minh họa kết quả
 thực nghiệm trên hai nhóm ảnh có đặc điểm cấu trúc
-khác nhau là ảnh văn bản và ảnh viễn thám.
+khác nhau là ảnh y tế và ảnh giao thông. Trên ảnh X-quang ngực (Hình~\ref{fig:custom30-medical-x4}), SRCNN đạt $36{,}261$~dB / $0{,}8756$ so với Bicubic $35{,}524$~dB / $0{,}8720$; vùng phóng đại trung tâm cho thấy ranh giới chuyển sáng dọc cấu trúc xương rõ hơn nhẹ so với Bicubic, song các hạt kết cấu mịn của ảnh X-quang gốc vẫn bị làm mượt ở hệ số $\times 4$. Trên ảnh phố đông (Hình~\ref{fig:custom30-traffic-x4}), SRCNN đạt $21{,}127$~dB / $0{,}6586$ so với Bicubic $20{,}782$~dB / $0{,}6354$, giúp các khung cửa sổ, cột dọc và đường biên tòa nhà trong vùng phóng đại sắc nét hơn, dù các ký tự nhỏ trên biển hiệu không thể phục hồi đầy đủ ở $\times 4$.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.96\textwidth]
-    {../custom30_results/custom30_sigma0.55_native/x4/comparison_30_text_book_page.png}
+    {custom30_x4/comparison_01_medical_chest_xray.png}
 
-    \caption[Kết quả tái tạo ảnh văn bản trên tập Custom30]
-    {So sánh trực quan kết quả tái tạo ảnh trang sách
+    \caption[Kết quả tái tạo ảnh y tế trên tập Custom30]
+    {So sánh trực quan kết quả tái tạo ảnh X-quang ngực
     bằng Bicubic và SRCNN ở hệ số phóng đại $\times 4$
     với bộ lọc Gauss ($\sigma=0{,}55$).}
 
-    \label{fig:custom30-text-x4}
+    \label{fig:custom30-medical-x4}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.96\textwidth]
-    {../custom30_results/custom30_sigma0.55_native/x4/comparison_21_remote_satellite_coast.png}
+    {custom30_x4/comparison_06_traffic_busy_street.png}
 
-    \caption[Kết quả tái tạo ảnh viễn thám trên tập Custom30]
-    {So sánh trực quan kết quả tái tạo ảnh vệ tinh vùng bờ biển
+    \caption[Kết quả tái tạo ảnh giao thông trên tập Custom30]
+    {So sánh trực quan kết quả tái tạo ảnh giao thông đông đúc
     bằng Bicubic và SRCNN ở hệ số phóng đại $\times 4$
     với bộ lọc Gauss ($\sigma=0{,}55$).}
 
-    \label{fig:custom30-satellite-x4}
+    \label{fig:custom30-traffic-x4}
 \end{figure}
 
 \paragraph{Nhận xét chung.}
