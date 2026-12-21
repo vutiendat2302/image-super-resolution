@@ -1,54 +1,108 @@
 % ==============================================================================
-% TRANG BÌA CHUẨN HUS (THAM KHẢO FORM GỌN SPRUCE_BUDWORM)
+% TRANG BÌA BÁO CÁO
 % ==============================================================================
-\begin{titlepage}
-\newgeometry{top=2.6cm, bottom=2.6cm, left=2.8cm, right=2.8cm}
 
-% Khung viền đôi TikZ
+\newgeometry{top=2.2cm, bottom=2.2cm, left=2.4cm, right=2.4cm}
+
+\begin{titlepage}
+\thispagestyle{empty}
+
+\linespread{1.15}\selectfont
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ==================== KHUNG BÌA ====================
 \begin{tikzpicture}[overlay, remember picture]
-\draw[line width=2.5pt]
-    ($ (current page.north west) + (2.0cm, -2.0cm) $)
-    rectangle
-    ($ (current page.south east) + (-2.0cm, 2.0cm) $);
-\draw[line width=0.8pt]
-    ($ (current page.north west) + (2.15cm, -2.15cm) $)
-    rectangle
-    ($ (current page.south east) + (-2.15cm, 2.15cm) $);
+    \draw[line width=1.5pt]
+        ($(current page.north west)+(1.5cm,-1.5cm)$)
+        rectangle
+        ($(current page.south east)+(-1.5cm,1.5cm)$);
+
+    \draw[line width=0.5pt]
+        ($(current page.north west)+(1.62cm,-1.62cm)$)
+        rectangle
+        ($(current page.south east)+(-1.62cm,1.62cm)$);
 \end{tikzpicture}
 
 \begin{center}
-    \UniversityName \\[0.3cm]
-    \textbf{\fontsize{15pt}{18pt}\selectfont \FacultyName}
+
+    % ==================== TÊN TRƯỜNG ====================
+    {\fontsize{15pt}{22pt}\selectfont\bfseries
+        ĐẠI HỌC QUỐC GIA HÀ NỘI\\
+        TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\\
+        KHOA TOÁN -- CƠ -- TIN HỌC
+        \par
+    }
+
+    \vspace{0.8cm}
+
+    % ==================== LOGO ====================
+    \includegraphics[
+        width=5cm,
+        height=5cm,
+        keepaspectratio
+    ]{images/logo_hus.png}
 
     \vspace{0.6cm}
-    \includegraphics[width=0.32\linewidth]{images/logo_hus.png}
 
-    \vspace{0.8cm}
-    \textbf{\fontsize{20pt}{24pt}\selectfont BÁO CÁO}
+    % ==================== LOẠI BÁO CÁO ====================
+    {\fontsize{23pt}{28pt}\selectfont\bfseries
+        BÁO CÁO CUỐI KỲ
+        \par
+    }
 
-    \vspace{0.8cm}
-    {\fontsize{15.5pt}{22pt}\selectfont\bfseries
-    \ReportTitle\par}
+    \vspace{0.4cm}
+
+    % ==================== MÔN HỌC ====================
+    {\fontsize{15pt}{20pt}\selectfont\bfseries
+        Môn học: Thị giác máy tính
+        \par
+    }
+
+    \vspace{0.7cm}
+
+    % ==================== TÊN ĐỀ TÀI ====================
+    {\fontsize{18pt}{25pt}\selectfont\bfseries
+        \ReportTitle
+        \par
+    }
+
+    \vspace{0.7cm}
+
+    % ==================== GIẢNG VIÊN ====================
+    {\fontsize{14pt}{20pt}\selectfont
+        \textbf{Giảng viên:} TS Hà Mạnh Toàn
+        \par
+    }
+
+    \vspace{0.5cm}
+
+    % ==================== SINH VIÊN ====================
+    {\fontsize{14pt}{20pt}\selectfont\bfseries
+        NHÓM THỰC HIỆN
+        \par
+    }
+
+    \vspace{0.2cm}
+
+    {\fontsize{14pt}{20pt}\selectfont
+        \renewcommand{\arraystretch}{1.4}
+        \begin{tabular}{@{}l@{\hspace{1.8cm}}c@{}}
+            \textbf{Họ và tên} & \textbf{Mã sinh viên} \\
+            Lê Thành Công      & 23000100 \\
+            Vũ Tiến Đạt        & 23000111 \\
+            Phạm Thu Huyền     & 23000126 \\
+        \end{tabular}
+    }
+
+    \vfill
+
+    % ==================== THỜI GIAN ====================
+    {\fontsize{13pt}{18pt}\selectfont\bfseries
+        \ReportLocation, \ReportDate
+    }
+
 \end{center}
-
-\vspace{0.8cm}
-\begin{center}
-\begin{table}[H]
-\renewcommand{\arraystretch}{1.4}
-\centering
-\begin{tabular}{|l|c|}
-    \hline
-    \textbf{Sinh viên thực hiện} & \textbf{Mã sinh viên} \\
-    \hline
-    \fontsize{13pt}{16pt}\selectfont Lê Thành Công & 23000100 \\
-    \fontsize{13pt}{16pt}\selectfont Vũ Tiến Đạt & 23000111 \\
-    \fontsize{13pt}{16pt}\selectfont Phạm Thu Huyền & 23000126 \\
-    \hline
-\end{tabular}
-\end{table}
-
-\vfill
-{\fontsize{13pt}{16pt}\selectfont \ReportLocation, \ReportDate}
-\end{center}
-\restoregeometry
 \end{titlepage}
+
+\restoregeometry

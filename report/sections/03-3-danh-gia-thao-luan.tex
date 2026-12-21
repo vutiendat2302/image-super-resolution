@@ -55,23 +55,36 @@ Dựa trên đặc điểm của từng thuật toán và kết quả thực ngh
 
 Như vậy, việc lựa chọn phương pháp không chỉ phụ thuộc vào chất lượng ảnh mà còn cần cân nhắc tốc độ xử lý và đặc điểm của dữ liệu đầu vào.
 
-\subsubsection{Ưu điểm và hạn chế của SRCNN}
-
-SRCNN có ưu điểm là học trực tiếp mối quan hệ giữa ảnh LR và HR thông qua quá trình huấn luyện End-to-End. Ba lớp Convolution lần lượt thực hiện trích xuất đặc trưng, ánh xạ phi tuyến và tái tạo ảnh. Với kiến trúc gọn nhẹ và khoảng tám nghìn tham số, mô hình có thể xử lý ảnh bằng một lượt truyền thẳng mà không cần thực hiện Sparse Coding riêng cho từng vùng ảnh.
-
-Tuy nhiên, SRCNN vẫn tồn tại một số hạn chế. Ảnh LR phải được phóng đại bằng Bicubic trước khi đưa vào mạng, khiến các lớp Convolution hoạt động trên lưới ảnh có kích thước lớn và làm tăng chi phí tính toán. Bên cạnh đó, việc tối ưu bằng hàm mất mát MSE có thể khiến ảnh tái tạo bị làm mượt, đặc biệt ở những vùng chứa kết cấu phức tạp.
-
-Với Receptive Field $13\times13$, mô hình chủ yếu khai thác thông tin cục bộ và chưa tận dụng được ngữ cảnh rộng hơn. SRCNN cũng cần được huấn luyện phù hợp với từng hệ số phóng đại và có thể giảm hiệu quả khi điều kiện suy giảm thực tế khác biệt so với dữ liệu huấn luyện.
-
-Những hạn chế này là cơ sở cho sự phát triển của các kiến trúc tiếp theo như VDSR với học phần dư~\cite{kim2016vdsr}, ESPCN thực hiện phóng đại ở cuối mạng~\cite{shi2016espcn} và SRGAN sử dụng hàm mất mát cảm nhận kết hợp học đối nghịch~\cite{ledig2017srgan}.
-
-
-
-\subsubsection{Nhận xét chung}
+\section{Kết luận}
 \label{sec:conclusion}
 
-Kết quả thực nghiệm cho thấy mỗi phương pháp Super-Resolution đều có những ưu điểm và hạn chế riêng. Trong nhóm nội suy truyền thống, Lanczos đạt chất lượng định lượng tốt nhất ở phần lớn trường hợp khảo sát, trong khi Bicubic có sự cân bằng giữa chất lượng và thời gian xử lý. Đối với SRCNN, mô hình cho thấy khả năng cải thiện PSNR và SSIM so với Bicubic trong các kịch bản đã đánh giá.
+Nghiên cứu đã tiến hành khảo sát và thực nghiệm hệ thống các phương pháp tăng độ phân giải ảnh, bao gồm bốn phương pháp nội suy truyền thống (Nearest Neighbor, Bilinear, Bicubic, Lanczos) và mô hình học sâu SRCNN. Các kết quả chính được rút ra như sau:
 
-Khi hệ số phóng đại tăng, chất lượng khôi phục có xu hướng giảm do lượng thông tin trên ảnh LR bị hạn chế. Điều này cho thấy cả nội suy truyền thống và SRCNN vẫn gặp khó khăn trong việc tái tạo những chi tiết đã mất, đặc biệt ở các vùng ảnh có cấu trúc phức tạp.
+\paragraph{Phương pháp nội suy truyền thống.}
+Lanczos đạt chất lượng định lượng cao nhất với PSNR dẫn đầu trên hơn $99\%$ số ảnh thực nghiệm, nhưng đi kèm với chi phí tính toán lớn nhất và nguy cơ xuất hiện Ringing Artifacts. Bicubic đạt sự cân bằng tốt giữa chất lượng và thời gian xử lý, phù hợp cho đa số ứng dụng thực tế. Bilinear cho kết quả mượt mà nhưng làm mờ chi tiết, trong khi Nearest Neighbor nhanh nhất nhưng tạo hiệu ứng răng cưa rõ rệt.
 
-Trong thời gian tới, nghiên cứu có thể được mở rộng bằng cách khảo sát các kiến trúc học sâu hiện đại hơn, bổ sung những điều kiện suy giảm thực tế như nhiễu cảm biến, Motion Blur và JPEG Compression. Bên cạnh đó, việc đánh giá trên nhiều loại ảnh và kết hợp các chỉ số định lượng với chất lượng trực quan sẽ giúp xác định rõ hơn khả năng ứng dụng của từng phương pháp.
+\paragraph{Mô hình SRCNN.}
+SRCNN cho thấy khả năng vượt trội so với nội suy truyền thống với mức cải thiện PSNR từ $1{,}4$~dB đến $3{,}1$~dB ở hệ số $\times 2$ và từ $0{,}7$~dB đến $1{,}3$~dB ở hệ số $\times 4$ trên các tập DIV2K, Set5, Set14 và Custom30. Mô hình học được các mẫu cấu trúc phi tuyến từ dữ liệu, cho phép tái tạo chi tiết tốt hơn so với các phương pháp chỉ dựa trên nội suy toán học.
+
+\paragraph{Khả năng tổng quát hóa.}
+Thực nghiệm trên Custom30 với $8$ lĩnh vực ảnh khác nhau cho thấy SRCNN hoạt động hiệu quả nhất trên ảnh có kết cấu tự nhiên và cấu trúc lặp lại (giao thông, đời sống, thiên nhiên), đạt mức cải thiện trên $1{,}6$~dB. Mô hình gặp hạn chế với ảnh văn bản do chứa nhiều biên sắc nét và chuyển đổi cường độ đột ngột, chỉ cải thiện $0{,}3$-$0{,}7$~dB so với Bicubic.
+
+\paragraph{Hạn chế chung.}
+Cả nội suy truyền thống và SRCNN đều gặp khó khăn ở hệ số phóng đại lớn ($\times 4$) do lượng thông tin bị mất quá nhiều trong quá trình giảm mẫu. SRCNN bị giới hạn bởi receptive field nhỏ ($13\times13$), việc yêu cầu phóng đại bằng Bicubic trước khi đưa vào mạng, và hàm mất mát MSE có xu hướng làm mượt chi tiết.
+
+\subsection{Hướng phát triển}
+\label{sec:future_work}
+
+Dựa trên kết quả và hạn chế được phát hiện, nghiên cứu đề xuất các hướng phát triển tiếp theo:
+
+\paragraph{Mở rộng kiến trúc mạng sâu hơn.}
+Khảo sát các kiến trúc tiên tiến hơn SRCNN như VDSR với học phần dư cho phép huấn luyện mạng sâu hơn~\cite{kim2016vdsr}, ESPCN thực hiện phóng đại ở cuối mạng để giảm chi phí tính toán~\cite{shi2016espcn}, và các kiến trúc dựa trên Residual Learning hoặc Dense Connection để khai thác thông tin đa tầng hiệu quả hơn.
+
+\paragraph{Cải thiện hàm mất mát.}
+Thay thế hoặc kết hợp MSE với các hàm mất mát cảm nhận (Perceptual Loss) dựa trên đặc trưng của mạng VGG, và hàm mất mát đối nghịch (Adversarial Loss) như trong SRGAN~\cite{ledig2017srgan} để tạo ảnh có chi tiết sắc nét và tự nhiên hơn, giảm hiệu ứng làm mượt.
+
+\paragraph{Mở rộng điều kiện suy giảm thực tế.}
+Thực nghiệm với các điều kiện suy giảm phức tạp hơn bao gồm nhiễu cảm biến (Gaussian noise, Poisson noise), Motion Blur, nén JPEG và các tổ hợp nhiều yếu tố suy giảm đồng thời. Điều này giúp đánh giá khả năng ứng dụng của mô hình trong điều kiện thực tế như camera giám sát, ảnh y tế và viễn thám.
+
+\paragraph{Tối ưu hóa cho lĩnh vực chuyên biệt.}
+Phát triển các biến thể SRCNN hoặc kiến trúc chuyên biệt cho từng lĩnh vực ảnh cụ thể. Ví dụ, thiết kế mô hình riêng cho ảnh văn bản với khả năng bảo toàn biên sắc nét, hoặc cho ảnh y tế với yêu cầu độ chính xác cao và khả năng diễn giải. Việc fine-tuning trên dữ liệu chuyên biệt có thể cải thiện đáng kể hiệu suất.
