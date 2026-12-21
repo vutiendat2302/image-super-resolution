@@ -1,22 +1,22 @@
 \babel@toc {vietnamese}{}\relax 
-\contentsline {figure}{\numberline {1.1}{\ignorespaces Khôi phục ảnh từ LR lên HR}}{2}{figure.caption.6}%
-\contentsline {figure}{\numberline {2.1}{\ignorespaces Nguyên lý Nearest Neighbor}}{11}{figure.caption.15}%
-\contentsline {figure}{\numberline {2.2}{\ignorespaces Nguyên lý Bilinear Interpolation}}{14}{figure.caption.19}%
-\contentsline {figure}{\numberline {2.3}{\ignorespaces Nguyên lý Bicubic Interpolation}}{16}{figure.caption.24}%
-\contentsline {figure}{\numberline {2.4}{\ignorespaces Nguyên lý Lanczos Interpolation}}{19}{figure.caption.29}%
-\contentsline {figure}{\numberline {2.5}{\ignorespaces Nội suy ảnh cánh bướm $\times 4$}}{20}{figure.caption.30}%
-\contentsline {figure}{\numberline {2.6}{\ignorespaces Kiến trúc ba giai đoạn của SRCNN}}{22}{figure.caption.31}%
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Quy trình tạo ảnh LR và đánh giá bốn phương pháp nội suy}}{29}{figure.caption.37}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces So sánh ảnh chim cánh cụt DIV2K 0801 tại hai hệ số phóng đại}}{32}{figure.caption.41}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces So sánh tái tạo cấu trúc trên ảnh MRI (Custom30, $\times 2$)}}{34}{figure.caption.44}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces So sánh nội suy trên vùng biển số xe}}{35}{figure.caption.46}%
-\contentsline {figure}{\numberline {3.5}{\ignorespaces So sánh khả năng giữ đường nét trên ảnh kiến trúc và văn bản ($\times 4$)}}{35}{figure.caption.48}%
-\contentsline {figure}{\numberline {3.6}{\ignorespaces Đường cong hội tụ của SRCNN}}{37}{figure.caption.50}%
-\contentsline {figure}{\numberline {3.7}{\ignorespaces Các bộ lọc lớp đầu của SRCNN sau huấn luyện}}{38}{figure.caption.51}%
-\contentsline {figure}{\numberline {3.8}{\ignorespaces Bản đồ đặc trưng qua các lớp của SRCNN}}{38}{figure.caption.52}%
-\contentsline {figure}{\numberline {3.9}{\ignorespaces Kết quả suy luận SRCNN trên ảnh DIV2K 0850}}{39}{figure.caption.53}%
-\contentsline {figure}{\numberline {3.10}{\ignorespaces Kết quả suy luận SRCNN trên ảnh DIV2K 0810}}{39}{figure.caption.54}%
-\contentsline {figure}{\numberline {3.11}{\ignorespaces Kết quả tái tạo SRCNN ở hệ số $\times 2$ trên ảnh butterfly}}{40}{figure.caption.55}%
-\contentsline {figure}{\numberline {3.12}{\ignorespaces Kết quả tái tạo SRCNN ở hệ số $\times 4$ trên ảnh butterfly}}{41}{figure.caption.60}%
-\contentsline {figure}{\numberline {3.13}{\ignorespaces Kết quả tái tạo ảnh y tế trên tập Custom30}}{46}{figure.caption.70}%
-\contentsline {figure}{\numberline {3.14}{\ignorespaces Kết quả tái tạo ảnh giao thông trên tập Custom30}}{46}{figure.caption.71}%
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Khôi phục ảnh từ LR lên HR}}{2}{figure.caption.5}%
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Nguyên lý Nearest Neighbor}}{11}{figure.caption.14}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Nguyên lý Bilinear Interpolation}}{14}{figure.caption.18}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Nguyên lý Bicubic Interpolation}}{16}{figure.caption.23}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Nguyên lý Lanczos Interpolation}}{19}{figure.caption.28}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Nội suy ảnh cánh bướm $\times 4$}}{20}{figure.caption.29}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Kiến trúc ba giai đoạn của SRCNN}}{22}{figure.caption.30}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Quy trình tạo ảnh LR và đánh giá bốn phương pháp nội suy}}{29}{figure.caption.36}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces So sánh ảnh chim cánh cụt DIV2K 0801 tại hai hệ số phóng đại}}{32}{figure.caption.40}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces So sánh tái tạo cấu trúc trên ảnh MRI (Custom30, $\times 2$)}}{34}{figure.caption.43}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces So sánh nội suy trên vùng biển số xe}}{35}{figure.caption.45}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces So sánh khả năng giữ đường nét trên ảnh kiến trúc và văn bản ($\times 4$)}}{35}{figure.caption.47}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Đường cong hội tụ của SRCNN}}{39}{figure.caption.50}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Các bộ lọc lớp đầu của SRCNN sau huấn luyện}}{39}{figure.caption.51}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Bản đồ đặc trưng qua các lớp của SRCNN}}{40}{figure.caption.52}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Kết quả suy luận SRCNN trên ảnh DIV2K 0850}}{41}{figure.caption.53}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Kết quả suy luận SRCNN trên ảnh DIV2K 0810}}{41}{figure.caption.54}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Kết quả tái tạo SRCNN ở hệ số $\times 2$ trên ảnh butterfly}}{42}{figure.caption.55}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces Kết quả tái tạo SRCNN ở hệ số $\times 4$ trên ảnh butterfly}}{43}{figure.caption.60}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces Kết quả tái tạo ảnh y tế trên tập Custom30}}{48}{figure.caption.70}%
+\contentsline {figure}{\numberline {3.14}{\ignorespaces Kết quả tái tạo ảnh giao thông trên tập Custom30}}{48}{figure.caption.71}%
